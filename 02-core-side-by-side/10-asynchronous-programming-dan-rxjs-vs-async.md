@@ -15,10 +15,10 @@ Salah satu kejutan terbesar bagi developer React saat belajar Angular (atau seba
 
 ```mermaid
 sequenceDiagram
-    participant U as "User Mengetik"
-    participant S1 as "Request 1 (query='re')"
-    participant S2 as "Request 2 (query='react')"
-    participant UI as "Layar Hasil"
+    participant U as User Mengetik
+    participant S1 as Request 1 (query='re')
+    participant S2 as Request 2 (query='react')
+    participant UI as Layar Hasil
 
     Note over U,UI: Tanpa Pembatalan (Race Condition Bug!)
     U->>S1: Ketik "re" (jaringan lambat: 800ms)
@@ -36,9 +36,9 @@ sequenceDiagram
 
 ## 1. Implementasi React 19+: `AbortController`, `useTransition`, `useDeferredValue`, `Suspense` & `use()`
 
-### 1.1 Pencarian Aman dari Race Condition + `useDeferredValue`
+### 1.1 Pencarian Aman dari Race Condition (`AbortController`, `useTransition` & `useDeferredValue`)
 
-Di React, mencegah *race condition* pada effect dilakukan dengan `AbortController` (dan/atau flag `isStale`), sementara menjaga input tetap mulus saat daftar besar sedang di-filter/render memakai **`useDeferredValue`** atau **`useTransition`**.
+Di React, mencegah *race condition* pada effect dilakukan dengan `AbortController` + cleanup. Gunakan `useTransition` untuk transisi async tanpa memblokir input, dan gunakan **`useDeferredValue`** untuk menunda render ulang daftar besar di layar ketika user mengetik cepat (catatan React 19 penting: setiap `setState` **setelah `await`** di dalam `startTransition(async () => ...)` wajib dibungkus ulang dengan `startTransition(() => ...)` karena konteks Transition tidak otomatis terbawa melewati boundary `await`).
 
 ```tsx
 // SearchUsersReact.tsx
@@ -55,33 +55,30 @@ export function SearchUsersReact() {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // Nilai `deferredQuery` tertinggal secara elegan jika render list berat,
-  // sehingga input keyboard tidak pernah patah-patah (INP tetap rendah).
-  const deferredQuery = useDeferredValue(query);
+  // `deferredResults` membuat rendering daftar panjang tertinggal elegan saat input berubah cepat
+  const deferredResults = useDeferredValue(results);
 
   useEffect(() => {
-    const trimmed = deferredQuery.trim();
-    if (!trimmed) {
-      setResults([]);
-      return;
-    }
+    const trimmed = query.trim();
+    if (!trimmed) return;
 
     const controller = new AbortController();
     const debounceId = setTimeout(() => {
       startTransition(async () => {
         try {
-          setError(null);
           const res = await fetch(`/api/users?q=${encodeURIComponent(trimmed)}`, {
             signal: controller.signal,
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = (await res.json()) as UserResult[];
-          setResults(data);
-        } catch (err: unknown) {
-          if (err instanceof DOMException && err.name === "AbortError") {
-            return; // Normal: dibatalkan karena user mengetik karakter baru
-          }
-          setError("Gagal memuat pencarian pengguna.");
+          // React 19 caveat: setState pasca-await wajib dibungkus startTransition lagi!
+          startTransition(() => {
+            setError(null);
+            setResults(data);
+          });
+        } catch {
+          if (controller.signal.aborted) return; // Normal: dibatalkan karena user mengetik baru
+          startTransition(() => setError("Gagal memuat pencarian pengguna."));
         }
       });
     }, 300);
@@ -90,20 +87,29 @@ export function SearchUsersReact() {
       clearTimeout(debounceId);
       controller.abort(); // Membatalkan request HTTP sebelumnya!
     };
-  }, [deferredQuery]);
+  }, [query]);
+
+  const handleQueryChange = (nextQuery: string) => {
+    setQuery(nextQuery);
+    if (!nextQuery.trim()) {
+      // Reset state di event handler (menghindari sinkron setState di dalam useEffect!)
+      setResults([]);
+      setError(null);
+    }
+  };
 
   return (
     <section>
       <input
         type="search"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => handleQueryChange(e.target.value)}
         placeholder="Cari user..."
       />
       {isPending && <span aria-live="polite"> Memuat...</span>}
       {error && <p role="alert">{error}</p>}
       <ul>
-        {results.map((u) => (
+        {deferredResults.map((u) => (
           <li key={u.id}>{u.name}</li>
         ))}
       </ul>
@@ -112,24 +118,28 @@ export function SearchUsersReact() {
 }
 ```
 
-### 1.2 React 19 `use()` + `<Suspense>` untuk Promise dari Parent / Server Component
+### 1.2 React 19 `use()` + `<Suspense>` + `<ErrorBoundary>`
 
-React 19 memperkenalkan API **`use(promise)`**, yang berbeda dari Hook biasa karena **dapat dipanggil secara kondisional** di dalam `if` atau loop. Ketika Promise belum selesai, komponen otomatis *suspend* ke `<Suspense fallback={...}>` terdekat (lalu ditangani oleh `ErrorBoundary` jika Promise reject).
+React 19 memperkenalkan API **`use(promise)`**, yang berbeda dari Hook biasa karena **dapat dipanggil secara kondisional** di dalam `if` atau loop (serta dapat membaca Context). Bungkus `<Suspense>` dengan `<ErrorBoundary>` untuk menangani Promise yang *reject*.
 
 ```tsx
 import { Suspense, use } from "react";
+import { ErrorBoundary } from "react-error-boundary";
 
-function UserDetails({ userPromise }: { userPromise: Promise<{ name: string; tier: string }> }) {
-  // React 19 `use()`: menangguhkan render sampai promise selesai!
+function UserDetails({ userPromise }: { userPromise: Promise<{ name: string; tier: string }> | null }) {
+  // Keunggulan unik `use()`: boleh dipanggil setelah early return / kondisi!
+  if (!userPromise) return <p>Pilih pengguna terlebih dahulu.</p>;
   const user = use(userPromise);
   return <p>{user.name} ({user.tier})</p>;
 }
 
-export function ProfileCard({ userPromise }: { userPromise: Promise<{ name: string; tier: string }> }) {
+export function ProfileCard({ userPromise }: { userPromise: Promise<{ name: string; tier: string }> | null }) {
   return (
-    <Suspense fallback={<p>Memuat profil...</p>}>
-      <UserDetails userPromise={userPromise} />
-    </Suspense>
+    <ErrorBoundary fallback={<p role="alert">Gagal memuat profil pengguna.</p>}>
+      <Suspense fallback={<p>Memuat profil...</p>}>
+        <UserDetails userPromise={userPromise} />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 ```
@@ -143,11 +153,10 @@ export function ProfileCard({ userPromise }: { userPromise: Promise<{ name: stri
 ### 2.1 Konsep Kunci RxJS: Cold vs Hot Observables & Subjects
 
 - **Cold Observable** (mis. `httpClient.get(...)`, `timer(...)`): Eksekusi *lazy* baru berjalan saat di-subscribe; setiap subscriber memicu eksekusi HTTP terpisah.
-- **Hot Observable** (mis. `fromEvent`, WebSocket stream, `Subject`, `shareReplay()`): Sumber data sudah aktif/dibagikan ke banyak subscriber.
-- **Subjects**:
-  - `Subject<T>`: Event bus murni tanpa nilai awal.
-  - `BehaviorSubject<T>`: Menyimpan nilai terkini (memiliki `.value`) dan langsung mengirimkannya ke subscriber baru.
-  - `ReplaySubject<T>(n)`: Mengulang `n` event terakhir ke subscriber baru.
+- **Hot Observable** (mis. `fromEvent`, WebSocket stream, `Subject`, `shareReplay({ bufferSize: 1, refCount: true })`): Sumber data sudah aktif/dibagikan ke banyak subscriber. *(Peringatan memory leak: jangan memakai `shareReplay(1)` tanpa `refCount: true` pada stream dinamis karena `refCount: false` tidak pernah meng-unsubscribe sumber aslinya!)*
+- **Subjects & Combination Operators**:
+  - `Subject<T>` (event bus), `BehaviorSubject<T>` (menyimpan nilai terkini `.value`), `ReplaySubject<T>(n)`.
+  - **Kombinasi Stream**: `forkJoin` (padanan `Promise.all` untuk stream yang complete), `combineLatest` (menggabungkan multi-filter reaktif), `withLatestFrom` (membaca state terbaru saat event klik tanpa memicu ulang), serta `firstValueFrom`/`lastValueFrom` (pengganti `.toPromise()` yang deprecated untuk konversi Observable → `Promise`).
 
 ### 2.2 Empat Higher-Order Flattening Operators Penentu Senioritas
 
@@ -163,20 +172,21 @@ Dalam wawancara teknis maupun review kode Angular, kekeliruan memilih di antara 
 ### 2.3 Contoh Lengkap Angular v19+: RxJS ↔ Signals Interop (`toObservable`, `toSignal`, `rxResource`, `takeUntilDestroyed`)
 
 ```typescript
-// search-users.component.ts
+// search-users.component.ts — RxJS Interop dengan finalize(), map(trim) & state terpisah
 import { HttpClient } from "@angular/common/http";
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from "@angular/core";
-import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { rxResource, takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {
   Subject,
   catchError,
   debounceTime,
   distinctUntilChanged,
   exhaustMap,
+  finalize,
+  map,
   of,
   retry,
   switchMap,
-  tap,
 } from "rxjs";
 
 interface UserResult {
@@ -198,15 +208,22 @@ interface UserResult {
       @if (isSearching()) {
         <span aria-live="polite"> Memuat...</span>
       }
-      @if (errorMsg()) {
-        <p role="alert">{{ errorMsg() }}</p>
+      @if (searchError()) {
+        <p role="alert">{{ searchError() }}</p>
+      }
+      @if (promoteError()) {
+        <p role="alert">{{ promoteError() }}</p>
       }
       <ul>
         @for (u of results(); track u.id) {
           <li>
             {{ u.name }}
-            <button type="button" (click)="promoteClick$.next(u.id)">
-              Promosikan (Anti Double-Click)
+            <button
+              type="button"
+              [disabled]="promotingUserId() !== null"
+              (click)="promoteClick$.next(u.id)"
+            >
+              {{ promotingUserId() === u.id ? "Memproses..." : "Promosikan" }}
             </button>
           </li>
         }
@@ -216,54 +233,64 @@ interface UserResult {
 })
 export class SearchUsersComponent {
   private readonly http = inject(HttpClient);
-  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly query = signal("");
   protected readonly isSearching = signal(false);
-  protected readonly errorMsg = signal<string | null>(null);
+  protected readonly searchError = signal<string | null>(null);
+  protected readonly promoteError = signal<string | null>(null);
+  protected readonly promotingUserId = signal<string | null>(null);
 
   // Trigger imperatif untuk aksi user yang tidak boleh double-submit
   protected readonly promoteClick$ = new Subject<string>();
 
-  // 1. RxJS Interop: Konversi Signal -> Observable -> switchMap -> Signal
+  // 1. RxJS Interop: trim SEBELUM distinctUntilChanged, dan WAJIB pakai finalize() di inner pipe!
   private readonly results$ = toObservable(this.query).pipe(
+    map((q) => q.trim()),
     debounceTime(300),
     distinctUntilChanged(),
-    switchMap((q) => {
-      const trimmed = q.trim();
-      if (!trimmed) return of([] as UserResult[]);
+    switchMap((trimmed) => {
+      if (!trimmed) {
+        this.isSearching.set(false);
+        this.searchError.set(null);
+        return of([] as UserResult[]);
+      }
       this.isSearching.set(true);
-      this.errorMsg.set(null);
+      this.searchError.set(null);
 
       return this.http
         .get<UserResult[]>("/api/users", { params: { q: trimmed } })
         .pipe(
           retry({ count: 1, delay: 500 }),
           catchError(() => {
-            this.errorMsg.set("Gagal memuat pencarian pengguna.");
+            this.searchError.set("Gagal memuat pencarian pengguna.");
             return of([] as UserResult[]);
           }),
-          tap(() => this.isSearching.set(false))
+          // finalize() PASTI berjalan baik saat selesai, error, MAUPUN dibatalkan switchMap!
+          finalize(() => this.isSearching.set(false))
         );
     })
   );
 
-  // `toSignal` otomatis berlangganan dan otomatis unsubscribe saat komponen hancur!
+  // Gotcha toSignal(): subscribe secara eager, wajib di Injection Context,
+  // melempar error ke caller saat signal dibaca jika tidak di-catchError, dan mendukung { requireSync: true } untuk BehaviorSubject.
   protected readonly results = toSignal(this.results$, { initialValue: [] as UserResult[] });
 
   constructor() {
-    // 2. exhaustMap untuk tombol mutasi kritikal + takeUntilDestroyed() untuk cleanup otomatis
+    // 2. exhaustMap anti double-click + takeUntilDestroyed() (tanpa argumen karena di dalam constructor!)
     this.promoteClick$
       .pipe(
-        exhaustMap((userId) =>
-          this.http.post(`/api/users/${userId}/promote`, {}).pipe(
+        exhaustMap((userId) => {
+          this.promotingUserId.set(userId);
+          this.promoteError.set(null);
+          return this.http.post(`/api/users/${userId}/promote`, {}).pipe(
             catchError(() => {
-              this.errorMsg.set("Gagal mempromosikan user.");
+              this.promoteError.set("Gagal mempromosikan user.");
               return of(null);
-            })
-          )
-        ),
-        takeUntilDestroyed(this.destroyRef)
+            }),
+            finalize(() => this.promotingUserId.set(null))
+          );
+        }),
+        takeUntilDestroyed()
       )
       .subscribe();
   }
@@ -274,7 +301,23 @@ export class SearchUsersComponent {
 }
 ```
 
-> **Catatan Angular v19+ `resource()` & `rxResource()`**: Untuk kebutuhan *read-only async data fetching* berbasis Signal reaktif (tanpa pipeline operator rumit), Angular v19 juga memperkenalkan API eksperimental `resource()` (Promise-based) dan `rxResource()` (Observable-based) yang langsung menyediakan `value()`, `isLoading()`, `error()`, serta otomatis membatalkan request sebelumnya via `AbortSignal` setiap kali `request` signal berubah!
+### 2.4 Angular v19+ `resource()`, `rxResource()` & `httpResource()` (`@experimental`)
+
+Untuk kebutuhan *read-only async data fetching* berbasis Signal reaktif tanpa pipeline operator rumit, Angular v19 memperkenalkan API `@experimental`:
+- **`resource()`** (Promise-based): membatalkan request lama secara otomatis lewat **`AbortSignal`** (`{ request, loader: ({ request, abortSignal }) => ... }`).
+- **`rxResource()`** (Observable-based): membatalkan request lama otomatis lewat **RxJS unsubscribe** saat signal berubah.
+- **`httpResource()`** (hadir di **Angular v19.2+**): shortcut HTTP deklaratif di atas `HttpClient`. *(Catatan versi: pada Angular v20+, properti `request` di-rename menjadi `params`, dan `loader` pada `rxResource` menjadi `stream`.)*
+
+```typescript
+// Contoh ringkas rxResource() Angular v19 untuk detail user reaktif
+readonly selectedUserId = signal<string | null>(null);
+readonly userDetailResource = rxResource({
+  request: () => this.selectedUserId(),
+  loader: ({ request: userId }) =>
+    userId ? this.http.get<UserResult>(`/api/users/${userId}`) : of(null),
+});
+// Di template: userDetailResource.value(), userDetailResource.isLoading(), userDetailResource.error()
+```
 
 ---
 
@@ -333,10 +376,10 @@ searchInput$.pipe(
 
 | Skenario Asinkron | Pendekatan React 19+ | Pendekatan Angular v19+ | Keputusan & Alasan |
 | :--- | :--- | :--- | :--- |
-| **Fetch Data Read-Only Sederhana (GET Detail/List)** | **TanStack Query** atau Loader + `AbortController` | **`toSignal` / `rxResource` / `httpResource`** (atau TanStack Query Angular) | Tidak perlu pipeline RxJS berbelit; fokus pada caching, loading state, dan pembatalan otomatis. |
-| **Typeahead Search / Filter Cepat / Multi-Source Sync** | `useDeferredValue` + Debounce + `AbortController` (atau TanStack Query `queryKey`) | **RxJS (`debounceTime` + `distinctUntilChanged` + `switchMap`)** | RxJS unggul mutlak dalam keterbacaan pipeline berbasis waktu (*time-based stream*). |
+| **Fetch Data Read-Only Sederhana (GET Detail/List)** | **TanStack Query** atau Loader + `AbortController` | **`toSignal` / `rxResource` (exp. v19) / `httpResource` (exp. v19.2+)** | Tidak perlu pipeline RxJS berbelit; fokus pada caching, loading state, dan pembatalan otomatis. |
+| **Typeahead Search / Filter Cepat / Multi-Source Sync** | Debounce + `AbortController` + `useDeferredValue` (render list) atau TanStack Query | **RxJS (`map(trim)` + `debounceTime` + `distinctUntilChanged` + `switchMap`)** | RxJS unggul mutlak dalam keterbacaan pipeline berbasis waktu (*time-based stream*). |
 | **Mencegah Double-Click Checkout / Payment** | `isPending` state dari `useActionState` / mutation `isPending` + idempotency key | **RxJS `exhaustMap`** + button `[disabled]` + idempotency key | `exhaustMap` menjamin eksekusi tunggal secara deterministik bahkan bila event terpicu lewat shortcut keyboard. |
-| **WebSocket Backpressure (100+ pesan/detik)** | Manual buffer/throttling di `useRef` + `requestAnimationFrame` | **RxJS `bufferTime(200)` / `auditTime(100)` + `switchMap`** | RxJS menyediakan operator *backpressure* siap pakai tanpa menulis logika timer manual. |
+| **WebSocket Backpressure (100+ pesan/detik)** | Manual buffer/throttling di `useRef` + `requestAnimationFrame` | **RxJS `bufferTime(200)`** (+ sinkron update SignalStore / `concatMap`), atau `auditTime(100)` untuk snapshot terbaru | Jangan pasang `switchMap` setelah `bufferTime` karena berisiko membatalkan batch sebelumnya! |
 
 ---
 

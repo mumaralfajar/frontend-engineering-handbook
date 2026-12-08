@@ -18,13 +18,13 @@ Router modern di React dan Angular bukan sekadar pemeta path URL ke halaman; ked
 
 ```mermaid
 sequenceDiagram
-    participant U as "User Klik Link /orders/42?tab=items"
-    participant R as "Router Engine"
-    participant G as "Route Guards (Auth & Dirty Check)"
-    participant L as "Lazy Chunk + Data Loader/Resolver"
-    participant V as "Outlet / Layout Tree"
+    participant U as User Klik Link
+    participant R as Router Engine
+    participant G as Route Guards (Auth & Dirty Check)
+    participant L as Lazy Chunk + Data Loader/Resolver
+    participant V as Outlet / Layout Tree
 
-    U->>R: Trigger Navigasi
+    U->>R: Trigger Navigasi (/orders/42?tab=items)
     R->>G: Evaluasi canMatch / canActivate / canDeactivate
     alt Ditolak Guard
         G-->>R: Redirect ke /login atau batalkan navigasi
@@ -46,7 +46,18 @@ Pola modern tidak lagi melakukan *fetch-on-render* di `useEffect`, melainkan mem
 
 ```tsx
 // router.tsx (React Router v7 Data Mode)
-import { createBrowserRouter, Outlet, redirect, useLoaderData, useSearchParams } from "react-router";
+import {
+  createBrowserRouter,
+  isRouteErrorResponse,
+  Outlet,
+  redirect,
+  useBlocker,
+  useLoaderData,
+  useNavigation,
+  useRouteError,
+  useSearchParams,
+  type LoaderFunctionArgs,
+} from "react-router";
 
 interface OrderDetail {
   id: string;
@@ -55,12 +66,18 @@ interface OrderDetail {
 }
 
 // Route Loader berjalan paralel dengan unduhan chunk komponen
-async function orderDetailLoader({ params, request }: { params: { orderId?: string }; request: Request }) {
-  const session = localStorage.getItem("session_active");
-  if (!session) {
-    throw redirect("/login");
+async function orderDetailLoader({ params, request }: LoaderFunctionArgs) {
+  // Catatan: pada SPA client-only cek token/session state di memori; pada SSR Framework Mode cek cookie HTTP di server!
+  if (typeof window !== "undefined" && !sessionStorage.getItem("session_active")) {
+    const url = new URL(request.url);
+    throw redirect(`/login?returnUrl=${encodeURIComponent(url.pathname + url.search)}`);
   }
-  const res = await fetch(`/api/orders/${params.orderId}`, { signal: request.signal });
+  if (!params.orderId) {
+    throw new Response("Order ID tidak valid", { status: 400 });
+  }
+  const res = await fetch(`/api/orders/${encodeURIComponent(params.orderId)}`, {
+    signal: request.signal,
+  });
   if (!res.ok) {
     throw new Response("Order tidak ditemukan", { status: res.status });
   }
@@ -68,27 +85,58 @@ async function orderDetailLoader({ params, request }: { params: { orderId?: stri
 }
 
 function OrdersLayout() {
+  const navigation = useNavigation();
   return (
     <div className="orders-shell">
       <aside>Sidebar Orders</aside>
       <main>
+        {navigation.state === "loading" && <p aria-live="polite">Memuat rute...</p>}
         <Outlet />
       </main>
     </div>
   );
 }
 
+function OrderErrorBoundary() {
+  const error = useRouteError();
+  const message = isRouteErrorResponse(error)
+    ? `Error ${error.status}: ${String(error.data)}`
+    : "Terjadi kesalahan saat memuat pesanan.";
+  return <p role="alert">{message}</p>;
+}
+
 function OrderDetailPage() {
-  const order = useLoaderData() as OrderDetail;
+  const order = useLoaderData<typeof orderDetailLoader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") ?? "summary";
+  const hasUnsavedEdit = false; // Ubah true saat form memiliki perubahan belum tersimpan
+
+  // Mencegah navigasi / Back button saat ada perubahan belum disimpan (Data Router mode)
+  const blocker = useBlocker(hasUnsavedEdit);
 
   return (
     <section>
       <h1>Order #{order.id} — {order.customerName}</h1>
-      <button type="button" onClick={() => setSearchParams({ tab: "items" })}>
+      <button
+        type="button"
+        onClick={() =>
+          // Merge searchParams agar query param lain (mis. ?page=2) tidak ikut terhapus!
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.set("tab", "items");
+            return next;
+          })
+        }
+      >
         Lihat Item (Tab: {activeTab})
       </button>
+      {blocker.state === "blocked" && (
+        <div role="dialog" aria-modal="true">
+          <p>Perubahan belum disimpan. Tetap keluar?</p>
+          <button type="button" onClick={() => blocker.proceed()}>Ya, Keluar</button>
+          <button type="button" onClick={() => blocker.reset()}>Batal</button>
+        </div>
+      )}
     </section>
   );
 }
@@ -97,31 +145,36 @@ export const router = createBrowserRouter([
   {
     path: "/orders",
     Component: OrdersLayout,
+    HydrateFallback: () => <p>Menyiapkan aplikasi...</p>,
     children: [
+      {
+        path: "analytics",
+        // File target harus mengekspor `export function Component() {}` (atau dipetakan: `{ Component: mod.default }`)
+        lazy: () => import("./pages/OrdersAnalyticsPage"),
+      },
       {
         path: ":orderId",
         loader: orderDetailLoader,
         Component: OrderDetailPage,
-        errorElement: <p role="alert">Gagal memuat detail pesanan.</p>,
-      },
-      {
-        path: "analytics",
-        // Lazy route splitting otomatis untuk fitur berat
-        lazy: () => import("./pages/OrdersAnalyticsPage"),
+        ErrorBoundary: OrderErrorBoundary,
       },
     ],
   },
 ]);
 ```
 
+> **3 Mode React Router v7**: React Router v7 mendukung *Declarative Mode* (`<BrowserRouter>`), *Data Mode* (`createBrowserRouter` dengan loader/action/`useBlocker` seperti di atas), dan *Framework Mode* (Vite plugin SSR + file routes).
+
 ### 1.2 TanStack Router: 100% Type-Safe Params & Search Params
 
-Pada dashboard analitik kompleks di React, **TanStack Router** menonjol karena memvalidasi *search params* dengan Zod/Valibot langsung di definisi route sehingga `useSearch()` terketik secara otomatis end-to-end (bahkan saat menulis `<Link search={{ page: 2 }} />`).
+Pada dashboard analitik kompleks di React, **TanStack Router** menonjol karena memvalidasi *search params* dengan Zod (atau `@tanstack/zod-adapter` agar properti ber-default opsional di `<Link search={...} />`) langsung di definisi route:
 
 ```tsx
 // Contoh konsep TanStack Router dengan validasi search params type-safe
 import { createRoute } from "@tanstack/react-router";
+import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
+import { rootRoute } from "./rootRoute";
 
 const orderSearchSchema = z.object({
   page: z.number().int().positive().catch(1),
@@ -131,7 +184,7 @@ const orderSearchSchema = z.object({
 export const ordersListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/orders",
-  validateSearch: (search) => orderSearchSchema.parse(search),
+  validateSearch: zodValidator(orderSearchSchema),
   // loaderDeps membuat loader otomatis refetch jika `page` atau `status` di URL berubah!
   loaderDeps: ({ search: { page, status } }) => ({ page, status }),
   loader: ({ deps, abortController }) =>
@@ -150,7 +203,16 @@ Angular menyediakan **Router enterprise terintegrasi** (`@angular/router`) yang 
 ```typescript
 // app.config.ts
 import { ApplicationConfig } from "@angular/core";
-import { provideRouter, withComponentInputBinding, withViewTransitions } from "@angular/router";
+import {
+  PreloadAllModules,
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withNavigationErrorHandler,
+  withPreloading,
+  withRouterConfig,
+  withViewTransitions,
+} from "@angular/router";
 import { routes } from "./app.routes";
 
 export const appConfig: ApplicationConfig = {
@@ -158,7 +220,11 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(), // Mengikat :orderId, ?tab=..., dan resolved data langsung ke input()!
-      withViewTransitions()        // Mengaktifkan browser View Transitions API otomatis saat pindah route
+      withViewTransitions(),       // Mengaktifkan browser View Transitions API saat pindah route
+      withInMemoryScrolling({ scrollPositionRestoration: "enabled" }),
+      withPreloading(PreloadAllModules),
+      withRouterConfig({ paramsInheritanceStrategy: "always" }),
+      withNavigationErrorHandler((err) => console.error("[Router Error]", err))
     ),
   ],
 };
@@ -171,13 +237,14 @@ export const appConfig: ApplicationConfig = {
 import { inject } from "@angular/core";
 import { Router, type CanActivateFn, type CanDeactivateFn, type CanMatchFn } from "@angular/router";
 import { AuthSessionService } from "./auth-session.service";
+import { FeatureFlagService } from "./feature-flag.service";
 
 // 1. CanMatchFn: Menentukan apakah route boleh dicocokkan bahkan SEBELUM chunk JS diunduh!
 export const featureFlagMatchGuard = (flagName: string): CanMatchFn => {
   return () => inject(FeatureFlagService).isEnabled(flagName);
 };
 
-// 2. CanActivateFn: Proteksi akses berbasis auth/role dengan redirect UrlTree bersih
+// 2. CanActivateFn (dan gunakan CanActivateChildFn untuk melindungi seluruh child route sekaligus)
 export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthSessionService);
   const router = inject(Router);
@@ -186,27 +253,37 @@ export const authGuard: CanActivateFn = (_route, state) => {
     : router.createUrlTree(["/login"], { queryParams: { returnUrl: state.url } });
 };
 
-// 3. CanDeactivateFn: Mencegah kehilangan data form yang belum disimpan
+// 3. CanDeactivateFn: Mendukung Promise<boolean> / Observable<boolean> dari modal dialog kustom!
 export interface HasUnsavedChanges {
   hasUnsavedChanges(): boolean;
 }
 
 export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = (component) => {
   if (!component.hasUnsavedChanges()) return true;
-  return window.confirm("Perubahan form belum disimpan. Yakin ingin keluar?");
+  // Di production & SSR, kembalikan Promise/Observable dari modal konfirmasi UI non-blocking
+  return typeof window !== "undefined"
+    ? window.confirm("Perubahan form belum disimpan. Yakin ingin keluar?")
+    : true;
 };
 ```
 
 ```typescript
 // app.routes.ts
-import { Routes, type ResolveFn } from "@angular/router";
+import { RedirectCommand, Router, Routes, type ResolveFn } from "@angular/router";
 import { inject } from "@angular/core";
+import { catchError, of } from "rxjs";
 import { authGuard, featureFlagMatchGuard, unsavedChangesGuard } from "./auth.guards";
 import { OrdersApiService, type OrderDetail } from "./orders-api.service";
 
 export const orderResolver: ResolveFn<OrderDetail> = (route) => {
-  const orderId = route.paramMap.get("orderId")!;
-  return inject(OrdersApiService).getOrderById(orderId);
+  const router = inject(Router);
+  const orderId = route.paramMap.get("orderId");
+  if (!orderId) {
+    return new RedirectCommand(router.parseUrl("/orders"));
+  }
+  return inject(OrdersApiService)
+    .getOrderById(orderId)
+    .pipe(catchError(() => of(new RedirectCommand(router.parseUrl("/orders")))));
 };
 
 export const routes: Routes = [
@@ -218,6 +295,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import("./orders-shell.component").then((m) => m.OrdersShellComponent),
     children: [
+      // PENTING: Angular Router memakai strategi FIRST-MATCH-WINS!
+      // Route statis ("analytics") WAJIB berada DI ATAS route dinamis (":orderId") agar tidak tertutup (shadowed)!
+      {
+        path: "analytics",
+        canMatch: [featureFlagMatchGuard("orders_analytics_v2")],
+        loadComponent: () =>
+          import("./orders-analytics.component").then((m) => m.OrdersAnalyticsComponent),
+      },
       {
         path: ":orderId",
         resolve: { order: orderResolver },
@@ -226,13 +311,7 @@ export const routes: Routes = [
           import("./order-detail.component").then((m) => m.OrderDetailComponent),
       },
       {
-        path: "analytics",
-        canMatch: [featureFlagMatchGuard("orders_analytics_v2")],
-        loadComponent: () =>
-          import("./orders-analytics.component").then((m) => m.OrdersAnalyticsComponent),
-      },
-      {
-        // Auxiliary / Named Router Outlet untuk side-drawer global (mis. ? atau /(drawer:help))
+        // Auxiliary / Named Router Outlet (contoh URL: /orders/(drawer:help) atau /orders/42(drawer:help))
         path: "help",
         outlet: "drawer",
         loadComponent: () =>
@@ -242,6 +321,8 @@ export const routes: Routes = [
   },
 ];
 ```
+
+> **Perbandingan Urutan Route**: Angular Router mengevaluasi route berurutan (**first-match-wins**), sedangkan React Router v7 memakai **route ranking/scoring** otomatis (route statis `"analytics"` selalu menang atas `":orderId"`). Di Angular, selalu taruh rute statis sebelum parameter dinamis! Catatan: Resolver memblokir render halaman sampai data selesai; untuk UX instan dengan skeleton, pertimbangkan loading non-blocking di dalam komponen (`rxResource`/TanStack Query).
 
 ```typescript
 // order-detail.component.ts — Menerima param URL, queryParam, & resolver data langsung via input()!
@@ -260,7 +341,11 @@ import type { HasUnsavedChanges } from "./auth.guards";
 export class OrderDetailComponent implements HasUnsavedChanges {
   readonly orderId = input.required<string>();        // Dari :orderId
   readonly order = input.required<OrderDetail>();      // Dari resolve: { order }
-  readonly tab = input<string>("summary");             // Dari ?tab=...
+  // PENTING: withComponentInputBinding() mengirim `undefined` saat ?tab tidak ada di URL!
+  // Gunakan transform agar nilai default "summary" tidak tertimpa `undefined`!
+  readonly tab = input("summary", {
+    transform: (v: string | undefined) => v ?? "summary",
+  });
 
   hasUnsavedChanges(): boolean {
     return false;

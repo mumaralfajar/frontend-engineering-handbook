@@ -36,12 +36,13 @@ React 19 memperkenalkan primitif form bawaan yang sangat elegan untuk form seder
 - `useOptimistic()`: Menampilkan hasil pembaruan seketika sebelum request server selesai, dan otomatis rollback bila server gagal.
 
 ```tsx
-// QuickProfileForm.tsx — React 19 Native Form Actions
-import { useActionState } from "react";
+// QuickProfileForm.tsx — React 19 Native Form Actions (handles auto-reset & network errors)
+import { useActionState, useOptimistic } from "react";
 import { useFormStatus } from "react-dom";
 
 interface FormActionState {
   status: "idle" | "success" | "error";
+  submittedName?: string; // Simpan input non-sensitif agar tidak ter-reset ke nilai lama oleh React 19!
   message?: string;
 }
 
@@ -61,26 +62,42 @@ async function updateProfileAction(
 ): Promise<FormActionState> {
   const displayName = String(formData.get("displayName") ?? "").trim();
   if (displayName.length < 3) {
-    return { status: "error", message: "Nama minimal 3 karakter." };
+    return { status: "error", submittedName: displayName, message: "Nama minimal 3 karakter." };
   }
-  const res = await fetch("/api/profile", {
-    method: "POST",
-    body: JSON.stringify({ displayName }),
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!res.ok) {
-    return { status: "error", message: "Gagal menyimpan profil di server." };
+  try {
+    const res = await fetch("/api/profile", {
+      method: "POST",
+      body: JSON.stringify({ displayName }),
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!res.ok) {
+      return { status: "error", submittedName: displayName, message: "Gagal menyimpan profil di server." };
+    }
+    return { status: "success", submittedName: displayName, message: "Profil berhasil diperbarui." };
+  } catch {
+    return { status: "error", submittedName: displayName, message: "Koneksi jaringan terputus." };
   }
-  return { status: "success", message: "Profil berhasil diperbarui." };
 }
 
 export function QuickProfileForm({ defaultName }: { defaultName: string }) {
-  const [state, formAction] = useActionState(updateProfileAction, { status: "idle" });
+  const [state, formAction, isPending] = useActionState(updateProfileAction, { status: "idle" });
+  const persistedName = state.submittedName ?? defaultName;
+
+  // React 19 `useOptimistic`: menampilkan nama baru seketika saat action berjalan, lalu otomatis rollback bila gagal!
+  const [optimisticName, setOptimisticName] = useOptimistic(persistedName);
 
   return (
-    <form action={formAction}>
+    <form
+      action={async (formData) => {
+        const nextName = String(formData.get("displayName") ?? "").trim();
+        setOptimisticName(nextName);
+        await formAction(formData);
+      }}
+    >
+      <p aria-live="polite">Preview Nama: <strong>{optimisticName}</strong> {isPending && "(Menyinkronkan...)"}</p>
       <label htmlFor="displayName">Nama Tampilan</label>
-      <input id="displayName" name="displayName" defaultValue={defaultName} required />
+      {/* Catatan keamanan: jangan pernah menyimpan field sensitif (mis. password) ke FormActionState! */}
+      <input id="displayName" name="displayName" defaultValue={persistedName} required />
       {state.status === "error" && (
         <p role="alert" className="error">{state.message}</p>
       )}
@@ -98,9 +115,9 @@ export function QuickProfileForm({ defaultName }: { defaultName: string }) {
 Untuk form enterprise ber-field banyak (20–100+ field, conditional field, *multi-step wizard*, *dynamic array*), memakai `useState` (*controlled input*) di setiap ketikan memicu re-render seluruh pohon form (*input lag*). **React Hook Form (RHF)** berbasis **uncontrolled DOM `ref`** sehingga mengetik di 1 input tidak me-render ulang input lainnya, dan **Zod** menjaga *single source of truth* antara validasi runtime dan tipe TypeScript!
 
 ```tsx
-// InvoiceForm.tsx — React Hook Form + Zod + Dynamic FieldArray + Cross-Field Validation
+// InvoiceForm.tsx — React Hook Form + Zod + Dynamic FieldArray + Cross-Field + Full A11y Errors
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 const invoiceSchema = z
@@ -111,14 +128,13 @@ const invoiceSchema = z
       .array(
         z.object({
           sku: z.string().min(2, "SKU minimal 2 karakter"),
-          qty: z.number().int().min(1, "Minimal 1"),
-          unitPrice: z.number().positive("Harga harus positif"),
+          qty: z.number({ invalid_type_error: "Jumlah wajib diisi angka" }).int().min(1, "Minimal 1"),
+          unitPrice: z.number({ invalid_type_error: "Harga wajib diisi angka" }).positive("Harga harus positif"),
         })
       )
       .min(1, "Minimal terdapat 1 item invoice"),
   })
-  // Cross-field validation
-  .refine((data) => new Date(data.dueDate) >= new Date(data.issueDate), {
+  .refine((data) => !data.issueDate || !data.dueDate || new Date(data.dueDate) >= new Date(data.issueDate), {
     message: "Jatuh tempo tidak boleh sebelum tanggal terbit",
     path: ["dueDate"],
   });
@@ -130,23 +146,50 @@ export function InvoiceForm({ onSubmitInvoice }: { onSubmitInvoice: (v: InvoiceF
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<InvoiceFormValues>({
     resolver: zodResolver(invoiceSchema),
+    shouldFocusError: true, // Otomatis memindahkan fokus keyboard ke field error pertama saat submit!
     defaultValues: {
       issueDate: "",
       dueDate: "",
-      items: [{ sku: "", qty: 1, unitPrice: 0 }],
+      items: [{ sku: "", qty: 1, unitPrice: 10_000 }],
     },
   });
 
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
+  // Granular watch: hanya komponen atau bagian yang butuh total yang berlangganan via useWatch
+  const watchedItems = useWatch({ control, name: "items" }) ?? [];
+  const estimatedTotal = watchedItems.reduce(
+    (sum, item) => sum + (Number.isFinite(item?.qty) ? item.qty : 0) * (Number.isFinite(item?.unitPrice) ? item.unitPrice : 0),
+    0
+  );
+
+  const onValidSubmit = async (values: InvoiceFormValues) => {
+    try {
+      await onSubmitInvoice(values);
+    } catch (err: unknown) {
+      setError("root", {
+        message: err instanceof Error ? err.message : "Gagal menerbitkan invoice.",
+      });
+    }
+  };
 
   return (
-    <form onSubmit={handleSubmit(onSubmitInvoice)} noValidate>
+    <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
+      {errors.root && <p role="alert">{errors.root.message}</p>}
+
       <div>
         <label htmlFor="issueDate">Tanggal Terbit</label>
-        <input id="issueDate" type="date" {...register("issueDate")} aria-invalid={!!errors.issueDate} />
+        <input
+          id="issueDate"
+          type="date"
+          {...register("issueDate")}
+          aria-invalid={!!errors.issueDate}
+          aria-describedby={errors.issueDate ? "issueDate-err" : undefined}
+        />
+        {errors.issueDate && <span id="issueDate-err" role="alert">{errors.issueDate.message}</span>}
       </div>
 
       <div>
@@ -158,34 +201,59 @@ export function InvoiceForm({ onSubmitInvoice }: { onSubmitInvoice: (v: InvoiceF
           aria-invalid={!!errors.dueDate}
           aria-describedby={errors.dueDate ? "dueDate-err" : undefined}
         />
-        {errors.dueDate && (
-          <span id="dueDate-err" role="alert">{errors.dueDate.message}</span>
-        )}
+        {errors.dueDate && <span id="dueDate-err" role="alert">{errors.dueDate.message}</span>}
       </div>
 
       <fieldset>
-        <legend>Daftar Item</legend>
-        {fields.map((field, index) => (
-          <div key={field.id}>
-            <input
-              placeholder="SKU"
-              {...register(`items.${index}.sku`)}
-              aria-invalid={!!errors.items?.[index]?.sku}
-            />
-            <input
-              type="number"
-              {...register(`items.${index}.qty`, { valueAsNumber: true })}
-            />
-            <input
-              type="number"
-              {...register(`items.${index}.unitPrice`, { valueAsNumber: true })}
-            />
-            <button type="button" onClick={() => remove(index)} disabled={fields.length === 1}>
-              Hapus
-            </button>
-          </div>
-        ))}
-        <button type="button" onClick={() => append({ sku: "", qty: 1, unitPrice: 0 })}>
+        <legend>Daftar Item (Estimasi: Rp {estimatedTotal.toLocaleString("id-ID")})</legend>
+        {fields.map((field, index) => {
+          const itemErr = errors.items?.[index];
+          return (
+            <div key={field.id}>
+              <input
+                aria-label={`SKU item ${index + 1}`}
+                placeholder="SKU"
+                {...register(`items.${index}.sku`)}
+                aria-invalid={!!itemErr?.sku}
+              />
+              {itemErr?.sku && <span role="alert">{itemErr.sku.message}</span>}
+
+              <input
+                aria-label={`Jumlah item ${index + 1}`}
+                type="number"
+                {...register(`items.${index}.qty`, {
+                  setValueAs: (v) => (v === "" ? undefined : Number(v)),
+                })}
+                aria-invalid={!!itemErr?.qty}
+              />
+              {itemErr?.qty && <span role="alert">{itemErr.qty.message}</span>}
+
+              {/* Contoh <Controller> untuk membungkus komponen custom Design System di RHF */}
+              <Controller
+                control={control}
+                name={`items.${index}.unitPrice`}
+                render={({ field: priceField }) => (
+                  <input
+                    aria-label={`Harga item ${index + 1}`}
+                    type="number"
+                    value={priceField.value ?? ""}
+                    onBlur={priceField.onBlur}
+                    onChange={(e) =>
+                      priceField.onChange(e.target.value === "" ? undefined : Number(e.target.value))
+                    }
+                    aria-invalid={!!itemErr?.unitPrice}
+                  />
+                )}
+              />
+              {itemErr?.unitPrice && <span role="alert">{itemErr.unitPrice.message}</span>}
+
+              <button type="button" onClick={() => remove(index)} disabled={fields.length === 1}>
+                Hapus
+              </button>
+            </div>
+          );
+        })}
+        <button type="button" onClick={() => append({ sku: "", qty: 1, unitPrice: 10_000 })}>
           + Tambah Baris
         </button>
       </fieldset>
@@ -197,6 +265,7 @@ export function InvoiceForm({ onSubmitInvoice }: { onSubmitInvoice: (v: InvoiceF
   );
 }
 ```
+*(Untuk validasi asinkron di React Hook Form — misal cek email unik — tambahkan aturan `validate` debounced dengan `AbortController` atau validasikan di step handler sebelum berpindah langkah wizard sambil mengecek `formState.isValidating`.)*
 
 ---
 
@@ -207,11 +276,14 @@ Angular memandang Form sebagai **model data reaktif eksplisit** yang sangat ters
 ### 2.1 Typed Reactive Forms: `NonNullableFormBuilder`, Cross-Field & Async Validator
 
 ```typescript
-// invoice-form.component.ts
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+// invoice-form.component.ts — Typed Reactive Forms + OnPush/Zoneless Events Signal + Fail-Closed Async Validator
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import {
   AbstractControl,
   AsyncValidatorFn,
+  FormControl,
+  FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
@@ -221,15 +293,21 @@ import {
 import { catchError, map, of, switchMap, timer } from "rxjs";
 import { InvoiceValidationApi } from "./invoice-validation.api";
 
+interface DateRangeControls {
+  issueDate: FormControl<string>;
+  dueDate: FormControl<string>;
+}
+
 // 1. Cross-field validator bertipe kuat
-const dateRangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
-  const issue = group.get("issueDate")?.value as string;
-  const due = group.get("dueDate")?.value as string;
+const dateRangeValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const group = control as FormGroup<DateRangeControls>;
+  const issue = group.controls.issueDate?.value;
+  const due = group.controls.dueDate?.value;
   if (!issue || !due) return null;
   return new Date(due) >= new Date(issue) ? null : { dueBeforeIssue: true };
 };
 
-// 2. Debounced Async Validator untuk cek keunikan nomor invoice ke server
+// 2. Debounced Async Validator (Fail-Closed saat API error agar duplikasi tetap tertolak aman!)
 function uniqueInvoiceNoValidator(api: InvoiceValidationApi): AsyncValidatorFn {
   return (control: AbstractControl) => {
     const value = String(control.value ?? "").trim();
@@ -237,7 +315,7 @@ function uniqueInvoiceNoValidator(api: InvoiceValidationApi): AsyncValidatorFn {
     return timer(400).pipe(
       switchMap(() => api.checkInvoiceNumberAvailable(value)),
       map((isAvailable) => (isAvailable ? null : { invoiceNoTaken: true })),
-      catchError(() => of(null))
+      catchError(() => of({ invoiceCheckFailed: true }))
     );
   };
 }
@@ -250,12 +328,19 @@ function uniqueInvoiceNoValidator(api: InvoiceValidationApi): AsyncValidatorFn {
     <form [formGroup]="form" (ngSubmit)="submit()">
       <div>
         <label for="invNo">Nomor Invoice</label>
-        <input id="invNo" formControlName="invoiceNumber" />
-        @if (form.controls.invoiceNumber.pending) {
-          <small>Memeriksa nomor invoice...</small>
+        <input
+          id="invNo"
+          formControlName="invoiceNumber"
+          [attr.aria-invalid]="form.controls.invoiceNumber.invalid && form.controls.invoiceNumber.touched"
+          aria-describedby="invNo-err"
+        />
+        @if (invoiceStatus() === "PENDING") {
+          <small aria-live="polite">Memeriksa nomor invoice...</small>
         }
         @if (form.controls.invoiceNumber.hasError("invoiceNoTaken")) {
-          <span role="alert">Nomor invoice sudah terdaftar!</span>
+          <span id="invNo-err" role="alert">Nomor invoice sudah terdaftar!</span>
+        } @else if (form.controls.invoiceNumber.hasError("invoiceCheckFailed")) {
+          <span id="invNo-err" role="alert">Gagal memverifikasi nomor invoice. Coba lagi.</span>
         }
       </div>
 
@@ -263,9 +348,18 @@ function uniqueInvoiceNoValidator(api: InvoiceValidationApi): AsyncValidatorFn {
         <label for="issue">Tanggal Terbit</label>
         <input id="issue" type="date" formControlName="issueDate" />
         <label for="due">Jatuh Tempo</label>
-        <input id="due" type="date" formControlName="dueDate" />
-        @if (form.hasError("dueBeforeIssue") && form.controls.dueDate.touched) {
-          <span role="alert">Jatuh tempo tidak boleh sebelum tanggal terbit</span>
+        <input
+          id="due"
+          type="date"
+          formControlName="dueDate"
+          [attr.aria-invalid]="form.hasError('dueBeforeIssue')"
+          aria-describedby="due-err"
+        />
+        @if (
+          form.hasError("dueBeforeIssue") &&
+          (form.controls.dueDate.touched || form.controls.issueDate.dirty)
+        ) {
+          <span id="due-err" role="alert">Jatuh tempo tidak boleh sebelum tanggal terbit</span>
         }
       </div>
 
@@ -273,9 +367,24 @@ function uniqueInvoiceNoValidator(api: InvoiceValidationApi): AsyncValidatorFn {
         <legend>Daftar Item</legend>
         @for (itemGroup of form.controls.items.controls; track itemGroup; let idx = $index) {
           <div [formGroupName]="idx">
-            <input placeholder="SKU" formControlName="sku" />
-            <input type="number" formControlName="qty" />
-            <input type="number" formControlName="unitPrice" />
+            <input
+              [attr.aria-label]="'SKU item ' + (idx + 1)"
+              placeholder="SKU"
+              formControlName="sku"
+              [attr.aria-invalid]="itemGroup.controls.sku.invalid && itemGroup.controls.sku.touched"
+            />
+            <input
+              [attr.aria-label]="'Jumlah item ' + (idx + 1)"
+              type="number"
+              formControlName="qty"
+              [attr.aria-invalid]="itemGroup.controls.qty.invalid && itemGroup.controls.qty.touched"
+            />
+            <input
+              [attr.aria-label]="'Harga item ' + (idx + 1)"
+              type="number"
+              formControlName="unitPrice"
+              [attr.aria-invalid]="itemGroup.controls.unitPrice.invalid && itemGroup.controls.unitPrice.touched"
+            />
             <button type="button" (click)="removeItem(idx)" [disabled]="form.controls.items.length === 1">
               Hapus
             </button>
@@ -284,8 +393,9 @@ function uniqueInvoiceNoValidator(api: InvoiceValidationApi): AsyncValidatorFn {
         <button type="button" (click)="addItem()">+ Tambah Baris</button>
       </fieldset>
 
-      <button type="submit" [disabled]="form.invalid || form.pending">
-        Terbitkan Invoice
+      <!-- Jangan disable tombol hanya karena form.invalid agar submit() bisa memicu markAllAsTouched()! -->
+      <button type="submit" [disabled]="invoiceStatus() === 'PENDING' || isSubmitting()">
+        {{ isSubmitting() ? "Mengirim..." : "Terbitkan Invoice" }}
       </button>
     </form>
   `,
@@ -293,6 +403,9 @@ function uniqueInvoiceNoValidator(api: InvoiceValidationApi): AsyncValidatorFn {
 export class InvoiceFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(InvoiceValidationApi);
+  private readonly hostEl = inject(ElementRef<HTMLElement>);
+
+  protected readonly isSubmitting = signal(false);
 
   protected readonly form = this.fb.group(
     {
@@ -302,16 +415,21 @@ export class InvoiceFormComponent {
       }),
       issueDate: this.fb.control("", Validators.required),
       dueDate: this.fb.control("", Validators.required),
-      items: this.fb.array([this.createItemGroup()]),
+      items: this.fb.array([this.createItemGroup()], [Validators.minLength(1)]),
     },
     { validators: [dateRangeValidator] }
   );
+
+  // Jembatani statusChanges / form.events (v18+) ke Signal agar UI OnPush & Zoneless otomatis refresh!
+  protected readonly invoiceStatus = toSignal(this.form.controls.invoiceNumber.statusChanges, {
+    initialValue: this.form.controls.invoiceNumber.status,
+  });
 
   private createItemGroup() {
     return this.fb.group({
       sku: this.fb.control("", [Validators.required, Validators.minLength(2)]),
       qty: this.fb.control(1, [Validators.required, Validators.min(1)]),
-      unitPrice: this.fb.control(0, [Validators.required, Validators.min(1)]),
+      unitPrice: this.fb.control(10_000, [Validators.required, Validators.min(1)]),
     });
   }
 
@@ -324,8 +442,12 @@ export class InvoiceFormComponent {
   }
 
   protected submit(): void {
+    if (this.form.pending) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      // Fokus otomatis ke field error pertama demi aksesibilitas
+      const firstInvalid = this.hostEl.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
+      firstInvalid?.focus();
       return;
     }
     // getRawValue() memastikan field yang sedang disabled juga ikut terbaca secara type-safe
@@ -335,13 +457,15 @@ export class InvoiceFormComponent {
 }
 ```
 
+> **Unified `AbstractControl.events` (Angular v18+/v19+) & Signal Forms**: Selain `statusChanges`, Angular menyediakan `control.events` yang memancarkan `ValueChangeEvent`, `StatusChangeEvent`, `TouchedChangeEvent`, `FormSubmittedEvent`, dan `FormResetEvent` dalam satu stream (dapat dihubungkan ke `toSignal()`). Ekosistem Angular juga tengah mengeksplorasi API **Signal Forms** masa depan untuk mengurangi boilerplate CVA.
+
 ### 2.2 Custom Input Design System dengan `ControlValueAccessor` (CVA)
 
-Saat membangun komponen custom Angular seperti `<app-currency-input formControlName="amount" />` atau `<app-date-picker />`, komponen tersebut harus mengimplementasikan interface **`ControlValueAccessor`** agar terhubung mulus ke Angular Reactive Forms maupun Template-Driven Forms (termasuk propagasi state `disabled`, `touched`, dan `setValue`).
+Saat membangun komponen custom Angular seperti `<app-currency-input inputId="amt" formControlName="amount" />` atau `<app-date-picker />`, komponen tersebut harus mengimplementasikan interface **`ControlValueAccessor`** agar terhubung mulus ke Angular Reactive Forms maupun Template-Driven Forms (termasuk propagasi state `disabled`, `touched`, dan `setValue`).
 
 ```typescript
-// currency-input.component.ts (Ringkas)
-import { ChangeDetectionStrategy, Component, forwardRef, signal } from "@angular/core";
+// currency-input.component.ts — Sinkron DOM langsung (anti desync huruf) & mendukung nilai 0 serta inputId
+import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 
 @Component({
@@ -356,6 +480,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
   ],
   template: `
     <input
+      [id]="inputId() || null"
       type="text"
       inputmode="numeric"
       [value]="displayValue()"
@@ -366,17 +491,19 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
   `,
 })
 export class CurrencyInputComponent implements ControlValueAccessor {
+  readonly inputId = input<string>("");
   protected readonly displayValue = signal("");
   protected readonly isDisabled = signal(false);
 
-  private onChange: (val: number) => void = () => {};
+  private onChange: (val: number | null) => void = () => {};
   protected onTouched: () => void = () => {};
 
   writeValue(value: number | null): void {
-    this.displayValue.set(value != null ? value.toLocaleString("id-ID") : "");
+    const validNum = typeof value === "number" && !Number.isNaN(value);
+    this.displayValue.set(validNum ? value.toLocaleString("id-ID") : "");
   }
 
-  registerOnChange(fn: (val: number) => void): void {
+  registerOnChange(fn: (val: number | null) => void): void {
     this.onChange = fn;
   }
 
@@ -389,9 +516,14 @@ export class CurrencyInputComponent implements ControlValueAccessor {
   }
 
   protected onUserInput(event: Event): void {
-    const rawDigits = (event.target as HTMLInputElement).value.replace(/\D/g, "");
-    const numeric = rawDigits ? Number(rawDigits) : 0;
-    this.displayValue.set(numeric ? numeric.toLocaleString("id-ID") : "");
+    const inputEl = event.target as HTMLInputElement;
+    const rawDigits = inputEl.value.replace(/\D/g, "");
+    const numeric = rawDigits !== "" ? Number(rawDigits) : null;
+    const formatted = numeric !== null ? numeric.toLocaleString("id-ID") : "";
+
+    // Sinkronkan DOM langsung agar huruf non-angka (mis. "abc") langsung terhapus meski Signal sama!
+    inputEl.value = formatted;
+    this.displayValue.set(formatted);
     this.onChange(numeric);
   }
 }

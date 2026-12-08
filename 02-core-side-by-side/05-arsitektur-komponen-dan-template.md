@@ -27,11 +27,11 @@ flowchart LR
 
 ## 1. Struktur Komponen, Inputs/Props, Outputs & Two-Way Model
 
-Mari membangun komponen `ProductBadgeCard` yang menerima data produk, menangani aksi klik tambah ke keranjang, dan mendukung mode terpilih.
+Mari membangun komponen `ProductCard` yang menerima data produk, menangani aksi klik tambah ke keranjang, dan mendukung mode terpilih.
 
 ### Implementasi React 19+
 
-Di React 19, `ref` dapat diteruskan langsung sebagai prop biasa tanpa `forwardRef`.
+Di React 19, `ref` dapat diteruskan langsung sebagai prop biasa tanpa `forwardRef`. Bahkan React 19 juga mendukung **ref cleanup function** (`ref={(el) => { ...; return () => cleanup(); }}`) untuk melepas `ResizeObserver`/listener secara bersih.
 
 ```tsx
 // ProductCard.tsx
@@ -69,7 +69,7 @@ export function ProductCard({
     <article
       ref={ref}
       className={isSelected ? "card card--selected" : "card"}
-      aria-pressed={isSelected}
+      data-selected={isSelected}
     >
       <header className="card__header">
         <h3>{product.name}</h3>
@@ -82,6 +82,7 @@ export function ProductCard({
         <span>Rp {product.priceIDR.toLocaleString("id-ID")}</span>
         <button
           type="button"
+          aria-pressed={isSelected}
           onClick={() => onSelectedChange?.(!isSelected)}
         >
           {isSelected ? "Batal Pilih" : "Pilih"}
@@ -105,7 +106,7 @@ Di Angular v19+, kita memakai **Signal Inputs** (`input()`, `input.required()`),
 
 ```typescript
 // product-card.component.ts
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from "@angular/core";
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model, output } from "@angular/core";
 
 export interface ProductSummary {
   id: string;
@@ -118,14 +119,17 @@ export interface ProductSummary {
   selector: "app-product-card",
   // Di Angular v19+, standalone: true adalah default dan boleh tidak ditulis
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    "[class.host--selected]": "isSelected()", // Metadata `host` menggantikan @HostBinding
+  },
   template: `
-    <article class="card" [class.card--selected]="isSelected()" [attr.aria-pressed]="isSelected()">
+    <article class="card" [class.card--selected]="isSelected()" [attr.data-selected]="isSelected()">
       @let p = product();
 
       <header class="card__header">
         <h3>{{ p.name }}</h3>
-        <!-- Named Content Projection -->
-        <ng-content select="[slot=badge]" />
+        <!-- Named Content Projection (hindari atribut [slot] agar tidak bentrok dgn Shadow DOM) -->
+        <ng-content select="[cardBadge]" />
       </header>
 
       <div class="card__body">
@@ -135,7 +139,7 @@ export interface ProductSummary {
 
       <footer class="card__footer">
         <span>Rp {{ formattedPrice() }}</span>
-        <button type="button" (click)="toggleSelect()">
+        <button type="button" [attr.aria-pressed]="isSelected()" (click)="toggleSelect()">
           {{ isSelected() ? "Batal Pilih" : "Pilih" }}
         </button>
         <button type="button" [disabled]="isOutOfStock()" (click)="addToCart.emit(p.id)">
@@ -147,7 +151,8 @@ export interface ProductSummary {
 })
 export class ProductCardComponent {
   readonly product = input.required<ProductSummary>();
-  readonly isSelected = model<boolean>(false); // Mendukung [(isSelected)] two-way binding!
+  readonly isSelected = model<boolean>(false); // Mendukung [(isSelected)] two-way binding (ModelSignal)
+  readonly compact = input(false, { transform: booleanAttribute }); // Input transform booleanAttribute!
   readonly addToCart = output<string>();
 
   protected readonly isOutOfStock = computed(() => this.product().stock === 0);
@@ -161,6 +166,8 @@ export class ProductCardComponent {
 }
 ```
 
+> **Kapan Memilih `model()` vs `input()` + `output()`?**: `model()` menciptakan `ModelSignal` yang otomatis menyediakan pasangan `[prop]` + `(propChange)` (`[(isSelected)]`), ideal untuk komponen UI seperti toggle, tab, atau input filter yang menyinkronkan satu nilai dua arah langsung. Namun jika parent **perlu mengintersepsi atau menolak perubahan** (mis. validasi izin sebelum membuka modal atau konfirmasi bisnis), gunakan **`input()` + `output()`** agar kontrol tetap berada di parent! Pastikan juga mengimpor `booleanAttribute` / `numberAttribute` dari `@angular/core` saat membutuhkan coercion atribut HTML seperti `<app-product-card compact />`.
+
 ---
 
 ## 2. Komposisi Konten: Children/Render Props vs Content Projection (`<ng-content>` & `ngTemplateOutlet`)
@@ -169,18 +176,46 @@ Keduanya menyediakan cara menyisipkan UI dari Parent ke dalam Child agar kompone
 
 1. **Default & Multi-Slot Projection**:
    - **React**: `children` untuk slot utama, plus prop bertipe `ReactNode` (misal `headerActions`, `badgeSlot`) untuk slot bernama. Sangat fleksibel karena semua adalah props.
-   - **Angular**: `<ng-content />` untuk slot default dan `<ng-content select="[slot=badge]" />` (berbasis CSS selector) untuk multi-slot, serta `<ng-content>Fallback text</ng-content>` (didukung sejak Angular v18+) untuk konten fallback bila parent tidak mengirim apapun.
+   - **Angular**: `<ng-content />` untuk slot default dan `<ng-content select="[cardBadge]" />` (berbasis CSS selector; hindari selector `[slot=...]` jika suatu saat mengaktifkan `ViewEncapsulation.ShadowDom`) untuk multi-slot, serta `<ng-content>Fallback text</ng-content>` (didukung sejak Angular v18+) untuk konten fallback bila parent tidak mengirim apapun.
 2. **Parameterized / Dynamic Rendering per Item (misal Custom Row di Table)**:
    - **React**: **Render Prop** (`renderRow={(item, index) => <CustomRow item={item} />}`).
-   - **Angular**: **`ng-template` + `ngTemplateOutlet`** dengan `$implicit` context (`let-item`), sehingga parent mengontrol tampilan item sementara child mengontrol looping dan layout tabel.
+   - **Angular**: **`ng-template` + `NgTemplateOutlet`** dengan `$implicit` context (`let-item`), diambil di child lewat Signal query `contentChild`:
 
 ```html
-<!-- Contoh Angular: Parent mengirim template kustom untuk tiap item ke child DataList -->
+<!-- Parent mengirim template kustom untuk tiap item ke child DataList -->
 <app-data-list [items]="products()">
   <ng-template #rowTemplate let-product let-idx="index">
     <div class="custom-row">{{ idx + 1 }}. {{ product.name }}</div>
   </ng-template>
 </app-data-list>
+```
+
+```typescript
+// data-list.component.ts — Sisi Child yang mengambil template parent via contentChild()
+import { NgTemplateOutlet } from "@angular/common";
+import { ChangeDetectionStrategy, Component, TemplateRef, contentChild, input } from "@angular/core";
+
+@Component({
+  selector: "app-data-list",
+  imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ul>
+      @for (item of items(); track item.id; let idx = $index) {
+        <li>
+          <ng-container
+            [ngTemplateOutlet]="rowTpl()"
+            [ngTemplateOutletContext]="{ $implicit: item, index: idx }"
+          />
+        </li>
+      }
+    </ul>
+  `,
+})
+export class DataListComponent<T extends { id: string }> {
+  readonly items = input.required<readonly T[]>();
+  protected readonly rowTpl = contentChild.required<TemplateRef<{ $implicit: T; index: number }>>("rowTemplate");
+}
 ```
 
 ---
@@ -217,35 +252,31 @@ export function OrderItemList({ items }: { items: ProductSummary[] }) {
 Angular mewajibkan ekspresi `track` di `@for` pada level compiler (error saat compile jika lupa!), sekaligus menyediakan blok `@empty` bawaan dan variabel kontekstual seperti `$index`, `$first`, `$last`, dan `$even`.
 
 ```html
-@if (items().length === 0) {
-  <p class="empty-state">Keranjang masih kosong.</p>
-} @else {
-  <ul>
-    @for (item of items(); track item.id; let idx = $index) {
-      @let isLowStock = item.stock > 0 && item.stock < 5;
-      <li>
-        <span>{{ idx + 1 }}. {{ item.name }}</span>
-        @if (isLowStock) {
-          <small class="warning">Tersisa {{ item.stock }}</small>
-        }
-      </li>
-    } @empty {
-      <!-- Alternatif lebih bersih jika tidak butuh wrapper <ul> terpisah -->
-      <li>Tidak ada item.</li>
-    }
-  </ul>
-}
+<!-- Memakai @for ... @empty langsung untuk ringkas (atau gunakan @if/@else jika ingin menghilangkan wrapper <ul>) -->
+<ul>
+  @for (item of items(); track item.id; let idx = $index) {
+    @let isLowStock = item.stock > 0 && item.stock < 5;
+    <li>
+      <span>{{ idx + 1 }}. {{ item.name }}</span>
+      @if (isLowStock) {
+        <small class="warning">Tersisa {{ item.stock }}</small>
+      }
+    </li>
+  } @empty {
+    <li class="empty-state">Keranjang masih kosong.</li>
+  }
+</ul>
 ```
 
 ---
 
-## 4. Isolasi Styling: CSS Modules / Tailwind vs `ViewEncapsulation`
+## 4. Isolasi Styling, Portals & Error Boundaries
 
-| Aspek Styling Komponen | React 19+ | Angular v19+ |
+| Aspek Arsitektur Komponen | React 19+ | Angular v19+ |
 | :--- | :--- | :--- |
-| **Mekanisme Scoping** | Tidak ada scoping CSS bawaan di React; tim memakai **CSS Modules** (`Card.module.css` → hash class unik) atau **Tailwind CSS**. | Bawaan di setiap `@Component` via **`ViewEncapsulation.Emulated`** (default): compiler otomatis menambahkan atribut unik (misal `_ngcontent-abc-12`) ke HTML dan selector CSS. |
-| **Menargetkan Elemen Host** | Wrapper DOM ditulis eksplisit di JSX (`<article className={styles.card}>`). | Komponen punya elemen custom host (`<app-product-card>`). Gunakan selector `:host` di file CSS komponen untuk menata elemen luarnya. |
-| **Native Shadow DOM / Global** | Web Components manual atau global CSS. | `ViewEncapsulation.ShadowDom` (isolasi penuh Shadow DOM) atau `ViewEncapsulation.None` (style bocor global). |
+| **Scoping CSS** | Tidak ada scoping bawaan; memakai **CSS Modules** (`.module.css`) atau **Tailwind CSS**. | Bawaan di setiap `@Component` via **`ViewEncapsulation.Emulated`** (default) + selector `:host`; opsi lain `ShadowDom` atau `None`. |
+| **Portals (Modal/Tooltip)** | `createPortal(node, document.body)` untuk keluar dari `overflow: hidden` parent. | **`@angular/cdk/overlay`** / **`@angular/cdk/dialog`** (merender ke `.cdk-overlay-container` di body). |
+| **Error Boundaries & Lazy** | Class/library `<ErrorBoundary>` (`react-error-boundary`) + `React.lazy` & `<Suspense>`. | Global `ErrorHandler` + **`@defer`** (*Deferrable Views* dengan blok `@placeholder`, `@loading`, `@error`). |
 
 ---
 

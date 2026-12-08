@@ -16,15 +16,15 @@ Seiring bertambahnya fitur, duplikasi logika UI (misal manajemen modal, hak akse
 ```mermaid
 flowchart TD
     subgraph REACT_COMP["React Composition & Context"]
-        RP["Provider (AuthContext.Provider / Services)"]
+        RP["Context Provider (<AuthContext value={...}>)"]
         RH["Parent (Custom Hook usePermissions)"]
-        RC["Child (useContext + Compound Component Parts)"]
+        RC["Child (useContext / use() + Compound Components)"]
         RP --> RH --> RC
     end
 
     subgraph ANGULAR_DI["Angular Hierarchical DI & Directives"]
         ENV["EnvironmentInjector (root / route providers)"]
-        ELP["Parent ElementInjector (component providers / viewProviders)"]
+        ELP["Parent ElementInjector (providers / viewProviders)"]
         ELC["Child ElementInjector (inject() + hostDirectives)"]
         ENV --> ELP --> ELC
     end
@@ -34,19 +34,45 @@ flowchart TD
 
 ## 1. Implementasi React 19+: Custom Hooks, Context API & Compound Components
 
-### 1.1 Custom Hooks & Batas Performa Context API
+### 1.1 Custom Hooks, React 19 `use(Context)` & Batas Performa Context API
 
-Sebuah **Custom Hook** (`use...`) memisahkan logika state dan side effect dari JSX presentasional. Sementara itu, **Context API** menyediakan mekanisme *Dependency Injection* ringan untuk melewatkan service, tema, atau state autentikasi tanpa *prop drilling*.
+Sebuah **Custom Hook** (`use...`) memisahkan logika stateful dan side effect dari JSX presentasional:
 
-**Perhatian Performa Context**: Di React, setiap kali properti `value` pada `<Context.Provider value={...}>` berubah referensi, **seluruh komponen konsumen yang memanggil `useContext(Context)` akan me-render ulang**, bahkan jika komponen itu hanya memakai 1 field yang tidak berubah. Solusinya: pisahkan Context yang sering berubah dengan yang jarang berubah, atau memoize object `value` serta pisahkan State Context dan Actions/Dispatch Context.
+```tsx
+// useDebounce.ts — Reusable Custom Hook
+import { useEffect, useState } from "react";
+
+export function useDebounce<T>(value: T, delayMs = 300): T {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(id);
+  }, [value, delayMs]);
+
+  return debounced;
+}
+```
+
+Sementara itu, **Context API** menyalurkan service atau tema tanpa *prop drilling*. Di **React 19+**, kita bisa merender **`<ThemeContext value={theme}>`** langsung tanpa `.Provider` serta membaca Context secara **kondisional** di dalam `if` memakai `use(ThemeContext)` (tidak terikat aturan *top-level call* seperti `useContext`).
+
+**Perhatian Performa Context**: Setiap kali prop `value` pada `<Context value={...}>` berubah referensi, **seluruh konsumen `useContext(Context)` me-render ulang**. Solusinya: memoize object `value` dengan `useMemo`/`useCallback` (atau aktifkan React Compiler) serta pisahkan State Context yang sering berubah dari Actions Context yang stabil.
 
 ### 1.2 Pola Compound Components + Headless Hook
 
-Mari membangun komponen `Accordion` yang bersih dan modular menggunakan Compound Components + Context internal:
+Mari membangun komponen `Accordion` yang modular dan aksesibel menggunakan Compound Components + Context internal:
 
 ```tsx
 // Accordion.tsx
-import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 interface AccordionContextValue {
   openItemId: string | null;
@@ -72,16 +98,17 @@ function AccordionRoot({
 }) {
   const [openItemId, setOpenItemId] = useState<string | null>(defaultOpenId);
 
-  const toggleItem = (id: string) => {
+  const toggleItem = useCallback((id: string) => {
     setOpenItemId((prev) => (prev === id ? null : id));
-  };
+  }, []);
+
+  // GOOD: Memoize value object agar consumer tidak re-render sia-sia saat parent re-render
+  const ctxValue = useMemo(() => ({ openItemId, toggleItem }), [openItemId, toggleItem]);
 
   return (
-    <AccordionContext.Provider value={{ openItemId, toggleItem }}>
-      <div className="accordion" role="region">
-        {children}
-      </div>
-    </AccordionContext.Provider>
+    <AccordionContext value={ctxValue}>
+      <div className="accordion">{children}</div>
+    </AccordionContext>
   );
 }
 
@@ -96,11 +123,13 @@ function AccordionItem({
 }) {
   const { openItemId, toggleItem } = useAccordionContext();
   const isOpen = openItemId === id;
+  const triggerId = useId();
   const panelId = useId();
 
   return (
     <div className="accordion__item">
       <button
+        id={triggerId}
         type="button"
         aria-expanded={isOpen}
         aria-controls={panelId}
@@ -109,7 +138,12 @@ function AccordionItem({
         {title}
       </button>
       {isOpen && (
-        <div id={panelId} className="accordion__panel">
+        <div
+          id={panelId}
+          role="region"
+          aria-labelledby={triggerId}
+          className="accordion__panel"
+        >
           {children}
         </div>
       )}
@@ -147,33 +181,37 @@ export const TELEMETRY_SERVICE = new InjectionToken<TelemetryService>("TELEMETRY
 ```
 
 ```typescript
-// analytics-click.directive.ts — Reusable behavior yang bisa dipasang ke button/card manapun
-import { Directive, HostListener, inject, input } from "@angular/core";
+// analytics-click.directive.ts — Angular v19+: gunakan metadata `host` (pengganti @HostListener)
+import { Directive, inject, input } from "@angular/core";
 import { TELEMETRY_SERVICE } from "./telemetry.token";
 
 @Directive({
   selector: "[appTrackClick]",
+  host: {
+    "(click)": "onHostClick()",
+  },
 })
 export class TrackClickDirective {
   readonly eventName = input.required<string>({ alias: "appTrackClick" });
   private readonly telemetry = inject(TELEMETRY_SERVICE);
 
-  @HostListener("click")
-  onHostClick(): void {
+  protected onHostClick(): void {
     this.telemetry.trackEvent(this.eventName(), { timestamp: Date.now() });
   }
 }
 ```
 
-### 2.2 Komposisi Modern dengan `hostDirectives` & Pure Pipes
+### 2.2 Komposisi Modern dengan `hostDirectives`, Scoped Providers & Pure Pipes
 
 Salah satu fitur terbaik Angular modern adalah **`hostDirectives`**: komponen dapat mewarisi perilaku dan input/output dari satu atau beberapa directive secara **komposisi** langsung di level host tanpa membuat wrapper DOM ekstra dan tanpa *inheritance* class!
 
 ```typescript
-// action-button.component.ts — Menggabungkan TrackClickDirective lewat komposisi hostDirectives
+// Token opsional TANPA providedIn: 'root' — contoh sah untuk { optional: true }
+export const FEATURE_BADGE_TEXT = new InjectionToken<string>("FEATURE_BADGE_TEXT");
+
+// action-button.component.ts — Komponen UI generik yang mewarisi TrackClickDirective via hostDirectives
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { TrackClickDirective } from "./analytics-click.directive";
-import { TELEMETRY_SERVICE } from "./telemetry.token";
 
 @Component({
   selector: "app-action-button",
@@ -181,10 +219,28 @@ import { TELEMETRY_SERVICE } from "./telemetry.token";
   hostDirectives: [
     {
       directive: TrackClickDirective,
-      inputs: ["appTrackClick: trackEvent"], // Ekspos input directive sebagai [trackEvent] pada komponen!
+      inputs: ["appTrackClick: trackEvent"],
     },
   ],
-  // Contoh Scoped Provider: seluruh anak komponen ini memakai Telemetry versi khusus fitur checkout!
+  template: `
+    <button type="button" [class]="'btn btn--' + variant()">
+      <ng-content />
+      @if (badgeText) {
+        <small>({{ badgeText }})</small>
+      }
+    </button>
+  `,
+})
+export class ActionButtonComponent {
+  readonly variant = input<"primary" | "secondary">("primary");
+  // Mencari ke atas seluruh DI tree hingga EnvironmentInjector; mengembalikan null jika tidak ada provider
+  protected readonly badgeText = inject(FEATURE_BADGE_TEXT, { optional: true });
+}
+
+// checkout-section.component.ts — Fitur parent meng-override TelemetryService khusus untuk subtree-nya!
+@Component({
+  selector: "app-checkout-section",
+  imports: [ActionButtonComponent],
   providers: [
     {
       provide: TELEMETRY_SERVICE,
@@ -192,15 +248,22 @@ import { TELEMETRY_SERVICE } from "./telemetry.token";
         trackEvent: (name, meta) => console.info("[Checkout Telemetry]", name, meta),
       },
     },
+    { provide: FEATURE_BADGE_TEXT, useValue: "Aman" },
   ],
-  template: `<button type="button"><ng-content /></button>`,
+  template: `<app-action-button trackEvent="checkout_pay">Bayar</app-action-button>`,
 })
-export class ActionButtonComponent {
-  readonly variant = input<"primary" | "secondary">("primary");
-  // Resolution modifier: cari service hanya di host sendiri atau parent; jika tidak ada, kembalikan null
-  protected readonly telemetry = inject(TELEMETRY_SERVICE, { optional: true });
-}
+export class CheckoutSectionComponent {}
 ```
+
+### 2.3 Konsep Lanjutan DI Angular: `providers` vs `viewProviders`, 4 Resep Provider & Injection Context
+
+1. **`providers` vs `viewProviders`**:
+   - **`providers`**: Terlihat oleh komponen sendiri, child di dalam template-nya, **DAN** komponen yang diproyeksikan dari luar lewat `<ng-content />`.
+   - **`viewProviders`**: **Hanya terlihat oleh view internal komponen** (tersembunyi dari komponen anak yang diproyeksikan via `<ng-content />` dan dari `hostDirectives`). Sangat penting saat membuat *Compound Components* seperti `<app-accordion>` + `<app-accordion-item>` (`inject(ACCORDION_ROOT)` tetap bekerja pada `<ng-content>` bila memakai `providers`, tidak bila `viewProviders`).
+2. **4 Resep Provider & `multi: true`**: `useClass` (tukar implementasi class), `useValue` (konfigurasi statis), `useFactory` (instansiasi dinamis berbasis `inject()`), `useExisting` (alias ke instance yang sudah ada agar tidak tercipta 2 singleton!). Tambahkan `multi: true` untuk mendaftarkan array plugin/validator/interceptor.
+3. **Injection Context (`NG0203`) & `provideAppInitializer()`**: `inject()` hanya boleh dipanggil dalam *Injection Context* (field initializer, `constructor`, factory provider, guard/interceptor). Jika dipanggil di dalam `setTimeout` atau callback async, bungkus dengan `runInInjectionContext(injector, () => ...)`! Untuk inisialisasi async sebelum aplikasi boot (pengganti `APP_INITIALIZER` yang deprecated di v19), gunakan **`provideAppInitializer(() => ...)`**.
+
+**Padanan Angular Compound Components**: Sama seperti React `<Accordion>`, di Angular `<app-accordion>` menyediakan instance dirinya/state-nya via `providers`, lalu `<app-accordion-item>` memanggil `private readonly accordion = inject(AccordionComponent, { skipSelf: true, optional: true });` untuk berkoordinasi!
 
 **Pure Pipes** di Angular berfungsi layaknya fungsi transformasi ter-memoize untuk template HTML (Angular hanya mengevaluasi ulang fungsi `transform` jika referensi input berubah).
 
@@ -266,8 +329,8 @@ export class FilterBadPipe implements PipeTransform {
 
 ## 4. Legacy Bridge Note (Untuk Codebase Enterprise Lama)
 
-- **React Legacy**: Sebelum Custom Hooks (React 16.8), reuse logika memakai **Higher-Order Components (`withAuth(Component)`)** dan nested **Render Props** yang sering menyebabkan *"wrapper hell"* di React DevTools dan tabrakan nama props. Saat membaca kode lama, perlakukan HOC sebagai pola yang dapat direfactor menjadi Custom Hook secara bertahap.
-- **Angular Legacy**: DI dilakukan melalui parameter `constructor(@Optional() @Inject(TOKEN) private service: MyService)` dengan dekorator parameter (`@Self()`, `@SkipSelf()`). Di Angular modern, **`inject()` di field initializer** jauh lebih ringkas, mempertahankan type inference penuh (tidak perlu `@Inject()` manual pada typed `InjectionToken`), dan bisa dipanggil di dalam fungsi komposisi maupun guard fungsional. Codebase lama juga mendaftarkan service di array `providers` milik `@NgModule`, bukan `providedIn: 'root'` atau route `providers`.
+- **React Legacy**: Sebelum Custom Hooks (React 16.8), reuse logika memakai **Higher-Order Components (`withAuth(Component)`)** dan nested **Render Props** yang sering menyebabkan *"wrapper hell"* di React DevTools dan tabrakan nama props. Juga pada React <19, Context ditulis dengan `<AuthContext.Provider value={...}>` (yang akan digantikan oleh `<AuthContext value={...}>`).
+- **Angular Legacy**: DI dilakukan melalui parameter `constructor(@Optional() @Inject(TOKEN) private service: MyService)` dengan dekorator parameter (`@Self()`, `@SkipSelf()`), serta event/properti host memakai `@HostListener` / `@HostBinding` (sekarang cukup properti `host: { ... }`), dan inisialisasi memakai `APP_INITIALIZER` (sekarang `provideAppInitializer()`). Codebase lama juga mendaftarkan service di array `providers` milik `@NgModule`, bukan `providedIn: 'root'` atau route `providers`.
 
 ---
 

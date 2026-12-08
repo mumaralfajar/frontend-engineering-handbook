@@ -11,7 +11,7 @@
 Ini adalah bab terpenting untuk memahami **performa dan sumber bug** pada kedua framework. Ketika state berubah:
 
 - **React (Pull / Snapshot Reconciliation)**: Saat `setState` dipanggil, React menjadwalkan **eksekusi ulang fungsi komponen tersebut beserta seluruh child-nya secara top-down** untuk menghasilkan pohon Virtual DOM (React Elements) baru, membandingkannya dengan pohon sebelumnya (*Reconciliation* di **React Fiber**), lalu melakukan mutasi DOM minimal di fase *Commit*. Di React 19+, **React Compiler** dapat mengotomatiskan *memoization* hasil render child secara statis saat build time.
-- **Angular Modern (Push-Pull Fine-Grained Signals + Zoneless)**: Nilai state disimpan dalam **Signal**. Saat `signal.set()` dipanggil, Angular tahu persis **node `computed()` dan bagian template spesifik mana saja** yang membaca signal tersebut melalui *dependency tracking* otomatis. Dalam mode **Zoneless**, Angular tidak perlu memindai seluruh pohon komponen dari root; hanya view yang terikat pada signal berubah yang diperbarui secara presisi.
+- **Angular Modern (Push-Pull Signal Graph + Zoneless)**: Nilai state disimpan dalam **Signal**. Saat `signal.set()` dipanggil, Angular menandai hanya `computed()` dependen dan *component view (`LView`)* spesifik yang membaca signal tersebut (*view-level local change detection*), sambil melewati subtree ancestor dan sibling `OnPush` yang tidak terdampak, lalu Ivy memperbarui binding DOM yang berubah secara selektif tanpa perlu `Zone.js` memindai dari root.
 
 ```mermaid
 flowchart TD
@@ -22,10 +22,10 @@ flowchart TD
         RCOM --> REFF["Jalankan useLayoutEffect -> Paint -> useEffect"]
     end
 
-    subgraph ANGULAR["Angular Signals + Zoneless (Fine-Grained Graph)"]
-        AS["signal.set() dipanggil"] --> AD["Tandai Dependent computed() & View sebagai Dirty (Push)"]
+    subgraph ANGULAR["Angular Signals + Zoneless (Local View Graph)"]
+        AS["signal.set() dipanggil"] --> AD["Tandai Dependent computed() & LView Terkait sebagai Dirty (Push)"]
         AD --> AR["Baca nilai computed() Lazy hanya jika dipakai (Pull)"]
-        AR --> ADOM["Perbarui Ekspresi DOM Terkait Secara Langsung (No Root Tree Scan)"]
+        AR --> ADOM["Re-evaluasi View Terkait & Patch Binding DOM Berubah (No Root Scan)"]
     end
 ```
 
@@ -46,24 +46,35 @@ Di React, **tidak ada lifecycle method terpisah** seperti `onInit` atau `onDestr
 | **`useId`** | Menghasilkan ID unik yang stabil antara Server (SSR) dan Client. | Menghubungkan `<label htmlFor={id}>` dan `<input id={id} />`. |
 | **`useSyncExternalStore`** | Berlangganan store eksternal non-React secara aman dari *tearing* pada Concurrent Rendering. | Dipakai internal oleh Zustand/Redux, atau saat membungkus `window.matchMedia` / `navigator.onLine`. |
 
-### Contoh React 19+: Derived State Tanpa `useEffect` & Cleanup Efek Eksternal
+### Contoh React 19+: Derived State Tanpa `useEffect` & `useSyncExternalStore` SSR-Safe
 
 ```tsx
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 interface FilterableTableProps {
   rows: readonly { id: string; name: string; active: boolean }[];
 }
 
+function subscribeViewportWidth(callback: () => void) {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+}
+
 export function FilterableTable({ rows }: FilterableTableProps) {
   const [query, setQuery] = useState("");
   const [onlyActive, setOnlyActive] = useState(false);
-  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+
+  // GOOD: SSR-safe & bebas hydration mismatch berkat getServerSnapshot (() => 1280)
+  const viewportWidth = useSyncExternalStore(
+    subscribeViewportWidth,
+    () => window.innerWidth,
+    () => 1280
+  );
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
 
-  // GOOD: Derived state dihitung langsung saat render (atau useMemo jika mahal; React Compiler otomatis mengoptimalkannya)
+  // GOOD: Derived state dihitung langsung saat render (React Compiler otomatis mengoptimalkannya)
   const visibleRows = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return rows.filter((r) => {
@@ -71,13 +82,6 @@ export function FilterableTable({ rows }: FilterableTableProps) {
       return r.name.toLowerCase().includes(normalized);
     });
   }, [rows, query, onlyActive]);
-
-  // GOOD: useEffect hanya untuk sinkronisasi ke sistem eksternal (window resize listener)
-  useEffect(() => {
-    const handleResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize); // Cleanup wajib!
-  }, []);
 
   return (
     <section aria-label={`Tabel (${viewportWidth}px)`}>
@@ -105,7 +109,10 @@ export function FilterableTable({ rows }: FilterableTableProps) {
 }
 ```
 
-> **React StrictMode Double-Invocation**: Di mode development (`<StrictMode>`), React sengaja menjalankan fungsi komponen dan siklus setup+cleanup `useEffect` **dua kali** untuk mengungkap efek yang lupa menulis fungsi cleanup (seperti WebSocket atau event listener yang tertinggal ganda). Ini fitur diagnostik, bukan bug React!
+> **React StrictMode, Batching & React Compiler**:
+> - Di development (`<StrictMode>`), React menjalankan komponen dan siklus setup+cleanup `useEffect` **dua kali** untuk mengungkap efek tanpa cleanup.
+> - Sejak React 18+, seluruh pembaruan state (termasuk di dalam `setTimeout` dan `Promise`) mengalami **Automatic Batching**; gunakan `flushSync` hanya jika mutasi DOM sinkron benar-benar mendesak.
+> - **React Compiler** mengotomatiskan memoization dengan syarat kode mematuhi **Rules of React** (render murni, tidak memutasi props/state in-place, tidak membaca/menulis `.current` ref selama render); tambahkan directive `"use no memo"` hanya sebagai escape hatch darurat.
 
 ---
 
@@ -117,12 +124,12 @@ Angular v19+ memisahkan secara tegas antara **State Primitif (`signal`)**, **Der
 
 | API Angular v19+ | Peran | Penjelasan Teknis |
 | :--- | :--- | :--- |
-| **`signal(initial)`** | Writable reactive value | Memegang nilai; diubah dengan `.set()` atau `.update()`. |
-| **`computed(() => ...)`** | Pure, lazy, memoized derived state | Otomatis melacak signal yang dibaca di dalamnya; tidak pernah memicu efek samping dan hanya dihitung ulang jika dependensi berubah *dan* ada yang membacanya. |
-| **`linkedSignal(...)`** | Writable signal yang otomatis reset saat source signal berubah | Fitur baru Angular v19+: sangat berguna saat daftar opsi berubah (mis. kategori produk berganti) lalu pilihan aktif otomatis reset ke item pertama, tetapi tetap bisa diubah manual oleh pengguna! |
-| **`effect(() => ...)`** | Side effect sinkronisasi eksternal (DOM, Canvas, `localStorage`) | Berjalan asinkron saat dependensi signal berubah; mendukung fungsi `onCleanup`. **Bukan** untuk menyalin state ke signal lain! |
+| **`signal(initial, options?)`** | Writable reactive value | Memegang nilai; diubah dengan `.set()` atau `.update()`. Mendukung opsi `{ equal: ... }` custom equality (default `Object.is`, mutasi array in-place tidak memicu update!). |
+| **`computed(() => ...)`** | Pure, lazy, memoized derived state | Otomatis melacak signal yang dibaca di dalamnya; gunakan `untracked(() => otherSignal())` bila perlu membaca signal tanpa mendaftarkan dependensi. |
+| **`linkedSignal(...)`** | Writable signal yang otomatis reset saat source signal berubah | Fitur *developer preview* di Angular v19 (stabil di v20+): otomatis reset saat source berubah, namun tetap bisa diubah manual oleh pengguna. |
+| **`effect(() => ...)`** | Side effect sinkronisasi state non-DOM | Di Angular v19+, component-level `effect()` dijadwalkan di dalam **siklus Change Detection** (sebelum render DOM komponen) dan berjalan juga saat SSR! Mendukung `onCleanup`. Catatan: flag `allowSignalWrites` telah dihapus di v19, namun menulis derived state di `effect` tetap anti-pattern. |
 | **`DestroyRef`** | Lifecycle cleanup modern | Pengganti `ngOnDestroy` yang dapat di-inject ke fungsi helper manapun (`inject(DestroyRef).onDestroy(...)`). |
-| **`afterNextRender` / `afterRenderEffect`** | DOM-safe lifecycle hooks (SSR-compatible) | Hanya berjalan di **browser** setelah DOM selesai di-render; aman dari crash SSR saat mengakses `window` atau `ResizeObserver`. |
+| **`afterNextRender` / `afterRenderEffect`** | Browser-only DOM lifecycle hooks (SSR-safe) | Hanya berjalan di **browser** setelah DOM selesai di-render; mendukung render phases (`earlyRead`, `write`, `mixedReadWrite`, `read`) untuk mencegah *layout thrashing*. |
 
 ### Contoh Angular v19+: Signals, `linkedSignal`, `afterNextRender` & `DestroyRef` (Zoneless Ready)
 
@@ -132,8 +139,8 @@ import {
   Component,
   DestroyRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -141,6 +148,8 @@ import {
   viewChild,
   type ElementRef,
 } from "@angular/core";
+
+let nextTableInstanceId = 0;
 
 interface RowItem {
   id: string;
@@ -153,9 +162,9 @@ interface RowItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section [attr.aria-label]="'Tabel (' + viewportWidth() + 'px)'">
-      <label for="table-search">Cari data:</label>
+      <label [for]="inputId">Cari data:</label>
       <input
-        id="table-search"
+        [id]="inputId"
         #searchInput
         [value]="query()"
         (input)="onQueryInput($event)"
@@ -164,7 +173,7 @@ interface RowItem {
         <input
           type="checkbox"
           [checked]="onlyActive()"
-          (change)="onlyActive.set(!onlyActive())"
+          (change)="onlyActive.update(v => !v)"
         />
         Hanya aktif
       </label>
@@ -176,11 +185,13 @@ interface RowItem {
 export class FilterableTableComponent {
   readonly rows = input.required<readonly RowItem[]>();
 
+  protected readonly inputId = `table-search-${++nextTableInstanceId}`;
   protected readonly query = signal("");
   protected readonly onlyActive = signal(false);
   protected readonly viewportWidth = signal(1280);
+  private hasHydratedStorage = false;
 
-  // Signal-based ViewChild query (menggantikan @ViewChild decorator)
+  // Signal-based ViewChild query (menggantikan @ViewChild decorator; jangan baca di constructor sebelum view siap -> NG0951!)
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>("searchInput");
   private readonly destroyRef = inject(DestroyRef);
 
@@ -205,19 +216,34 @@ export class FilterableTableComponent {
   });
 
   constructor() {
-    // Sinkronisasi window listener secara aman di browser (SSR-safe) & Zoneless-safe
-    afterNextRender(() => {
-      this.viewportWidth.set(window.innerWidth);
-      const onResize = () => this.viewportWidth.set(window.innerWidth);
-      window.addEventListener("resize", onResize);
-      this.destroyRef.onDestroy(() => window.removeEventListener("resize", onResize));
+    // Sinkronisasi browser-only (SSR-safe & Zoneless-safe) dengan render phase `earlyRead`
+    afterNextRender({
+      earlyRead: () => {
+        this.viewportWidth.set(window.innerWidth);
+        try {
+          const saved = localStorage.getItem("last_table_query");
+          if (saved) this.query.set(saved);
+        } catch {
+          // Abaikan error storage pada mode privat / pembatasan browser
+        } finally {
+          this.hasHydratedStorage = true;
+        }
+        const onResize = () => this.viewportWidth.set(window.innerWidth);
+        window.addEventListener("resize", onResize);
+        this.destroyRef.onDestroy(() => window.removeEventListener("resize", onResize));
+      },
     });
 
-    // Contoh effect yang sah: menyimpan preferensi filter ke sistem eksternal (localStorage)
-    effect((onCleanup) => {
+    // afterRenderEffect hanya jalan di browser setelah DOM render (aman dari SSR crash localStorage!)
+    afterRenderEffect((onCleanup) => {
       const currentQuery = this.query();
+      if (!this.hasHydratedStorage) return; // Jangan timpa nilai tersimpan saat inisialisasi awal
       const timer = setTimeout(() => {
-        localStorage.setItem("last_table_query", currentQuery);
+        try {
+          localStorage.setItem("last_table_query", currentQuery);
+        } catch {
+          // Abaikan quota exceeded
+        }
       }, 300);
       onCleanup(() => clearTimeout(timer));
     });
@@ -237,8 +263,8 @@ export class FilterableTableComponent {
 ### Evolusi Change Detection Angular: `Default` → `OnPush` → `Zoneless`
 
 1. **Default (`Zone.js` Era)**: `Zone.js` mem-monkey-patch seluruh event browser (`click`, `setTimeout`, `Promise`, `XHR`). Setiap kali event apapun selesai, Angular menyapu *seluruh pohon komponen dari root ke daun* untuk mengecek apakah ada nilai template yang berubah — tidak efisien di aplikasi raksasa.
-2. **`ChangeDetectionStrategy.OnPush`**: Komponen hanya dicek jika: (a) referensi `input()` berubah, (b) event DOM berasal dari komponen/anaknya, (c) `async` pipe menerima nilai baru, atau (d) sebuah **Signal** yang dibaca di template berubah.
-3. **Zoneless (`provideExperimentalZonelessChangeDetection()` di v18/v19+)**: Menghapus `Zone.js` sepenuhnya (~30KB lebih ringan, stack trace debug jauh lebih bersih, kompatibel penuh dengan `async/await` native tanpa monkey-patching). Reaktivitas digerakkan langsung oleh Signals, `async` pipe, dan DOM events.
+2. **`ChangeDetectionStrategy.OnPush`**: Komponen hanya dicek jika: (a) referensi `input()` berubah, (b) event DOM berasal dari komponen/anaknya (`markAncestorsForTraversal`), (c) `async` pipe menerima nilai baru, atau (d) sebuah **Signal** yang dibaca di template berubah (**local change detection**: hanya *view* terkait yang diperbarui tanpa memeriksa ancestor maupun sibling `OnPush` lain).
+3. **Zoneless (`provideExperimentalZonelessChangeDetection()` di v18/v19 → `provideZonelessChangeDetection()` di v20+)**: Menghapus `Zone.js` sepenuhnya (~30KB lebih ringan, stack trace debug jauh lebih bersih, kompatibel penuh dengan `async/await` native tanpa monkey-patching). Reaktivitas digerakkan langsung oleh Signals, `async` pipe, dan DOM events.
 
 ---
 
@@ -317,7 +343,7 @@ export class UserSummaryGoodComponent {
 | Dimensi | React 19 (Fiber + Compiler) | Angular v19+ (Signals + OnPush/Zoneless) | Analisis Trade-off |
 | :--- | :--- | :--- | :--- |
 | **Dependency Tracking** | Eksplisit via dependency array (`[a, b]`) di Hooks, atau otomatis oleh **React Compiler** saat build. | **Otomatis saat runtime** oleh `computed()` dan `effect()` berdasarkan signal yang dibaca. | Pemula React sering terjebak *stale closure* akibat dependency array salah; Angular Signals meniadakan dependency array, tetapi engineer wajib ingat memanggil signal dengan `()` bukan mengirim referensinya mentah. |
-| **Granularitas Update** | Level subtree komponen (kecuali dimemoize). | Level node template & signal spesifik (*fine-grained*). | Pada dashboard berfrekuensi update tinggi (mis. ticker harga 60 update/detik di 1 sel), Angular Signals menghindari eksekusi ulang fungsi parent/sibling tanpa perlu optimasi manual. |
+| **Granularitas Update** | Level subtree komponen (kecuali dimemoize oleh dev / React Compiler). | Level *component view (`LView`)* yang terikat signal (*local change detection*). | Pada dashboard berfrekuensi update tinggi (mis. ticker harga), Angular Signals melewati pemeriksaan ancestor & sibling `OnPush` tanpa memoization manual. |
 | **Efek Samping & Lifecycle** | Terpadu dalam `useEffect` + cleanup return. | Terpisah: `computed` (derivasi), `linkedSignal` (resettable state), `effect` (side effect), `afterNextRender` (DOM), `DestroyRef` (cleanup). | Pemisahan konsep di Angular terasa lebih verbose di awal, tetapi mencegah penyalahgunaan `effect` untuk state derivasi dan lebih aman untuk SSR. |
 
 ---
