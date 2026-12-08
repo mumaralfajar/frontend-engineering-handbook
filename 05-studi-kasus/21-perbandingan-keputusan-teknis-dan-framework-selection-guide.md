@@ -23,10 +23,10 @@ Pertanyaan *"Mana yang lebih bagus, React atau Angular?"* adalah pertanyaan yang
 | 5 | **Dependency Injection** | Tidak ada DI container bawaan; memakai Context API + props/hooks. | **Hierarchical DI Container** kelas satu (`inject()`, `InjectionToken`, `providers`). |
 | 6 | **Routing** | Eksternal (React Router v7 atau TanStack Router). | Bawaan `@angular/router` (Guards, Resolvers, `withComponentInputBinding`). |
 | 7 | **Forms Kompleks** | Eksternal (React Hook Form + Zod) atau React 19 Form Actions. | Bawaan **Typed Reactive Forms** (`FormGroup`, `FormArray`, `ControlValueAccessor`). |
-| 8 | **Async & Concurrency** | `async/await` + `AbortController` + `useTransition`/`Suspense`/TanStack Query. | **RxJS** streams (`switchMap`/`exhaustMap`) + `httpResource`/Signals Interop. |
+| 8 | **Async & Concurrency** | `async/await` + `AbortController` + `useTransition`/`Suspense`/TanStack Query. | **RxJS** streams (`switchMap`/`exhaustMap`) + `httpResource` *(exp. v19.2+)* / Signals Interop. |
 | 9 | **State Management** | Ekosistem beragam (Zustand, RTK, Jotai, XState). | Signal Service, **NgRx SignalStore**, atau **NgRx Store + Effects**. |
 | 10 | **Styling & UI Kit** | Sangat luas: Tailwind, shadcn/ui, Radix, MUI, Panda CSS. | ViewEncapsulation bawaan; **Angular CDK + Material M3**, Spartan UI, PrimeNG. |
-| 11 | **SSR, Edge & SEO** | **Sangat Matang** via Next.js App Router (RSC, Streaming, ISR, Edge). | **Kompetitif (v19+)** via `@angular/ssr` (Hybrid Rendering, Event Replay, `@defer`). |
+| 11 | **SSR, Edge & SEO** | **Sangat Matang** via Next.js App Router (RSC, Streaming, ISR, Edge). | **Kompetitif (v19+)** via `@angular/ssr` *(Hybrid Rendering Dev Preview v19, stabil v20+)* + `@defer`. |
 | 12 | **Initial Bundle Minimum** | Lebih kecil untuk widget/landing page ringan. | Sedikit lebih besar di baseline runtime (terbantu `@defer` & Zoneless). |
 | 13 | **Performa Update Granular** | Mengandalkan React Compiler / `memo` / atomic store selectors. | **Sangat Efisien** secara default lewat fine-grained Signal bindings. |
 | 14 | **Tooling & CLI** | Vite / Next CLI; setup linter, testing, router dirakit tim. | **Angular CLI (`ng`)** terpadu (build, lint, schematics, budget check). |
@@ -87,7 +87,9 @@ Saat melakukan evaluasi bersama VP Engineering / CTO, isi scorecard objektif ini
 | **Kompleksitas Form Regulasi & Governance >5 Thn** | 20% | 3.5 (RHF + Zod) | **5.0** (Typed Reactive Forms + Nx) | 4.0 | 4.5 |
 | **Ekosistem UI Kustom & Kecepatan Eksperimen** | 20% | 4.0 | 4.0 (Material M3 cukup) | **5.0** (shadcn/Tailwind) | 3.0 |
 | **Stream Backpressure & Upgrade Terprediksi** | 15% | 3.5 | **5.0** (`ng update` + RxJS) | 4.0 | 4.0 |
-| **Total Skor Terbobot (Maks 5.00)** | **100%** | **3.10** | **3.95 (Menang untuk FinCore)** | **4.55 (Menang untuk NusaMarket)** | **3.55** |
+| **Total Skor Terbobot (Maks 5.00)** | **100%** | **3.10** | **3.88 (Menang untuk FinCore)** | **4.53 (Menang untuk NusaMarket)** | **3.55** |
+
+> **Catatan Metodologi Scorecard**: Untuk memudahkan perbandingan paralel, tabel di atas memakai bobot tetap yang sama bagi kedua kasus sehingga kriteria *SEO/ISR* tetap tercantum (`1.0` untuk kedua opsi pada *FinCore* karena sama-sama portal internal). Dalam ADR produksi nyata, tim boleh menetapkan bobot **0% untuk SEO** pada portal internal lalu mengalihkan bobot tersebut ke kriteria kepatuhan/auditabilitas (*Compliance & Auditability*).
 
 ### Template Dokumen ADR Resmi (`docs/adr/0001-frontend-stack.md`)
 
@@ -145,13 +147,38 @@ server {
    - Jika dua tim dengan stack berbeda harus bersatu di satu produk, gunakan **Route-level Separation** di balik Reverse Proxy/BFF (paling murah dan stabil) atau bungkus widget kecil lintas framework dengan **Web Components (`@angular/elements`)** hanya bila keduanya benar-benar wajib tampil dalam satu layar yang sama:
 
 ```typescript
-// Contoh membungkus widget Angular menjadi Web Component agar bisa dirender di dalam JSX React!
+// 1. Komponen Angular asal (pastikan output memakai alias kebab-case untuk DOM CustomEvent!)
+// approval-widget.component.ts
+import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
+
+@Component({
+  selector: "app-approval-widget",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button type="button" (click)="txApproved.emit({ txId: txId() })">
+      Setujui Transaksi {{ txId() }}
+    </button>
+  `,
+})
+export class ApprovalWidgetComponent {
+  // `@angular/elements` otomatis memetakan input `txId` menjadi atribut HTML `tx-id`
+  readonly txId = input.required<string>();
+  readonly txApproved = output<{ txId: string }>({ alias: "tx-approved" });
+}
+```
+
+```typescript
+// 2. Registrasi Web Component dengan Zoneless Change Detection agar berjalan mulus di host non-Angular!
+// web-component.bootstrap.ts
+import { provideExperimentalZonelessChangeDetection } from "@angular/core"; // v20+: provideZonelessChangeDetection()
 import { createCustomElement } from "@angular/elements";
 import { createApplication } from "@angular/platform-browser";
 import { ApprovalWidgetComponent } from "./approval-widget.component";
 
 (async () => {
-  const app = await createApplication({ providers: [] });
+  const app = await createApplication({
+    providers: [provideExperimentalZonelessChangeDetection()],
+  });
   const ApprovalElement = createCustomElement(ApprovalWidgetComponent, {
     injector: app.injector,
   });
@@ -162,8 +189,19 @@ import { ApprovalWidgetComponent } from "./approval-widget.component";
 ```
 
 ```tsx
-// Konsumsi aman di React Host + komunikasi lintas framework via CustomEvent (tanpa shared global store!)
-import { useEffect, useRef } from "react";
+// 3. Konsumsi aman di React 19 Host (deklarasi JSX di `react` module + listener stabil via ref)
+import { useEffect, useRef, type DetailedHTMLProps, type HTMLAttributes } from "react";
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "fincore-approval-widget": DetailedHTMLProps<
+        HTMLAttributes<HTMLElement> & { "tx-id"?: string },
+        HTMLElement
+      >;
+    }
+  }
+}
 
 export function EmbeddedApprovalBridge({
   txId,
@@ -173,17 +211,19 @@ export function EmbeddedApprovalBridge({
   onApproved: (approvedId: string) => void;
 }) {
   const elRef = useRef<HTMLElement>(null);
+  const onApprovedRef = useRef(onApproved);
+  onApprovedRef.current = onApproved; // Hindari lepas-pasang listener jika parent mengirim inline callback
 
   useEffect(() => {
     const node = elRef.current;
     if (!node) return;
     const handler = (ev: Event) => {
       const detail = (ev as CustomEvent<{ txId: string }>).detail;
-      onApproved(detail.txId);
+      onApprovedRef.current(detail.txId);
     };
     node.addEventListener("tx-approved", handler);
     return () => node.removeEventListener("tx-approved", handler);
-  }, [onApproved]);
+  }, []);
 
   return <fincore-approval-widget ref={elRef} tx-id={txId} />;
 }

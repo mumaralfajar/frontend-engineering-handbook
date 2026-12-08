@@ -41,7 +41,8 @@ flowchart TD
     RSC -->|"Forward Auth + Validasi Server"| ORD["Order & Inventory Service"]
     ORD --> PAY["Payment Gateway (QRIS / VA)"]
     PAY -. "Webhook" .-> ORD
-    ORD -. "SSE Payment Status Stream" .-> U
+    ORD -. "Internal Payment Events" .-> RSC
+    RSC -. "SSE Payment Status Stream" .-> U
     U -. "Errors & Web Vitals" .-> OBS["Sentry + OpenTelemetry"]
 ```
 
@@ -53,24 +54,29 @@ flowchart TD
 src/
 ├── app/
 │   ├── (storefront)/
-│   │   ├── page.tsx                        # RSC (SSG + ISR 300s)
+│   │   ├── page.tsx                            # RSC (SSG + ISR 300s)
 │   │   ├── products/[slug]/
-│   │   │   ├── page.tsx                    # RSC (ISR + Suspense Streaming)
-│   │   │   └── loading.tsx                 # Streaming skeleton instan
-│   │   └── checkout/page.tsx               # Dynamic SSR (Force-dynamic privat)
+│   │   │   ├── page.tsx                        # RSC (ISR + Suspense Streaming)
+│   │   │   └── loading.tsx                     # Streaming skeleton instan
+│   │   └── checkout/page.tsx                   # Dynamic SSR (Force-dynamic privat)
 │   └── api/payments/[orderId]/events/route.ts  # BFF SSE Proxy endpoint
 ├── features/
+│   ├── catalog/
+│   │   └── ui/
+│   │       ├── LiveStockIndicator.tsx          # "use client" TanStack Query
+│   │       └── ProductReviewsStream.tsx        # RSC async streaming child
 │   ├── cart/
-│   │   ├── model/useCartStore.ts           # "use client" Zustand store
-│   │   ├── ui/AddToCartButton.tsx          # "use client" Leaf interactive island
-│   │   └── ui/CartDrawer.tsx               # "use client" Radix Dialog
+│   │   ├── model/useCartStore.ts               # "use client" Zustand store
+│   │   ├── ui/AddToCartButton.tsx              # "use client" Leaf interactive island
+│   │   └── ui/CartDrawer.tsx                   # "use client" Radix Dialog
 │   └── checkout/
-│       ├── model/checkout.schema.ts        # Shared Zod schema (Server & Client!)
-│       ├── api/placeOrder.action.ts        # "use server" Server Action
-│       └── ui/CheckoutWizard.tsx           # "use client" RHF + Payment SSE listener
+│       ├── model/checkout.schema.ts            # Shared Zod schema (Server & Client!)
+│       ├── api/placeOrder.action.ts            # "use server" Server Action
+│       ├── ui/PaymentStatusMonitor.tsx         # "use client" BFF EventSource SSE listener
+│       └── ui/CheckoutWizard.tsx               # "use client" RHF + Checkout steps
 └── shared/
-    ├── ui/                                 # Design system (Button, Input, Modal)
-    └── telemetry/                          # Sentry + OTel traceparent wrapper
+    ├── ui/                                     # Design system (Button, Input, Modal)
+    └── telemetry/                              # Sentry + OTel traceparent wrapper
 ```
 
 ---
@@ -143,6 +149,7 @@ export default async function ProductDetailPage({
           fetchPriority="high"
           className="aspect-square w-full rounded-xl object-cover"
         />
+        {/* Di Next.js produksi nyata, pertimbangkan next/image `<Image priority ... />` untuk auto-AVIF/WebP & srcset */}
         <div>
           <h1 className="text-3xl font-bold">{product.name}</h1>
           <p className="mt-2 text-2xl font-semibold">
@@ -152,14 +159,20 @@ export default async function ProductDetailPage({
           {/* Stok flash sale TIDAK boleh di-cache ISR! Di-fetch fresh di island client */}
           <LiveStockIndicator productId={product.id} />
 
-          {/* Interactive Client Leaf */}
+          {/* `displayPriceIDR` hanya untuk pratinjau UI keranjang; total resmi tetap dihitung Server Action */}
           <AddToCartButton
             productId={product.id}
             name={product.name}
-            priceIDR={product.priceIDR}
+            displayPriceIDR={product.priceIDR}
           />
         </div>
       </div>
+
+      {/* Konten editorial sudah disanitasi ketat via allowlist di backend/RSC sebelum dirender */}
+      <section
+        className="prose mt-10 max-w-none"
+        dangerouslySetInnerHTML={{ __html: product.editorialHtmlSanitized }}
+      />
 
       {/* Streaming SSR: Ulasan pelanggan tidak memblokir First Paint & LCP */}
       <section className="mt-12">
@@ -172,7 +185,7 @@ export default async function ProductDetailPage({
 }
 ```
 
-### 5.2 Optimistic Cart + Live Stock Sync (Zustand + TanStack Query)
+### 5.2 Optimistic Cart + Live Stock Sync (Zustand + TanStack Query + 409 Rollback)
 
 ```tsx
 // src/features/catalog/ui/LiveStockIndicator.tsx
@@ -181,19 +194,31 @@ export default async function ProductDetailPage({
 import { useQuery } from "@tanstack/react-query";
 
 export function LiveStockIndicator({ productId }: { productId: string }) {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["live-stock", productId],
     queryFn: async ({ signal }) => {
       const res = await fetch(`/api/inventory/${productId}`, { signal });
-      if (!res.ok) throw new Error("Gagal cek stok");
+      if (!res.ok) throw new Error(`Gagal cek stok (${res.status})`);
       return (await res.json()) as { availableStock: number };
     },
     staleTime: 5_000, // Segar hanya 5 detik selama promo flash sale!
     refetchOnWindowFocus: true,
   });
 
-  if (isLoading) return <p className="text-sm text-slate-500">Memeriksa ketersediaan stok...</p>;
-  if (!data || data.availableStock <= 0) {
+  if (isLoading) {
+    return <p className="text-sm text-slate-500">Memeriksa ketersediaan stok...</p>;
+  }
+  if (isError || !data) {
+    return (
+      <div role="alert" className="flex items-center gap-2 text-sm text-amber-700">
+        <span>Status stok sementara tidak dapat dimuat.</span>
+        <button type="button" onClick={() => void refetch()} className="underline">
+          Coba lagi
+        </button>
+      </div>
+    );
+  }
+  if (data.availableStock <= 0) {
     return <p role="status" className="text-sm font-medium text-red-600">Stok habis</p>;
   }
   return (
@@ -204,7 +229,121 @@ export function LiveStockIndicator({ productId }: { productId: string }) {
 }
 ```
 
-### 5.3 Multi-Step Checkout: Zod Shared Schema, Idempotency Key & Payment SSE
+```typescript
+// src/features/cart/model/useCartStore.ts
+"use client";
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export interface CartItem {
+  productId: string;
+  name: string;
+  displayPriceIDR: number;
+  qty: number;
+}
+
+interface CartStoreState {
+  items: CartItem[];
+  addOrIncrement: (item: Omit<CartItem, "qty">) => CartItem[];
+  restoreSnapshot: (snapshot: CartItem[]) => void;
+  clearCart: () => void;
+}
+
+export const useCartStore = create<CartStoreState>()(
+  persist(
+    (set, get) => ({
+      items: [],
+      addOrIncrement: (incoming) => {
+        const previous = get().items;
+        const exists = previous.find((i) => i.productId === incoming.productId);
+        const next = exists
+          ? previous.map((i) =>
+              i.productId === incoming.productId ? { ...i, qty: i.qty + 1 } : i
+            )
+          : [...previous, { ...incoming, qty: 1 }];
+        set({ items: next });
+        return previous; // Kembalikan snapshot agar caller bisa rollback atomik jika API 409!
+      },
+      restoreSnapshot: (snapshot) => set({ items: snapshot }),
+      clearCart: () => set({ items: [] }),
+    }),
+    { name: "nusamarket-cart-v1" }
+  )
+);
+```
+
+```tsx
+// src/features/cart/ui/AddToCartButton.tsx
+"use client";
+
+import { useState } from "react";
+import { useCartStore } from "../model/useCartStore";
+
+export function AddToCartButton({
+  productId,
+  name,
+  displayPriceIDR,
+}: {
+  productId: string;
+  name: string;
+  displayPriceIDR: number;
+}) {
+  const addOrIncrement = useCartStore((s) => s.addOrIncrement);
+  const restoreSnapshot = useCartStore((s) => s.restoreSnapshot);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  async function handleAddToCart(): Promise<void> {
+    if (isSyncing) return;
+    setErrorMsg(null);
+    const snapshot = addOrIncrement({ productId, name, displayPriceIDR });
+    setIsSyncing(true);
+
+    try {
+      const res = await fetch("/api/cart/reserve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, qtyDelta: 1 }),
+      });
+      if (res.status === 409) {
+        restoreSnapshot(snapshot);
+        setErrorMsg("Stok baru saja habis dibeli pelanggan lain.");
+        return;
+      }
+      if (!res.ok) {
+        restoreSnapshot(snapshot);
+        setErrorMsg("Gagal memperbarui keranjang. Silakan coba lagi.");
+      }
+    } catch {
+      restoreSnapshot(snapshot);
+      setErrorMsg("Koneksi terputus saat menambahkan barang.");
+    } finally {
+      setIsSyncing(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 space-y-2">
+      <button
+        type="button"
+        disabled={isSyncing}
+        onClick={() => void handleAddToCart()}
+        className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+      >
+        {isSyncing ? "Menambahkan..." : "Tambah ke Keranjang"}
+      </button>
+      {errorMsg && (
+        <p role="alert" className="text-sm text-red-600">
+          {errorMsg}
+        </p>
+      )}
+    </div>
+  );
+}
+```
+
+### 5.3 Multi-Step Checkout: Zod Shared Schema, Server Action Aman & Payment SSE
 
 ```ts
 // src/features/checkout/model/checkout.schema.ts
@@ -217,11 +356,61 @@ export const checkoutSchema = z.object({
   address: z.string().min(10, "Alamat pengiriman terlalu singkat"),
   paymentMethod: z.enum(["QRIS", "VIRTUAL_ACCOUNT"]),
   items: z
-    .array(z.object({ productId: z.string(), qty: z.number().int().min(1) }))
+    .array(z.object({ productId: z.string(), qty: z.number().int().min(1).max(20) }))
     .min(1, "Keranjang kosong"),
 });
 
 export type CheckoutPayload = z.infer<typeof checkoutSchema>;
+```
+
+```ts
+// src/features/checkout/api/placeOrder.action.ts
+"use server";
+
+import { revalidateTag } from "next/cache";
+import { getServerSession } from "@/shared/auth/session.server";
+import { checkoutSchema, type CheckoutPayload } from "../model/checkout.schema";
+
+export type PlaceOrderResult =
+  | { ok: true; orderId: string }
+  | { ok: false; message: string };
+
+export async function placeOrderAction(rawInput: CheckoutPayload): Promise<PlaceOrderResult> {
+  // 1. Server Action adalah public HTTP POST endpoint: WAJIB cek sesi & validasi skema!
+  const session = await getServerSession();
+  if (!session) {
+    return { ok: false, message: "Silakan login terlebih dahulu untuk checkout." };
+  }
+
+  const parsed = checkoutSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Data checkout tidak valid." };
+  }
+
+  try {
+    const res = await fetch(`${process.env.ORDER_API_URL}/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+        "Idempotency-Key": parsed.data.idempotencyKey,
+      },
+      // Hanya kirim productId + qty; harga resmi dihitung penuh di Order Service!
+      body: JSON.stringify({ ...parsed.data, userId: session.user.id }),
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      return { ok: false, message: "Pesanan ditolak atau stok tidak mencukupi." };
+    }
+
+    const created = (await res.json()) as { orderId: string };
+    revalidateTag(`cart:${session.user.id}`);
+    return { ok: true, orderId: created.orderId };
+  } catch {
+    return { ok: false, message: "Layanan order sedang sibuk. Coba sesaat lagi." };
+  }
+}
 ```
 
 ```tsx
@@ -230,28 +419,69 @@ export type CheckoutPayload = z.infer<typeof checkoutSchema>;
 
 import { useEffect, useState } from "react";
 
+type PaymentStatus = "WAITING" | "PAID" | "EXPIRED";
+
+function parsePaymentStatus(rawData: string): PaymentStatus | null {
+  try {
+    const parsed = JSON.parse(rawData) as unknown;
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      "status" in parsed &&
+      (parsed.status === "WAITING" || parsed.status === "PAID" || parsed.status === "EXPIRED")
+    ) {
+      return parsed.status;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function PaymentStatusMonitor({ orderId }: { orderId: string }) {
-  const [status, setStatus] = useState<"WAITING" | "PAID" | "EXPIRED">("WAITING");
+  // Ikat state ke orderId agar pergantian orderId otomatis mereset tampilan secara sinkron
+  const [state, setState] = useState<{
+    forOrderId: string;
+    status: PaymentStatus;
+    streamClosed: boolean;
+  }>({ forOrderId: orderId, status: "WAITING", streamClosed: false });
 
   useEffect(() => {
-    // Memantau status webhook pembayaran secara real-time via BFF SSE tanpa polling tiap detik!
-    const eventSource = new EventSource(`/api/payments/${orderId}/events`);
+    const eventSource = new EventSource(`/api/payments/${encodeURIComponent(orderId)}/events`);
+
     eventSource.onmessage = (event) => {
-      const payload = JSON.parse(event.data) as { status: "WAITING" | "PAID" | "EXPIRED" };
-      setStatus(payload.status);
-      if (payload.status !== "WAITING") {
+      const nextStatus = parsePaymentStatus(String(event.data));
+      if (!nextStatus) return;
+
+      setState({ forOrderId: orderId, status: nextStatus, streamClosed: false });
+      if (nextStatus !== "WAITING") {
         eventSource.close();
       }
     };
+
     eventSource.onerror = () => {
-      // EventSource otomatis mencoba reconnect; tutup bila komponen unmount
+      // EventSource otomatis reconnect saat transient drop; tangani jika server menutup permanen (CLOSED)
+      if (eventSource.readyState === EventSource.CLOSED) {
+        setState((prev) => ({
+          forOrderId: orderId,
+          status: prev.forOrderId === orderId ? prev.status : "WAITING",
+          streamClosed: true,
+        }));
+      }
     };
+
     return () => eventSource.close();
   }, [orderId]);
 
+  const status = state.forOrderId === orderId ? state.status : "WAITING";
+  const streamClosed = state.forOrderId === orderId ? state.streamClosed : false;
+
   return (
     <div role="status" aria-live="polite" className="rounded-lg border p-4">
-      {status === "WAITING" && "Menunggu konfirmasi pembayaran QRIS..."}
+      {streamClosed && status === "WAITING" && (
+        <p className="text-amber-700">Koneksi pemantau pembayaran terputus. Muat ulang halaman untuk cek status.</p>
+      )}
+      {!streamClosed && status === "WAITING" && "Menunggu konfirmasi pembayaran QRIS..."}
       {status === "PAID" && "Pembayaran diterima! Pesanan sedang disiapkan."}
       {status === "EXPIRED" && "Batas waktu pembayaran habis. Silakan buat pesanan baru."}
     </div>
@@ -266,7 +496,7 @@ export function PaymentStatusMonitor({ orderId }: { orderId: string }) {
 | Pilar | Target / Kontrol Konkret *NusaMarket* |
 | :--- | :--- |
 | **Performance Budget (Mobile 4G)** | **LCP ≤ 1.8s**, **INP ≤ 150ms**, **CLS ≤ 0.05**; initial client JS per halaman produk **≤ 120 KB (gzip)** berkat RSC + lazy loading Radix/checkout. |
-| **Keamanan Transaksi** | **Idempotency-Key UUID** per sesi checkout (mencegah double charge bila jaringan putus dan user klik ulang); Server Action **tidak pernah membaca harga dari client payload**, selalu menghitung ulang harga resmi dari Catalog Service; `DOMPurify` pada HTML editorial; BFF `HttpOnly` cookie session. |
+| **Keamanan Transaksi** | **Idempotency-Key UUID** per sesi checkout (mencegah double charge bila jaringan putus dan user klik ulang); Server Action **tidak pernah membaca harga dari client payload**, selalu menghitung ulang harga resmi dari Catalog Service; sanitasi allowlist pada HTML editorial; BFF `HttpOnly` cookie session. |
 | **Testing & CI Pipeline** | Unit test Zod schema & pricing utils (Vitest) → Integration test Cart & Checkout form (RTL + MSW) → E2E kritis Search-to-Checkout & Lighthouse CI budget gate pada setiap PR di GitHub Actions. |
 
 ---
@@ -277,11 +507,17 @@ export function PaymentStatusMonitor({ orderId }: { orderId: string }) {
 // BAD: Percaya pada total harga yang dikirim dari browser di Server Action checkout!
 // Penyerang dapat memodifikasi request body `totalPriceIDR: 100`!
 export async function submitOrderBad(clientPayload: { items: any[]; totalPriceIDR: number }) {
-  return orderApi.create(clientPayload);
+  return fetch(`${process.env.ORDER_API_URL}/orders`, { method: "POST", body: JSON.stringify(clientPayload) });
 }
 
-// GOOD: Server Action hanya menerima productId + qty + idempotencyKey,
-// lalu memvalidasi ulang harga & stok langsung di Order Service backend!
+// GOOD: Server Action memvalidasi sesi + schema Zod (hanya productId & qty), lalu server menghitung harga resmi!
+export async function submitOrderGood(rawInput: CheckoutPayload) {
+  const session = await getServerSession();
+  if (!session) return { ok: false as const, message: "Unauthorized" };
+  const parsed = checkoutSchema.safeParse(rawInput);
+  if (!parsed.success) return { ok: false as const, message: "Invalid input" };
+  return placeOrderAction(parsed.data); // Harga dihitung ulang oleh Order Service dari database katalog
+}
 ```
 
 ---

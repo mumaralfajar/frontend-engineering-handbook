@@ -64,7 +64,9 @@ libs/
 
 ### 4.1 BFF Auth Refresh Queue (`HttpInterceptorFn`) + ABAC Maker-Checker Guard & Directive
 
-Di *FinCore*, `FourEyesApprovalGuard` dan `*appCanApprove` menegakkan aturan bahwa Maker yang membuat transaksi **tidak boleh** melihat tombol Approve untuk transaksi miliknya sendiri:
+Untuk keamanan akses API, *FinCore* memakai pola DI-scoped `TokenRefreshCoordinatorService` (`refreshInFlight$` + `shareReplay({ bufferSize: 1, refCount: true })` + `finalize()`) bersama `HttpInterceptorFn` seperti pada [Bab 15](../04-keamanan-kualitas-dan-enterprise/15-authentication-authorization-dan-frontend-security.md), sehingga 5 panggilan `401` paralel hanya memicu 1 refresh request ke BFF dan terisolasi bersih per sesi.
+
+Di sisi otorisasi UI, `FourEyesApprovalGuard` dan `*appCanApproveTx` menegakkan aturan bahwa Maker yang membuat transaksi **tidak boleh** menyetujui transaksinya sendiri:
 
 ```typescript
 // libs/shared/auth-security/src/lib/maker-checker.directive.ts
@@ -73,7 +75,11 @@ import { AuthContextStore } from "./auth-context.store";
 
 @Directive({ selector: "[appCanApproveTx]" })
 export class CanApproveTxDirective {
-  readonly appCanApproveTx = input.required<{ createdByUserId: string; amountIDR: number }>();
+  readonly appCanApproveTx = input.required<{
+    createdByUserId: string;
+    amountIDR: number;
+    status: "PENDING_APPROVAL" | "APPROVED" | "REJECTED";
+  }>();
 
   private readonly tpl = inject(TemplateRef<unknown>);
   private readonly vcr = inject(ViewContainerRef);
@@ -81,13 +87,16 @@ export class CanApproveTxDirective {
   private rendered = false;
 
   constructor() {
+    // Catatan Angular: AuthContextStore.currentUser() berbasis Signal; untuk kondisi inline sederhana,
+    // `@if (canApprove())` di template lebih ringkas & menghindari manipulasi ViewContainerRef dalam effect().
     effect(() => {
       const tx = this.appCanApproveTx();
       const user = this.auth.currentUser();
 
-      // ABAC Policy: wajib punya izin + BUKAN pembuat transaksi + di bawah limit persetujuan!
+      // ABAC Policy: wajib punya izin + transaksi berstatus pending + BUKAN pembuat + dalam batas limit!
       const isAllowed =
         !!user &&
+        tx.status === "PENDING_APPROVAL" &&
         user.permissions.includes("TREASURY_APPROVE") &&
         tx.createdByUserId !== user.id &&
         tx.amountIDR <= user.maxApprovalLimitIDR;
@@ -104,11 +113,12 @@ export class CanApproveTxDirective {
 }
 ```
 
-### 4.2 Regulatory Wire Transfer Form (Typed Reactive Forms + Async SWIFT Check + Cross-Field Rule)
+### 4.2 Regulatory Wire Transfer Form (Typed Reactive Forms + Fail-Closed SWIFT + `exhaustMap` Submit)
 
 ```typescript
 // libs/treasury/feature-wire-transfer/src/lib/wire-transfer-form.component.ts
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   AbstractControl,
   AsyncValidatorFn,
@@ -118,7 +128,7 @@ import {
   ValidatorFn,
   Validators,
 } from "@angular/forms";
-import { catchError, map, of, switchMap, timer } from "rxjs";
+import { EMPTY, Subject, catchError, exhaustMap, finalize, map, of, switchMap, timer } from "rxjs";
 import { CurrencyInputComponent } from "@fincore/shared/ui-kit";
 import { TreasuryApiService } from "@fincore/treasury/data-access";
 
@@ -134,6 +144,7 @@ const regulatoryThresholdValidator: ValidatorFn = (
   return null;
 };
 
+// Fail-closed AsyncValidator: gangguan jaringan/503 pada direktori SWIFT TIDAK boleh meloloskan transfer!
 function swiftCodeValidator(api: TreasuryApiService): AsyncValidatorFn {
   return (control: AbstractControl) => {
     const code = String(control.value ?? "").trim().toUpperCase();
@@ -141,7 +152,7 @@ function swiftCodeValidator(api: TreasuryApiService): AsyncValidatorFn {
     return timer(350).pipe(
       switchMap(() => api.verifySwiftCode(code)),
       map((valid) => (valid ? null : { invalidSwiftBank: true })),
-      catchError(() => of(null))
+      catchError(() => of({ swiftVerificationUnavailable: true }))
     );
   };
 }
@@ -153,14 +164,28 @@ function swiftCodeValidator(api: TreasuryApiService): AsyncValidatorFn {
   template: `
     <form [formGroup]="form" (ngSubmit)="submitTransfer()">
       <label for="swift">Kode SWIFT Bank Tujuan</label>
-      <input id="swift" formControlName="beneficiarySwift" />
+      <input id="swift" formControlName="beneficiarySwift" aria-describedby="swift-err" />
       @if (form.controls.beneficiarySwift.pending) {
         <small>Memverifikasi SWIFT ke direktori bank...</small>
       }
+      @if (form.controls.beneficiarySwift.touched && form.controls.beneficiarySwift.invalid) {
+        <p id="swift-err" role="alert">
+          @if (form.controls.beneficiarySwift.hasError("required") || form.controls.beneficiarySwift.hasError("minlength")) {
+            Kode SWIFT wajib diisi minimal 8 karakter.
+          } @else if (form.controls.beneficiarySwift.hasError("invalidSwiftBank")) {
+            Kode SWIFT tidak terdaftar di direktori perbankan.
+          } @else if (form.controls.beneficiarySwift.hasError("swiftVerificationUnavailable")) {
+            Direktori verifikasi SWIFT sedang tidak terjangkau. Verifikasi gagal-aman: coba sesaat lagi.
+          }
+        </p>
+      }
 
       <label for="amt">Nominal (IDR)</label>
-      <!-- Custom ControlValueAccessor dari shared UI kit -->
-      <app-currency-input id="amt" formControlName="amountIDR" />
+      <!-- Teruskan inputId (bukan host id) agar <label for="amt"> mengarah ke inner <input> tanpa duplikasi ID! -->
+      <app-currency-input [inputId]="'amt'" formControlName="amountIDR" />
+      @if (form.controls.amountIDR.touched && form.controls.amountIDR.invalid) {
+        <p role="alert">Nominal transfer minimal Rp 100.000.</p>
+      }
 
       <label for="doc">Referensi Dokumen Underlying (Wajib > Rp 500 Juta)</label>
       <input id="doc" formControlName="underlyingDocRef" />
@@ -168,8 +193,13 @@ function swiftCodeValidator(api: TreasuryApiService): AsyncValidatorFn {
         <p role="alert">Transaksi di atas Rp 500.000.000 wajib melampirkan nomor dokumen referensi.</p>
       }
 
-      <button type="submit" [disabled]="form.invalid || form.pending">
-        Ajukan ke Checker
+      @if (submitError()) {
+        <p role="alert">{{ submitError() }}</p>
+      }
+
+      <!-- Tetap aktif saat invalid agar user bisa klik submit -> menandai touched & fokus ke error pertama -->
+      <button type="submit" [disabled]="isSubmitting() || form.pending">
+        {{ isSubmitting() ? "Mengajukan..." : "Ajukan ke Checker" }}
       </button>
     </form>
   `,
@@ -177,6 +207,11 @@ function swiftCodeValidator(api: TreasuryApiService): AsyncValidatorFn {
 export class WireTransferFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(TreasuryApiService);
+  private readonly hostEl = inject(ElementRef<HTMLElement>);
+  private readonly submitTrigger$ = new Subject<void>();
+
+  protected readonly isSubmitting = signal(false);
+  protected readonly submitError = signal<string | null>(null);
 
   protected readonly form = this.fb.group(
     {
@@ -190,41 +225,78 @@ export class WireTransferFormComponent {
     { validators: [regulatoryThresholdValidator] }
   );
 
+  constructor() {
+    this.submitTrigger$
+      .pipe(
+        // exhaustMap menolak klik ganda saat request pengajuan masih in-flight
+        exhaustMap(() => {
+          this.isSubmitting.set(true);
+          this.submitError.set(null);
+          const idempotencyKey = crypto.randomUUID();
+          return this.api.createMakerRequest(this.form.getRawValue(), idempotencyKey).pipe(
+            catchError(() => {
+              this.submitError.set("Pengajuan transfer gagal dikirim. Periksa koneksi dan coba lagi.");
+              return EMPTY;
+            }),
+            finalize(() => this.isSubmitting.set(false))
+          );
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe();
+  }
+
   protected submitTransfer(): void {
+    if (this.form.pending) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      const firstInvalid = this.hostEl.nativeElement.querySelector<HTMLElement>(
+        "input.ng-invalid, select.ng-invalid, textarea.ng-invalid"
+      );
+      firstInvalid?.focus();
       return;
     }
-    const payload = this.form.getRawValue();
-    this.api.createMakerRequest(payload).subscribe();
+    this.submitTrigger$.next();
   }
 }
 ```
 
-### 4.3 Realtime Fraud & Ledger Monitor (WebSocket + `bufferTime` Backpressure + NgRx SignalStore + Virtual Scroll)
+### 4.3 Realtime Fraud & Ledger Monitor (WebSocket + `bufferTime` + Exponential Retry + NgRx SignalStore + Virtual Scroll)
 
-Jika 300 transaksi masuk dalam 1 detik lewat WebSocket, melakukan update store 300x/detik akan membebani browser. Solusi produksi memakai **`bufferTime(250)`** untuk menggabungkan batch transaksi setiap 250ms sebelum memperbarui **NgRx SignalStore**, lalu dirender memakai **`CdkVirtualScrollViewport`** agar hanya ~25 baris yang berada di DOM!
+Jika 300 transaksi masuk dalam 1 detik lewat WebSocket, melakukan update store 300x/detik akan membebani browser. Solusi produksi memakai **`bufferTime(250)`** untuk menggabungkan batch transaksi setiap 250ms sebelum memperbarui **NgRx SignalStore**, memulihkan koneksi otomatis lewat exponential **`retry`**, mendaftarkan store pada **`providers` di level route/komponen** (bukan `providedIn: 'root'` agar WebSocket putus saat user meninggalkan halaman), serta me-render memakai **`CdkVirtualScrollViewport`** agar hanya ~25 baris yang berada di DOM!
 
 ```typescript
 // libs/fraud-monitor/data-access-fraud/src/lib/live-ledger.store.ts
 import { computed, inject } from "@angular/core";
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from "@ngrx/signals";
 import { rxMethod } from "@ngrx/signals/rxjs-interop";
-import { bufferTime, filter, pipe, tap } from "rxjs";
+import { EMPTY, bufferTime, catchError, filter, pipe, retry, tap, timer } from "rxjs";
 import { FraudSocketService, type LedgerEvent } from "./fraud-socket.service";
+
+const RISK_HIGH_THRESHOLD = 80;
+
+type StreamStatus = "connecting" | "connected" | "reconnecting" | "disconnected";
 
 interface LiveLedgerState {
   events: readonly LedgerEvent[];
   onlyHighRisk: boolean;
+  connectionStatus: StreamStatus;
 }
 
+// Daftarkan di route `providers: [LiveLedgerStore]` agar lifecycle WebSocket terikat ke halaman!
 export const LiveLedgerStore = signalStore(
-  withState<LiveLedgerState>({ events: [], onlyHighRisk: false }),
-  withComputed(({ events, onlyHighRisk }) => ({
-    visibleEvents: computed(() =>
-      onlyHighRisk() ? events().filter((e) => e.riskScore >= 80) : events()
-    ),
-    highRiskCount: computed(() => events().filter((e) => e.riskScore >= 80).length),
+  withState<LiveLedgerState>({
+    events: [],
+    onlyHighRisk: false,
+    connectionStatus: "connecting",
+  }),
+  withComputed(({ events }) => ({
+    // Bagikan 1 computed source agar filter high-risk tidak dihitung ulang ganda
+    highRiskEvents: computed(() => events().filter((e) => e.riskScore >= RISK_HIGH_THRESHOLD)),
+  })),
+  withComputed(({ events, highRiskEvents, onlyHighRisk }) => ({
+    visibleEvents: computed(() => (onlyHighRisk() ? highRiskEvents() : events())),
+    highRiskCount: computed(() => highRiskEvents().length),
   })),
   withMethods((store) => ({
     toggleHighRiskFilter(): void {
@@ -233,29 +305,83 @@ export const LiveLedgerStore = signalStore(
     ingestStream: rxMethod<readonly LedgerEvent[]>(
       pipe(
         tap((batch) => {
-          // Pertahankan maksimal 5.000 baris terbaru di memori browser (sliding window)
+          // Urutkan batch terbaru ke paling depan (`toReversed()`) lalu jaga sliding window 5.000 baris!
           patchState(store, (s) => ({
-            events: [...batch, ...s.events].slice(0, 5000),
+            connectionStatus: "connected",
+            events: [...batch.toReversed(), ...s.events].slice(0, 5000),
           }));
         })
       )
     ),
   })),
-  withHooks({
-    onInit(store, socket = inject(FraudSocketService)) {
-      const batched$ = socket.stream$().pipe(
-        bufferTime(250),
-        filter((batch) => batch.length > 0)
-      );
-      store.ingestStream(batched$);
-    },
+  withHooks((store) => {
+    const socket = inject(FraudSocketService);
+    return {
+      onInit() {
+        const batched$ = socket.stream$().pipe(
+          retry({
+            count: 5,
+            delay: (_err, attempt) => {
+              patchState(store, { connectionStatus: "reconnecting" });
+              return timer(Math.min(1000 * 2 ** (attempt - 1), 15_000));
+            },
+          }),
+          catchError(() => {
+            patchState(store, { connectionStatus: "disconnected" });
+            return EMPTY;
+          }),
+          bufferTime(250),
+          filter((batch) => batch.length > 0)
+        );
+        store.ingestStream(batched$);
+      },
+      onDestroy() {
+        socket.disconnect();
+      },
+    };
   })
 );
 ```
 
+```html
+<!-- libs/fraud-monitor/feature-live-ledger/src/lib/live-ledger.component.html -->
+<cdk-virtual-scroll-viewport itemSize="48" style="height: 600px; display: block;">
+  <div *cdkVirtualFor="let tx of store.visibleEvents(); trackBy: trackByTxId" class="ledger-row">
+    <span>{{ tx.id }}</span>
+    <span>{{ tx.riskScore }}</span>
+  </div>
+</cdk-virtual-scroll-viewport>
+```
+
 ### 4.4 Maker-Checker Audit Trail Hook
 
-Setiap kali Checker menekan tombol Approve/Reject, `AuditService` wajib menyertakan `X-Correlation-Id` dan mencatat metadata aksi (*who, what, decision, reason*) yang sinkron dengan backend microservice agar tidak ada persetujuan tanpa jejak audit.
+Setiap kali Checker menekan tombol Approve/Reject, `AuditService` wajib menyertakan `X-Correlation-Id` dan `Idempotency-Key` dengan **`exhaustMap`** agar persetujuan berulang tidak menciptakan dua catatan audit bertentangan:
+
+```typescript
+// libs/shared/audit-telemetry/src/lib/audit.service.ts
+import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { Injectable, inject } from "@angular/core";
+import type { Observable } from "rxjs";
+
+export interface AuditDecisionPayload {
+  txId: string;
+  decision: "APPROVE" | "REJECT";
+  reason: string;
+}
+
+@Injectable({ providedIn: "root" })
+export class AuditService {
+  private readonly http = inject(HttpClient);
+
+  recordDecision$(payload: AuditDecisionPayload, correlationId = crypto.randomUUID()): Observable<void> {
+    const headers = new HttpHeaders({
+      "X-Correlation-Id": correlationId,
+      "Idempotency-Key": crypto.randomUUID(),
+    });
+    return this.http.post<void>(`/api/treasury/transactions/${payload.txId}/decision`, payload, { headers });
+  }
+}
+```
 
 ---
 
@@ -272,11 +398,19 @@ Setiap kali Checker menekan tombol Approve/Reject, `AuditService` wajib menyerta
 ## 6. Anti-Pattern (Bad) vs Production Best Practice (Good)
 
 ```typescript
-// BAD: Menyambungkan WebSocket ledger langsung ke array tanpa `bufferTime` dan tanpa batas ukuran `.slice(0, 5000)`
-// Setelah 2 jam dibuka oleh staf monitoring, tab browser memakan 2GB RAM dan crash Out-of-Memory!
+// BAD: Menyambungkan WebSocket langsung ke state tanpa buffer, retry, maupun batas ukuran memori!
+// Setelah 2 jam dibuka staf monitoring, browser membengkak ke >2GB RAM dan langsung crash Out-of-Memory.
+socket.stream$().subscribe((ev) => this.allEvents.update((prev) => [ev, ...prev]));
 
-// GOOD: Selalu terapkan (1) `bufferTime` backpressure, (2) batas panjang sliding window di SignalStore,
-// dan (3) `cdk-virtual-scroll-viewport` agar jumlah node DOM konstan (~25 baris).
+// GOOD: (1) bufferTime(250), (2) retry + catchError status, (3) sliding window `.slice(0, 5000)`,
+// dan (4) `<cdk-virtual-scroll-viewport>` sehingga jumlah node DOM selalu konstan (~25 baris).
+socket.stream$().pipe(
+  retry({ count: 5, delay: (_e, i) => timer(1000 * 2 ** i) }),
+  bufferTime(250),
+  filter((batch) => batch.length > 0)
+).subscribe((batch) => patchState(store, (s) => ({
+  events: [...batch.toReversed(), ...s.events].slice(0, 5000),
+})));
 ```
 
 ---
