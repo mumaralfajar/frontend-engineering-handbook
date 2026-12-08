@@ -60,12 +60,12 @@ Tidak semua pembaca perlu membaca seluruh buku secara linear dari Bab 01. Pilih 
 - **Bahasa**: Narasi menggunakan Bahasa Indonesia semi-formal bergaya *engineering handbook*. Istilah teknis yang lazim dipakai di industri global dipertahankan dalam Bahasa Inggris (*state, props, hooks, signals, reconciliation, change detection, hydration, closure, dependency injection, backpressure, optimistic update, tree-shaking, barrel file*).
 - **Standar Versi Kode**:
   - **React 19+**: Functional Components, Hooks, `ref` sebagai prop biasa (tanpa `forwardRef`), Form Actions (`useActionState`, `useFormStatus`, `useOptimistic`), React Compiler awareness, Vite (SPA) & Next.js App Router (Full-stack).
-  - **Angular v19+**: Standalone Components secara *default* (properti `standalone: true` tidak perlu ditulis lagi di v19+, berbeda dengan v14–18), Signals (`signal`, `computed`, `effect`, `linkedSignal`, `input()`, `output()`, `model()`, `resource()`), Built-in Control Flow (`@if`, `@for ...; track ...`, `@switch`, `@let`, `@defer`), `inject()`, Functional Guards & Interceptors, Typed Reactive Forms, dan arsitektur **Zoneless**.
+  - **Angular v19+**: Standalone Components secara *default* (properti `standalone: true` tidak perlu ditulis lagi di v19+, berbeda dengan v14–18), Signals (`signal`, `computed`, `effect`, `linkedSignal` *preview di v19*), Built-in Control Flow (`@if`, `@for ...; track ...`, `@switch`, `@let`, `@defer`), `inject()`, Functional Guards & Interceptors, Typed Reactive Forms, `resource()` / `httpResource()` (*experimental di v19/v19.2+*), serta arsitektur **Zoneless** (`provideExperimentalZonelessChangeDetection` di v19 → stabil di v20+).
 - **Anatomi Setiap Bab**:
   - **Konsep Inti & Mental Model** disertai diagram visual (Mermaid).
   - **Implementasi React 19+ vs Angular v19+** (pada Bab 05–18).
   - **Anti-Pattern (Bad) vs Production Best Practice (Good)** dengan anotasi risiko nyata di produksi.
-  - **Legacy Bridge Note** untuk membaca dan memigrasikan codebase lama.
+  - **Legacy Bridge Note** (pada Bab 05–18) untuk membaca dan memigrasikan codebase lama.
   - **Matriks Keputusan Teknis & Trade-off (ADR-Style)**.
   - **Cek Pemahaman & Mini-Challenge** yang terhubung ke modul latihan.
 
@@ -89,7 +89,7 @@ Tidak semua pembaca perlu membaca seluruh buku secara linear dari Bab 01. Pilih 
 
 ### Bagian 03 — State, Data Layer, UI & Rendering Lanjut (`03-state-data-dan-rendering/`)
 11. [Bab 11: State Management & Arsitektur Data](./03-state-data-dan-rendering/11-state-management-dan-arsitektur-data.md) — *Taksonomi State, Finite State Machines; React (`useReducer`, Zustand, Redux Toolkit) vs Angular (Signal Services, NgRx SignalStore, NgRx Store + Effects), serta ADR pemilihan state architecture.*
-12. [Bab 12: Integrasi API, Realtime & Backend](./03-state-data-dan-rendering/12-integrasi-api-realtime-dan-backend.md) — *OpenAPI codegen, Anti-Corruption Layer, RFC 7807; TanStack Query vs Angular `HttpClient` + `HttpInterceptorFn` + `httpResource()`; GraphQL, WebSocket, SSE, Backend-for-Frontend (BFF), serta integrasi NestJS/Go/Firebase/Supabase.*
+12. [Bab 12: Integrasi API, Realtime & Backend](./03-state-data-dan-rendering/12-integrasi-api-realtime-dan-backend.md) — *OpenAPI codegen, Anti-Corruption Layer, RFC 9457 (penerus RFC 7807); TanStack Query vs Angular `HttpClient` + `HttpInterceptorFn` + `httpResource()` (exp. v19.2+); GraphQL, WebSocket, SSE, Backend-for-Frontend (BFF), serta integrasi NestJS/Go/Firebase/Supabase.*
 13. [Bab 13: Styling, Design System & Accessibility](./03-state-data-dan-rendering/13-styling-design-system-dan-accessibility.md) — *Design Tokens, Tailwind CSS v4, Radix UI / shadcn/ui vs Angular CDK + Angular Material M3, membangun Internal Design System, Storybook, serta Accessibility (WCAG 2.2 AA, focus trap, `aria-live`).*
 14. [Bab 14: SSR, Meta-Framework & Performa Web](./03-state-data-dan-rendering/14-ssr-meta-framework-dan-performa-web.md) — *CSR/SSR/SSG/ISR/Streaming/Incremental Hydration; Next.js App Router (RSC, Server Actions, Caching) vs Angular SSR (`@angular/ssr`, Hybrid Rendering, Event Replay, `@defer` Incremental Hydration, `TransferState`, AnalogJS); Core Web Vitals (LCP, INP, CLS), virtualization, Web Workers.*
 
@@ -107,7 +107,7 @@ Tidak semua pembaca perlu membaca seluruh buku secara linear dari Bab 01. Pilih 
 ### Bagian 06 — Latihan, Solusi, Cheatsheet & Interview Bank (`06-referensi-dan-latihan/`)
 22. [Bab 22: Hands-On Labs & Tantangan Arsitektur](./06-referensi-dan-latihan/22-hands-on-labs-dan-tantangan-arsitektur.md) — *10 tantangan terstruktur bertingkat (Tier 1 Pemula hingga Tier 4 System Design & ADR Challenge) lengkap dengan spesifikasi bisnis, edge cases, dan rubrik penilaian.*
 23. [Bab 23: Panduan Solusi & Code Review Labs](./06-referensi-dan-latihan/23-panduan-solusi-dan-review-labs.md) — *Arsitektur referensi, cuplikan solusi kunci React 19 & Angular v19+, serta daftar kesalahan umum yang sering muncul pada review kode.*
-24. [Bab 24: Cheatsheet Side-by-Side & Glossary Teknis](./06-referensi-dan-latihan/24-cheatsheet-side-by-side-dan-glossary.md) — *Tabel translasi cepat React 19 ↔ Angular v19+ untuk 35+ pola harian, serta Glossary 95+ istilah teknis frontend Inggris–Indonesia.*
+24. [Bab 24: Cheatsheet Side-by-Side & Glossary Teknis](./06-referensi-dan-latihan/24-cheatsheet-side-by-side-dan-glossary.md) — *Tabel translasi cepat React 19 ↔ Angular v19+ untuk 35+ pola harian, serta Glossary 110+ istilah teknis frontend Inggris–Indonesia.*
 25. [Bab 25: Bank Pertanyaan Interview & Design Review](./06-referensi-dan-latihan/25-bank-pertanyaan-interview-dan-design-review.md) — *30+ pertanyaan teknis bertingkat (Junior, Mid, Senior/Architect) dan 3 skenario Frontend System Design lengkap dengan ekspektasi jawaban mendalam dan red flags.*
 
 ---

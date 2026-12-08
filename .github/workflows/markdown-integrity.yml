@@ -5,10 +5,18 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify-markdown:
-    name: Verify Links, Fences & Mermaid Diagrams
+    name: Verify Markdown Integrity
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
