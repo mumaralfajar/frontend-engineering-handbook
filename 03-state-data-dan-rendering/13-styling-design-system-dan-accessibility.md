@@ -32,17 +32,23 @@ flowchart LR
 Jangan pernah memakai warna mentah seperti `#2563EB` atau `bg-blue-600` langsung di puluhan komponen bisnis. Bungkus di dalam **Semantic CSS Custom Properties** sehingga mendukung Light Mode, Dark Mode, dan Multi-Tenant White-Labeling dengan hanya mengganti atribut `data-theme="dark"` pada `<html>`.
 
 ```css
-/* tokens.css — Dipakai bersama baik di proyek React maupun Angular */
+/* styles/app.css — Design Tokens + Tailwind CSS v4 (CSS-First Configuration) */
+@layer tokens, theme, base, components, utilities;
+
+@import "tailwindcss";
+
+/* Aktifkan dark variant berbasis atribut data-theme pada Tailwind v4 */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer tokens {
   :root {
-    /* Primitive */
     --palette-slate-950: #090d16;
     --palette-slate-50: #f8fafc;
     --palette-indigo-600: #4f46e5;
     --palette-red-600: #dc2626;
 
-    /* Semantic */
     --surface-canvas: var(--palette-slate-50);
+    --surface-hover: rgba(9, 13, 22, 0.06);
     --text-primary: var(--palette-slate-950);
     --action-primary-bg: var(--palette-indigo-600);
     --status-danger: var(--palette-red-600);
@@ -50,36 +56,55 @@ Jangan pernah memakai warna mentah seperti `#2563EB` atau `bg-blue-600` langsung
   }
 
   [data-theme="dark"] {
+    color-scheme: dark; /* Pastikan scrollbar & input native browser ikut gelap */
     --surface-canvas: #0b1120;
+    --surface-hover: rgba(241, 245, 249, 0.1);
     --text-primary: #f1f5f9;
     --action-primary-bg: #6366f1;
+    --status-danger: #f87171; /* Kontras aman WCAG AA di atas latar gelap */
   }
+}
+
+/* Mapping token ke utility Tailwind v4 (`bg-action-primary`, `text-primary`, `rounded-md`) */
+@theme {
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-hover: var(--surface-hover);
+  --color-text-primary: var(--text-primary);
+  --color-action-primary: var(--action-primary-bg);
+  --color-status-danger: var(--status-danger);
+  --radius-md: var(--radius-md);
 }
 ```
 
 ### Tailwind CSS v4 & Class Variance Authority (CVA)
 
-Tailwind CSS tetap populer di React dan semakin banyak dipakai di Angular (sering berdampingan dengan Angular Material via `@layer` agar tidak bentrok spesifisitas). Untuk mengelola varian komponen Design System (`variant`, `size`, `disabled`), pola standar di TS adalah **CVA (`class-variance-authority`)**: deklaratif, type-safe, dan bebas dari kondisi string berantakan.
+Tailwind CSS v4 beralih ke konfigurasi *CSS-first* via `@theme` dan `@custom-variant`, sehingga token CSS langsung menjadi utility class semantik (`bg-action-primary`). Untuk mengelola varian komponen Design System (`variant`, `size`), gabungkan **CVA (`class-variance-authority`)** dengan `tailwind-merge` agar class override dari consumer (`className="h-12"`) tidak bentrok dengan varian default.
 
 ---
 
-## 2. Implementasi React 19+: Radix UI / shadcn/ui + Tailwind + CVA
+## 2. Implementasi React 19+: Radix UI / shadcn/ui + Tailwind v4 + CVA
 
 Ekosistem React modern beralih dari library monolitik (di mana tim berjuang menimpa CSS internal vendor) menuju **Headless Primitives** (**Radix UI** atau **React Aria**) yang digabungkan dengan kode komponen milik sendiri (**shadcn/ui** model — *copy & own the source code* ke repo internal sehingga tim punya kontrol 100% atas styling dan aksesibilitas).
 
 ```tsx
-// Button.tsx — Design System Button dengan CVA + React 19 direct ref prop
+// Button.tsx — Design System Button dengan CVA + tailwind-merge (cn) + React 19 ComponentProps
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes, Ref } from "react";
+import { clsx, type ClassValue } from "clsx";
+import type { ComponentProps } from "react";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-[var(--radius-md)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:pointer-events-none",
+  "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-primary disabled:opacity-50 disabled:pointer-events-none",
   {
     variants: {
       variant: {
-        primary: "bg-[var(--action-primary-bg)] text-white hover:opacity-90",
-        danger: "bg-[var(--status-danger)] text-white hover:opacity-90",
-        ghost: "bg-transparent text-[var(--text-primary)] hover:bg-black/5",
+        primary: "bg-action-primary text-white hover:opacity-90",
+        danger: "bg-status-danger text-white hover:opacity-90",
+        ghost: "bg-transparent text-text-primary hover:bg-surface-hover",
       },
       size: {
         sm: "h-8 px-3 text-sm",
@@ -93,18 +118,13 @@ const buttonVariants = cva(
   }
 );
 
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  ref?: Ref<HTMLButtonElement>; // React 19: tanpa forwardRef
-}
+export type ButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonVariants>;
 
-export function Button({ variant, size, className = "", ref, type = "button", ...props }: ButtonProps) {
+export function Button({ variant, size, className, type = "button", ...props }: ButtonProps) {
   return (
     <button
-      ref={ref}
       type={type}
-      className={`${buttonVariants({ variant, size })} ${className}`}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   );
@@ -112,36 +132,57 @@ export function Button({ variant, size, className = "", ref, type = "button", ..
 ```
 
 ```tsx
-// ConfirmDialog.tsx — Menggunakan Radix Dialog Primitive untuk A11y Focus Trap & Escape Key otomatis
+// ConfirmDialog.tsx — Radix Dialog terkontrol + Async Confirm + Loading State
 import * as Dialog from "@radix-ui/react-dialog";
+import { useState, type ReactNode } from "react";
 import { Button } from "./Button";
 
 export function ConfirmDialog({
   title,
   description,
+  trigger,
   onConfirm,
 }: {
   title: string;
   description: string;
-  onConfirm: () => void;
+  trigger: ReactNode;
+  onConfirm: () => Promise<void> | void;
 }) {
+  const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleConfirm = async () => {
+    setIsSubmitting(true);
+    try {
+      await onConfirm();
+      setOpen(false); // Tutup HANYA setelah mutasi async berhasil!
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <Dialog.Root>
-      <Dialog.Trigger asChild>
-        <Button variant="danger">Hapus Akun</Button>
-      </Dialog.Trigger>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-[var(--surface-canvas)] p-6 shadow-xl">
-          <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-surface-canvas p-6 shadow-xl">
+          <div className="flex items-start justify-between gap-4">
+            <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
+            <Dialog.Close asChild>
+              <Button variant="ghost" size="sm" aria-label="Tutup dialog" disabled={isSubmitting}>
+                ✕
+              </Button>
+            </Dialog.Close>
+          </div>
           <Dialog.Description className="mt-2 text-sm">{description}</Dialog.Description>
           <div className="mt-4 flex justify-end gap-2">
             <Dialog.Close asChild>
-              <Button variant="ghost">Batal</Button>
+              <Button variant="ghost" disabled={isSubmitting}>Batal</Button>
             </Dialog.Close>
-            <Dialog.Close asChild>
-              <Button variant="danger" onClick={onConfirm}>Ya, Hapus</Button>
-            </Dialog.Close>
+            <Button variant="danger" onClick={handleConfirm} disabled={isSubmitting}>
+              {isSubmitting ? "Memproses..." : "Ya, Konfirmasi"}
+            </Button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -163,64 +204,76 @@ Keunggulan rahasia Angular dibanding hampir semua ekosistem lain adalah **`@angu
 Untuk aplikasi yang butuh komponen siap pakai berstandar enterprise, **Angular Material (Material 3 / M3)** memanfaatkan design tokens CSS variables modern (`@include mat.theme(...)`), sementara tim yang menginginkan pengalaman ala *shadcn/ui* di Angular dapat memakai **Spartan UI (`spartan/ng`)** yang dibangun di atas Angular CDK + Signals + Tailwind!
 
 ```typescript
-// accessible-modal.component.ts — Contoh pemakaian Angular CDK A11y (CdkTrapFocus + LiveAnnouncer)
-import { A11yModule, LiveAnnouncer } from "@angular/cdk/a11y";
-import { ChangeDetectionStrategy, Component, inject, input, output } from "@angular/core";
+// confirm-dialog.component.ts — Menggunakan @angular/cdk/dialog (Portal Overlay, Scroll Lock, FocusTrap & Focus Restore otomatis!)
+import { LiveAnnouncer } from "@angular/cdk/a11y";
+import { DIALOG_DATA, Dialog, DialogRef } from "@angular/cdk/dialog";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+
+export interface ConfirmDialogData {
+  title: string;
+  description: string;
+}
 
 @Component({
-  selector: "app-accessible-modal",
-  imports: [A11yModule],
+  selector: "app-confirm-dialog-panel",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    "(keydown.escape)": "closed.emit()",
-  },
   template: `
-    @if (isOpen()) {
-      <div class="backdrop" (click)="closed.emit()">
-        <div
-          class="dialog-panel"
-          role="dialog"
-          aria-modal="true"
-          [attr.aria-labelledby]="titleId"
-          cdkTrapFocus
-          [cdkTrapFocusAutoCapture]="true"
-          (click)="$event.stopPropagation()"
-        >
-          <h2 [id]="titleId">{{ title() }}</h2>
-          <ng-content />
-          <div class="actions">
-            <button type="button" (click)="confirm()">Konfirmasi</button>
-            <button type="button" (click)="closed.emit()">Tutup</button>
-          </div>
-        </div>
+    <div class="dialog-panel" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+      <h2 id="dlg-title">{{ data.title }}</h2>
+      <p id="dlg-desc">{{ data.description }}</p>
+      <div class="actions">
+        <button type="button" cdkFocusInitial (click)="dialogRef.close(false)">Batal</button>
+        <button type="button" (click)="confirm()">Ya, Konfirmasi</button>
       </div>
-    }
+    </div>
   `,
 })
-export class AccessibleModalComponent {
-  readonly isOpen = input.required<boolean>();
-  readonly title = input.required<string>();
-  readonly closed = output<void>();
-  readonly confirmed = output<void>();
-
+export class ConfirmDialogPanelComponent {
+  protected readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
+  protected readonly data = inject<ConfirmDialogData>(DIALOG_DATA);
   private readonly announcer = inject(LiveAnnouncer);
-  protected readonly titleId = `modal-title-${Math.random().toString(36).slice(2, 8)}`;
 
-  protected async confirm(): Promise<void> {
-    await this.announcer.announce("Aksi berhasil dikonfirmasi", "polite");
-    this.confirmed.emit();
+  protected confirm(): void {
+    // Non-blocking announcement agar penutupan dialog tidak tertahan ~100ms
+    void this.announcer.announce("Aksi berhasil dikonfirmasi", "polite");
+    this.dialogRef.close(true);
   }
 }
+
+// Pemakaian di komponen pemanggil (otomatis bebas SSR hydration mismatch & clipping parent overflow!):
+// const ref = inject(Dialog).open<boolean>(ConfirmDialogPanelComponent, {
+//   data: { title: "Hapus Akun?", description: "Tindakan ini permanen." },
+// });
 ```
 
 ---
 
-## 4. Membangun Internal Design System & Storybook
+## 4. Membangun Internal Design System, Storybook & Release Governance
 
 Ketika perusahaan memiliki lebih dari 2 aplikasi (atau tim React dan Angular berdampingan):
 1. **Multi-Framework Token Sharing**: Publikasikan *Design Tokens* dalam format JSON (Style Dictionary) yang meng-output file CSS Variables (`tokens.css`) serta preset Tailwind agar aplikasi React dan Angular tetap seragam secara visual.
-2. **Storybook**: Wajib untuk mengembangkan komponen UI secara terisolasi (*Component-Driven Development*), mendokumentasikan semua varian & edge cases (`loading`, `empty`, `text overflow 200 karakter`, `error`), dan menjalankan **Accessibility Addon (`@storybook/addon-a11y` / axe-core)** plus **Interaction Tests** langsung di browser nyata.
-3. **API Ergonomics**: Jangan membuat 15 boolean props saling bertabrakan (`isPrimary`, `isSecondary`, `isOutline`, `isDanger`). Gunakan union enum (`variant: "primary" | "secondary" | "danger"`), dan hindari membocorkan class CSS internal sebagai kontrak publik.
+2. **Storybook 8 (`play` Interaction Test + A11y CI)**: Dokumentasikan seluruh varian (`loading`, `empty`, `error`, overflow) dan jalankan `@storybook/addon-a11y` otomatis di CI:
+
+```tsx
+// Button.stories.tsx (Storybook 8 CSF3 + Interaction Test)
+import type { Meta, StoryObj } from "@storybook/react";
+import { expect, fn, userEvent, within } from "@storybook/test";
+import { Button } from "./Button";
+
+const meta: Meta<typeof Button> = { component: Button, args: { onClick: fn() } };
+export default meta;
+
+export const PrimaryClick: StoryObj<typeof Button> = {
+  args: { children: "Simpan", variant: "primary" },
+  play: async ({ canvasElement, args }) => {
+    const btn = within(canvasElement).getByRole("button", { name: "Simpan" });
+    await userEvent.click(btn);
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+```
+
+3. **Versioning & Governance**: Kelola rilis paket UI dengan **Semantic Versioning** + **Changesets** di monorepo, jaga `peerDependencies` (`react`, `@angular/core`) tidak terkunci kaku, umumkan deprecation satu versi mayor sebelumnya, serta jalankan visual regression test (Playwright `toHaveScreenshot()` atau Chromatic).
 
 ---
 
@@ -228,11 +281,11 @@ Ketika perusahaan memiliki lebih dari 2 aplikasi (atau tim React dan Angular ber
 
 | Aspek A11y | Implementasi Wajib di Production |
 | :--- | :--- |
-| **Keyboard Navigation** | Semua aksi dapat dioperasikan hanya dengan `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, dan Arrow Keys (pada menu/tablist). Fokus outline (`:focus-visible`) **dilarang dihapus** (`outline: none` tanpa pengganti adalah pelanggaran WCAG!). |
-| **Focus Management Modal** | Saat modal terbuka, fokus otomatis masuk ke dalam modal (*Focus Trap*); saat modal tertutup, fokus **wajib kembali** ke tombol pemicu sebelumnya (*Focus Restoration*). |
-| **Dynamic Announcements (`aria-live`)** | Notifikasi toast, hasil pencarian filter, dan jumlah item baru diumumkan lewat `aria-live="polite"` (atau `LiveAnnouncer` di Angular CDK). Pesan error kritis memakai `role="alert"`. |
-| **Route Change Announcement** | Pada SPA, berpindah halaman tidak me-reload tab. Perbarui `<title>` dokumen secara dinamis dan sediakan skip-link ("Lewati ke konten utama") serta reset fokus ke heading utama (`h1`). |
-| **Motion & Contrast** | Kontras teks minimal **4.5:1** (normal) dan **3:1** (teks besar/ikon). Hormati preferensi OS pengguna dengan `@media (prefers-reduced-motion: reduce)` untuk mematikan animasi berat. |
+| **Keyboard Navigation & Focus Trap** | Semua aksi dapat dioperasikan dengan `Tab`, `Enter`, `Space`, `Escape`, dan Arrow Keys. Pertahankan `:focus-visible`, dan gunakan Portal + Focus Trap + Focus Restoration pada modal. |
+| **WCAG 2.2 AA: Target Size (`2.5.8`) & Focus Not Obscured (`2.4.11`)** | Ukuran target klik/sentuh minimal **24×24 CSS px** (ideal **44×44 px** di mobile). Pastikan elemen yang difokus tidak tertutup sticky header/cookie banner (`scroll-margin-top: 5rem`). |
+| **WCAG 2.2 AA: Dragging, Redundant Entry & Auth (`2.5.7`, `3.3.7`, `3.3.8`)** | Setiap fitur *drag-and-drop* wajib punya alternatif tombol klik (*pindah naik/turun*); jangan memaksa user mengetik ulang data sama di satu alur; jangan memblokir `paste` / password manager di form login! |
+| **Dynamic Announcements (`aria-live`) & Route Focus** | Gunakan `aria-live="polite"` / `LiveAnnouncer` untuk toast/status dan `role="alert"` untuk error kritis; perbarui `<title>` dokumen + sediakan skip-link saat berpindah rute SPA. |
+| **Motion & Contrast** | Kontras teks minimal **4.5:1** (normal) dan **3:1** (teks besar/ikon/outline fokus). Hormati `@media (prefers-reduced-motion: reduce)` untuk mematikan animasi berat. |
 
 ---
 
@@ -289,7 +342,7 @@ input:focus-visible {
 ## 9. Cek Pemahaman & Mini-Challenge
 
 1. **A11y Diagnosis**: Mengapa menggunakan `div` dengan `onClick` dan hanya mengandalkan CSS `z-index: 999` untuk membuat popup dialog gagal memenuhi WCAG 2.2 AA? Sebutkan 3 fitur yang otomatis kamu dapatkan saat memakai Radix Dialog (React) atau Angular CDK Dialog/Overlay.
-2. **Design Tokens**: Apa dampak negatif langsung jika pengembang menulis class `bg-blue-700` secara langsung di 400 tempat alih-alih memakai semantic token seperti `bg-[var(--action-primary-bg)]` saat perusahaan meminta penambahan Dark Mode atau mode High-Contrast?
+2. **Design Tokens**: Apa dampak negatif langsung jika pengembang menulis class `bg-blue-700` secara langsung di 400 tempat alih-alih memakai semantic token seperti `bg-action-primary` (dari `@theme` / `--action-primary-bg`) saat perusahaan meminta penambahan Dark Mode atau mode High-Contrast?
 3. **Mini-Challenge**: Rancang komponen `ToastNotification` dengan region `aria-live="polite"`, tombol close yang bisa dijangkau keyboard, serta animasi yang otomatis nonaktif bila sistem operasi pengguna mengaktifkan *Reduced Motion* — baik di React maupun Angular.
 
 ---

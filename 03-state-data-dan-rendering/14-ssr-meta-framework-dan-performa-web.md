@@ -28,14 +28,25 @@ flowchart TD
 ### Batas Server vs Client Component & Streaming `Suspense`
 
 ```tsx
-// app/products/[slug]/page.tsx — React Server Component (Zero Client JS untuk fetch & layout statis!)
-import { Suspense } from "react";
+// app/products/[slug]/page.tsx — React Server Component (Next.js 15+: async params & explicit cache!)
+import { Suspense, cache } from "react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { AddToCartButton } from "./AddToCartButton"; // Client Component ('use client')
 import { ProductReviewsSection } from "./ProductReviewsSection";
 
-// ISR: Halaman di-cache statis selama 60 detik, atau di-invalidate on-demand via revalidateTag!
+// Catatan Next.js 15+: `params` adalah Promise dan `fetch()` default-nya `no-store` (harus opt-in cache/ISR!)
 export const revalidate = 60;
+
+// React.cache() mencegah double-query bila sumber data memakai ORM/DB (Prisma/Drizzle)
+const fetchProductCore = cache(async (slug: string) => {
+  const res = await fetch(`${process.env.CATALOG_API_URL}/products/${encodeURIComponent(slug)}`, {
+    next: { revalidate: 60, tags: [`product-${slug}`] },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Gagal memuat produk (${res.status})`);
+  return (await res.json()) as { id: string; name: string; priceIDR: number; shortDescription: string };
+});
 
 export async function generateMetadata({
   params,
@@ -44,6 +55,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = await fetchProductCore(slug);
+  if (!product) return { title: "Produk Tidak Ditemukan | NusaMarket" };
   return {
     title: `${product.name} | NusaMarket`,
     description: product.shortDescription,
@@ -56,16 +68,16 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  // Data inti produk di-fetch langsung di server tanpa mengirim API token ke client
   const product = await fetchProductCore(slug);
+  if (!product) notFound();
 
   return (
     <main>
       <h1>{product.name}</h1>
       <p>Rp {product.priceIDR.toLocaleString("id-ID")}</p>
 
-      {/* Boundary interaktif kecil: hanya tombol ini yang mengirim JS hidrasi ke browser */}
-      <AddToCartButton productId={product.id} priceIDR={product.priceIDR} />
+      {/* Boundary interaktif kecil: jangan mengirim harga sebagai input terpercaya ke Server Action! */}
+      <AddToCartButton productId={product.id} />
 
       {/* Streaming SSR: Ulasan yang lambat di-stream menyusul tanpa menahan LCP halaman utama! */}
       <Suspense fallback={<div aria-busy="true">Memuat ulasan pelanggan...</div>}>
@@ -80,38 +92,77 @@ export default async function ProductDetailPage({
 // app/products/[slug]/AddToCartButton.tsx
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { addToCartServerAction } from "./cart.actions";
 
-export function AddToCartButton({ productId, priceIDR }: { productId: string; priceIDR: number }) {
+export function AddToCartButton({ productId }: { productId: string }) {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  const handleAdd = () => {
+    setError(null);
+    startTransition(async () => {
+      const result = await addToCartServerAction(productId);
+      if (!result.ok) {
+        startTransition(() => setError(result.error));
+      }
+    });
+  };
 
   return (
-    <button
-      type="button"
-      disabled={isPending}
-      onClick={() => startTransition(() => addToCartServerAction(productId, priceIDR))}
-    >
-      {isPending ? "Menambahkan..." : "Tambah ke Keranjang"}
-    </button>
+    <div>
+      <button type="button" disabled={isPending} onClick={handleAdd}>
+        {isPending ? "Menambahkan..." : "Tambah ke Keranjang"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
   );
 }
 ```
 
 ```ts
-// app/products/[slug]/cart.actions.ts — Server Action + On-demand Revalidation
+// app/products/[slug]/cart.actions.ts — Server Action Aman (Auth Check + Zod + Error Check + User-Scoped Tag)
 "use server";
 
 import { revalidateTag } from "next/cache";
+import { z } from "zod";
+import { getServerSession } from "@/shared/auth/session";
 
-export async function addToCartServerAction(productId: string, _priceIDR: number) {
-  // Validasi ulang harga & stok di server (jangan pernah percaya input harga dari client!)
-  await fetch(`${process.env.INTERNAL_ORDER_API}/cart`, {
-    method: "POST",
-    body: JSON.stringify({ productId, qty: 1 }),
-    headers: { "Content-Type": "application/json" },
-  });
-  revalidateTag("cart-summary");
+const addToCartSchema = z.object({ productId: z.string().min(1).max(64) });
+
+export async function addToCartServerAction(
+  rawProductId: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  // 1. Server Action adalah endpoint HTTP POST publik -> WAJIB verifikasi sesi user!
+  const session = await getServerSession();
+  if (!session) {
+    return { ok: false, error: "Silakan login terlebih dahulu." };
+  }
+
+  // 2. WAJIB validasi input runtime (jangan percaya tipe TypeScript di boundary HTTP!)
+  const parsed = addToCartSchema.safeParse({ productId: rawProductId });
+  if (!parsed.success) {
+    return { ok: false, error: "ID produk tidak valid." };
+  }
+
+  try {
+    const res = await fetch(`${process.env.INTERNAL_ORDER_API}/cart`, {
+      method: "POST",
+      body: JSON.stringify({ userId: session.user.id, productId: parsed.data.productId, qty: 1 }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.internalToken}`,
+      },
+    });
+    if (!res.ok) {
+      return { ok: false, error: "Stok habis atau gagal menambahkan item." };
+    }
+    // 3. Jika cart di-cache, WAJIB di-namespace per user (jangan pakai tag global "cart-summary" -> Cross-User Leak!)
+    revalidateTag(`cart-summary-${session.user.id}`);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Layanan keranjang sedang sibuk." };
+  }
 }
 ```
 
@@ -128,7 +179,7 @@ Angular modern (v17–v19+) menghadirkan **Hybrid Rendering**, **Event Replay**,
 
 ### 2.1 Hybrid Rendering (`app.routes.server.ts`)
 
-Berbeda dari anggapan lama bahwa SSR bersifat "semua atau tidak sama sekali", Angular v19 memungkinkan penentuan mode rendering **per rute**:
+Berbeda dari anggapan lama bahwa SSR bersifat "semua atau tidak sama sekali", Angular v19 (*Developer Preview*, stabil di v20+) memungkinkan penentuan mode rendering **per rute**:
 
 ```typescript
 // app.routes.server.ts
@@ -141,11 +192,15 @@ export const serverRoutes: ServerRoute[] = [
   },
   {
     path: "products/:slug",
-    renderMode: RenderMode.Server,    // SSR dinamis per request untuk SEO & stok realtime
+    renderMode: RenderMode.Prerender,
+    // Untuk rute berparameter yang di-prerender saat build:
+    async getPrerenderParams() {
+      return [{ slug: "kopi-arabika-gayo" }, { slug: "tenun-ikat-flores" }];
+    },
   },
   {
     path: "checkout/**",
-    renderMode: RenderMode.Client,    // CSR murni untuk area privat di balik autentikasi
+    renderMode: RenderMode.Client, // CSR murni untuk area privat di balik autentikasi
   },
   {
     path: "**",
@@ -156,24 +211,27 @@ export const serverRoutes: ServerRoute[] = [
 
 ### 2.2 Event Replay, `TransferState` & `@defer` Incremental Hydration
 
-1. **Event Replay (`withEventReplay()`)**: Saat HTML hasil SSR tampil tetapi bundle JS belum selesai ter-hydrate, jika user langsung mengklik tombol "Tambah ke Keranjang", Angular merekam event tersebut dan otomatis memutarnya ulang begitu hidrasi tuntas!
-2. **`TransferState` & `withHttpTransferCacheOptions`**: Secara default saat memakai `provideClientHydration()` + `HttpClient`, Angular menyerialisasi hasil `GET` API di server ke dalam tag `<script id="ng-state">` di HTML, sehingga saat browser selesai hydrate ia **tidak menembak HTTP GET yang sama dua kali**.
-3. **Incremental Hydration dengan `@defer` (Angular v19+)**: Memungkinkan komponen berat di bagian bawah halaman (seperti *Product Reviews* atau *Interactive Chart*) tetap dirender sebagai HTML di server untuk SEO, tetapi **kode JS hidrasinya baru diunduh dan diaktifkan ketika user men-scroll ke bagian tersebut (`hydrate on viewport`) atau berinteraksi (`hydrate on interaction`)**!
+1. **Event Replay**: Saat HTML hasil SSR tampil tetapi bundle JS belum selesai ter-hydrate, Angular merekam klik user dan memutarnya ulang setelah hidrasi selesai (`withEventReplay()`, sudah otomatis aktif jika memakai `withIncrementalHydration()`).
+2. **`TransferState` & `withHttpTransferCacheOptions`**: Secara default saat memakai `provideClientHydration()` + `HttpClient`, Angular menyerialisasi hasil `GET` ke `<script id="ng-state">` di HTML agar browser tidak menembak ulang HTTP GET yang sama. **Peringatan keamanan**: jangan pernah mengaktifkan `includePostRequests: true` atau men-transfer data privat/PII pada halaman SSR yang di-cache publik di CDN!
+3. **Incremental Hydration dengan `@defer` (Angular v19+ *Developer Preview*, stabil di v20+)**: Komponen berat di bagian bawah halaman tetap dirender di server untuk SEO, tetapi JS hidrasinya baru diunduh dan diaktifkan ketika user men-scroll ke bagian tersebut (`hydrate on viewport`).
 
 ```typescript
 // app.config.ts
 import { ApplicationConfig } from "@angular/core";
+import { provideHttpClient, withFetch } from "@angular/common/http";
 import {
   provideClientHydration,
-  withEventReplay,
+  withHttpTransferCacheOptions,
   withIncrementalHydration,
 } from "@angular/platform-browser";
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideHttpClient(withFetch()),
     provideClientHydration(
-      withEventReplay(),
-      withIncrementalHydration()
+      // withIncrementalHydration() sudah otomatis mengaktifkan Event Replay (tidak perlu withEventReplay ganda!)
+      withIncrementalHydration(),
+      withHttpTransferCacheOptions({ includePostRequests: false })
     ),
   ],
 };
@@ -185,11 +243,14 @@ export const appConfig: ApplicationConfig = {
   <h1>{{ product().name }}</h1>
 </section>
 
-<!-- HTML dirender oleh SSR, namun JS chunk ProductReviewsComponent baru di-download & di-hydrate saat masuk viewport! -->
-@defer (hydrate on viewport) {
+<!-- Kombinasikan `on viewport` + `hydrate on viewport` agar konsisten saat SSR initial load MAUPUN CSR navigation!
+     Beri min-h eksplisit pada @placeholder untuk mencegah CLS! -->
+@defer (on viewport; hydrate on viewport) {
   <app-product-reviews [productId]="product().id" />
 } @placeholder {
-  <p>Memuat bagian ulasan...</p>
+  <div class="min-h-72 animate-pulse rounded-lg bg-slate-100" aria-busy="true">
+    Memuat bagian ulasan...
+  </div>
 }
 ```
 
@@ -201,15 +262,60 @@ export const appConfig: ApplicationConfig = {
 
 | Metrik Core Web Vitals | Target Sehat | Penyebab Utama Kegagalan | Strategi Perbaikan Konkret |
 | :--- | :--- | :--- | :--- |
-| **LCP (Largest Contentful Paint)** | **≤ 2.5 detik** | Hero image tidak di-preload / terlalu besar; CSR blocking JS; request waterfall API di client. | Gunakan SSR/Prerendering, tag `fetchpriority="high"` & format AVIF/WebP pada gambar hero (Next `<Image priority>` / Angular `NgOptimizedImage` `priority`), serta hindari lazy-load gambar *above-the-fold*. |
-| **INP (Interaction to Next Paint)** | **≤ 200 ms** | Main thread tersumbat (>50ms long task) saat klik/ketik; re-render ribuan DOM node sekaligus; *Hydration freeze*. | Pecah komputasi berat ke **Web Worker**, gunakan **`useTransition` / `useDeferredValue`** (React) atau **Signals + Zoneless + `@defer` Incremental Hydration** (Angular), dan aktifkan **List Virtualization**. |
-| **CLS (Cumulative Layout Shift)** | **≤ 0.1** | Gambar/iklan tanpa `width` & `height` eksplisit; font web bertukar mendadak; banner promo disisipkan di atas konten setelah load. | Selalu tetapkan `aspect-ratio` / `width` & `height` eksplisit pada media & skeleton loader; gunakan `font-display: swap` dengan *fallback metric overrides*. |
+| **LCP (Largest Contentful Paint)** | **≤ 2.5 detik** | Hero image tidak di-preload / terlalu besar; CSR blocking JS; request waterfall API di client. | Gunakan SSR/Prerendering, `fetchpriority="high"` & AVIF/WebP pada hero (Next `<Image priority>` atau Angular `NgOptimizedImage` `ngSrc` + `priority` yang wajib disertai `width`/`height` atau `fill` agar bebas `NG02954`). |
+| **INP (Interaction to Next Paint)** | **≤ 200 ms** | Main thread tersumbat (>50ms long task) saat klik/ketik; re-render ribuan DOM node sekaligus; *Hydration freeze*. | Pecah komputasi berat ke **Web Worker**, pecah task panjang dengan `scheduler.yield()`, gunakan `useTransition`/`useDeferredValue` atau **Signals + Zoneless + `@defer`**, dan aktifkan **List Virtualization**. |
+| **CLS (Cumulative Layout Shift)** | **≤ 0.1** | Gambar/iklan tanpa `width` & `height` eksplisit; font web bertukar mendadak; banner promo disisipkan di atas konten setelah load. | Tetapkan `aspect-ratio` / `width` & `height` eksplisit pada media & skeleton loader; gunakan **`next/font`** (zero-CLS otomatis di Next.js) atau `font-display: optional`/`swap` dengan *metric overrides*. |
 
-### List Virtualization & Web Workers
+### List Virtualization & Web Workers (Contoh Implementasi Nyata)
 
-Saat harus menampilkan 10.000 baris log transaksi atau katalog tanpa pagination halaman:
-- **List Virtualization**: Hanya merender ~20 node DOM yang terlihat di viewport (`@tanstack/react-virtual` di React atau `@angular/cdk/scrolling` `cdk-virtual-scroll-viewport` di Angular).
-- **Web Workers**: Pindahkan kalkulasi intensif CPU (parsing file CSV/Excel 50 MB, enkripsi lokal, filtering/agregasi data masif) ke background thread lewat Web Worker (dengan library tipis seperti `comlink`) agar main thread tetap 60 FPS (*INP rendah*).
+```tsx
+// React: @tanstack/react-virtual untuk merender hanya item yang terlihat di viewport
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useRef } from "react";
+
+export function VirtualLedgerList({ rows }: { rows: readonly { id: string; label: string }[] }) {
+  const parentRef = useRef<HTMLDivElement>(null);
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 48,
+  });
+
+  return (
+    <div ref={parentRef} style={{ height: 480, overflow: "auto" }}>
+      <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
+        {virtualizer.getVirtualItems().map((vRow) => (
+          <div
+            key={vRow.key}
+            style={{ position: "absolute", top: 0, transform: `translateY(${vRow.start}px)`, height: 48 }}
+          >
+            {rows[vRow.index]?.label}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+```html
+<!-- Angular: @angular/cdk/scrolling (ScrollingModule) -->
+<cdk-virtual-scroll-viewport itemSize="48" style="height: 480px; display: block;">
+  <div *cdkVirtualFor="let row of rows(); trackBy: trackById" style="height: 48px;">
+    {{ row.label }}
+  </div>
+</cdk-virtual-scroll-viewport>
+```
+
+```typescript
+// Web Worker SSR-safe + Cleanup untuk filtering 10.000+ baris di luar Main Thread
+if (typeof Worker !== "undefined") {
+  const worker = new Worker(new URL("./filter.worker.ts", import.meta.url), { type: "module" });
+  worker.postMessage({ rows, query });
+  worker.onmessage = ({ data }) => updateFiltered(data);
+  // WAJIB panggil worker.terminate() di cleanup useEffect (React) / DestroyRef.onDestroy (Angular)!
+}
+```
 
 ### Profiling Tools
 
@@ -232,8 +338,15 @@ export function ServerClockBad() {
   return <span>{new Date().toLocaleTimeString()}</span>;
 }
 
-// GOOD: Nilai spesifik browser/waktu lokal dirender setelah mount di client (useEffect / afterNextRender)
-// atau kirim timestamp deterministik dari server dengan timezone eksplisit.
+// GOOD (React): Render nilai stabil saat SSR, lalu aktifkan jam lokal di client via useEffect
+export function ServerClockGood() {
+  const [timeText, setTimeText] = useState("--:--:--");
+  useEffect(() => {
+    setTimeText(new Date().toLocaleTimeString("id-ID"));
+  }, []);
+  return <span suppressHydrationWarning>{timeText}</span>;
+}
+// GOOD (Angular): Gunakan `afterNextRender(() => this.timeText.set(new Date().toLocaleTimeString("id-ID")))`
 ```
 
 ### Kasus 2: Lazy-Loading Hero Image di Above-the-Fold (Merusak LCP!)

@@ -44,23 +44,89 @@ export type CheckoutAction =
   | { type: "PAYMENT_CREATED"; paymentUrl: string; expiresAt: number }
   | { type: "PAYMENT_CONFIRMED"; transactionId: string }
   | { type: "FAIL"; reason: string; retryable: boolean }
-  | { type: "RESET" };
+  | { type: "RESET"; cartCount: number };
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled state: ${JSON.stringify(x)}`);
+}
+
+// Pure transition reducer: menolak transisi ilegal secara deterministik!
+export function checkoutReducer(
+  state: CheckoutFlowState,
+  action: CheckoutAction
+): CheckoutFlowState {
+  if (action.type === "RESET") {
+    return { step: "draft", cartCount: action.cartCount };
+  }
+  switch (state.step) {
+    case "draft":
+      if (action.type === "START_CHECKOUT" && state.cartCount > 0) {
+        return { step: "validating_stock" };
+      }
+      return state;
+    case "validating_stock":
+      if (action.type === "PAYMENT_CREATED") {
+        return { step: "awaiting_payment", paymentUrl: action.paymentUrl, expiresAt: action.expiresAt };
+      }
+      if (action.type === "FAIL") {
+        return { step: "failed", reason: action.reason, retryable: action.retryable };
+      }
+      return state;
+    case "awaiting_payment":
+      if (action.type === "PAYMENT_CONFIRMED") {
+        return { step: "settled", transactionId: action.transactionId };
+      }
+      if (action.type === "FAIL") {
+        return { step: "failed", reason: action.reason, retryable: action.retryable };
+      }
+      return state;
+    case "settled":
+    case "failed":
+      return state;
+    default:
+      return assertNever(state);
+  }
+}
 ```
 
 ---
 
 ## 2. Implementasi React 19+: `useReducer`, Zustand & Redux Toolkit (RTK)
 
-### 2.1 `useReducer` + Context (Untuk Subtree Terisolasi)
+### 2.1 `useReducer` + Split Context (Untuk Subtree Terisolasi)
 
-Cocok ketika state kompleks hanya hidup di satu fitur (misalnya *Interactive Table Builder* atau *Checkout Wizard*). Tidak membutuhkan library tambahan dan sangat mudah di-test karena reducer adalah *pure function*.
-
-### 2.2 Zustand (Pilihan Utama Client State Modern di React)
-
-**Zustand** populer di ekosistem React modern karena sangat ringan (~1 KB), tidak membutuhkan `<Provider>` pembungkus global (kecuali jika perlu SSR isolation per request), dan mendukung **atomic selectors** agar komponen hanya re-render saat irisan state yang dibaca benar-benar berubah.
+Cocok ketika state kompleks hanya hidup di satu fitur (misalnya *Checkout Wizard*). Pisahkan `StateContext` dan `DispatchContext` agar komponen tombol yang hanya memanggil `dispatch` tidak ikut re-render saat state berubah:
 
 ```tsx
-// cart.store.ts (Zustand dengan TypeScript & Atomic Selectors)
+import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from "react";
+
+const CheckoutStateContext = createContext<CheckoutFlowState | null>(null);
+const CheckoutDispatchContext = createContext<Dispatch<CheckoutAction> | null>(null);
+
+export function CheckoutProvider({ children, initialCount }: { children: ReactNode; initialCount: number }) {
+  const [state, dispatch] = useReducer(checkoutReducer, { step: "draft", cartCount: initialCount });
+  return (
+    <CheckoutStateContext value={state}>
+      <CheckoutDispatchContext value={dispatch}>{children}</CheckoutDispatchContext>
+    </CheckoutStateContext>
+  );
+}
+
+export const useCheckoutDispatch = () => {
+  const ctx = useContext(CheckoutDispatchContext);
+  if (!ctx) throw new Error("Wajib di dalam CheckoutProvider");
+  return ctx;
+};
+```
+
+### 2.2 Zustand v5 (Pilihan Utama Client State Modern di React)
+
+**Zustand** populer di ekosistem React modern karena sangat ringan (~1 KB), tidak membutuhkan `<Provider>` pembungkus global (kecuali jika perlu SSR isolation per request), dan mendukung **atomic selectors**.
+
+> **Aturan Typing Zustand v5 & SSR**: (1) Wajib memakai curried `create<CartStoreState>()(...)` dan selalu bungkus **`devtools(persist(...))`** (membalik menjadi `persist(devtools(...))` memicu error TS pada argumen ke-3 `set`!). (2) Di SSR (Next.js App Router), `persist` membaca `localStorage` secara sinkron — aktifkan `skipHydration: true` lalu panggil `useCartStore.persist.rehydrate()` di dalam `useEffect` agar tidak memicu *Hydration Mismatch*!
+
+```tsx
+// cart.store.ts (Zustand v5 dengan TypeScript, Versioning & Guard Input)
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 
@@ -104,14 +170,18 @@ export const useCartStore = create<CartStoreState>()(
           ),
         updateQty: (productId, qty) =>
           set(
-            (state) => ({
-              items:
-                qty <= 0
-                  ? state.items.filter((i) => i.productId !== productId)
-                  : state.items.map((i) =>
-                      i.productId === productId ? { ...i, qty } : i
-                    ),
-            }),
+            (state) => {
+              if (!Number.isFinite(qty)) return state;
+              const safeQty = Math.floor(qty);
+              return {
+                items:
+                  safeQty <= 0
+                    ? state.items.filter((i) => i.productId !== productId)
+                    : state.items.map((i) =>
+                        i.productId === productId ? { ...i, qty: safeQty } : i
+                      ),
+              };
+            },
             false,
             "cart/updateQty"
           ),
@@ -120,24 +190,53 @@ export const useCartStore = create<CartStoreState>()(
       }),
       {
         name: "nusamarket-cart",
+        version: 1,
+        skipHydration: true, // Aktifkan di aplikasi SSR lalu panggil useCartStore.persist.rehydrate() di useEffect
         // Hanya simpan data murni ke storage, bukan fungsi actions!
         partialize: (state) => ({ items: state.items, couponCode: state.couponCode }),
       }
-    )
+    ),
+    { name: "CartStore", enabled: import.meta.env.DEV }
   )
 );
 
-// Atomic selectors: komponen Header hanya re-render saat total jumlah item berubah!
+// Atomic selector primitif: komponen Header hanya re-render saat angka total berubah!
 export const useCartTotalQty = () =>
   useCartStore((state) => state.items.reduce((sum, item) => sum + item.qty, 0));
 ```
 
 ### 2.3 Redux Toolkit (RTK): Kapan Masih Menjadi Pilihan Tepat?
 
-**Redux Toolkit** (dengan `createSlice` berbasis Immer + `configureStore` + middleware listener) tetap relevan untuk aplikasi enterprise React dengan **tim besar (15+ engineer)** yang membutuhkan:
-- Arsitektur **Event-Driven / CQRS-like** ketat (satu action memicu banyak slice merespons sekaligus).
-- Time-travel debugging & audit log seluruh aksi user.
-- Struktur yang seragam lintas banyak tim fitur. *(Catatan: Jika memakai RTK dan belum memakai TanStack Query, RTK Query dapat sekaligus menangani server caching).*
+**Redux Toolkit** (`createSlice` berbasis Immer + `configureStore` + `createListenerMiddleware`) relevan untuk aplikasi enterprise React dengan **tim besar (15+ engineer)** yang butuh arsitektur *event-driven*, time-travel debugging, dan konvensi seragam (jika belum memakai TanStack Query, RTK Query dapat sekaligus menangani server caching):
+
+```tsx
+// cart.slice.ts — Redux Toolkit (Immer built-in memungkinkan mutasi deklaratif aman)
+import { configureStore, createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { useDispatch, useSelector } from "react-redux";
+
+const cartSlice = createSlice({
+  name: "cart",
+  initialState: { items: [] as CartItem[], couponCode: null as string | null },
+  reducers: {
+    itemAdded(state, action: PayloadAction<Omit<CartItem, "qty">>) {
+      const existing = state.items.find((i) => i.productId === action.payload.productId);
+      if (existing) existing.qty += 1;
+      else state.items.push({ ...action.payload, qty: 1 });
+    },
+    cartCleared(state) {
+      state.items = [];
+      state.couponCode = null;
+    },
+  },
+});
+
+export const { itemAdded, cartCleared } = cartSlice.actions;
+export const store = configureStore({ reducer: { cart: cartSlice.reducer } });
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+export const useAppSelector = useSelector.withTypes<RootState>();
+```
 
 ---
 
@@ -187,68 +286,92 @@ export class CartStateService {
     });
   }
 
+  updateQty(productId: string, qty: number): void {
+    if (!Number.isFinite(qty)) return;
+    const safeQty = Math.floor(qty);
+    this._items.update((list) =>
+      safeQty <= 0
+        ? list.filter((i) => i.productId !== productId)
+        : list.map((i) => (i.productId === productId ? { ...i, qty: safeQty } : i))
+    );
+  }
+
+  applyCoupon(code: string | null): void {
+    this._couponCode.set(code);
+  }
+
   clear(): void {
     this._items.set([]);
     this._couponCode.set(null);
   }
 }
 ```
+*(Catatan SSR: jika menyimpan draft keranjang ke `localStorage`, baca/tulis hanya di dalam `afterNextRender` agar tidak memicu error di Node.js SSR.)*
 
 ### 3.2 NgRx SignalStore (Standar Modern Skalabel di Angular v19+)
 
-**`@ngrx/signals`** memadukan kejelasan arsitektur NgRx dengan ergonomi Signal murni tanpa boilerplate `Action`/`Reducer` berlebihan, serta mendukung komposisi modular (`withState`, `withComputed`, `withMethods`, `withEntities`, dan `rxMethod` untuk efek RxJS).
+**`@ngrx/signals`** memadukan kejelasan arsitektur NgRx dengan ergonomi Signal murni tanpa boilerplate `Action`/`Reducer` berlebihan, serta mendukung komposisi modular (`withState`, `withComputed`, `withMethods`, `withEntities` untuk koleksi CRUD terindeks, dan `rxMethod` + `tapResponse` dari `@ngrx/operators`).
 
 ```typescript
-// orders.store.ts (NgRx SignalStore)
+// orders.store.ts (NgRx SignalStore dengan CallState Union & tapResponse)
 import { computed, inject } from "@angular/core";
+import { tapResponse } from "@ngrx/operators";
 import { patchState, signalStore, withComputed, withMethods, withState } from "@ngrx/signals";
 import { rxMethod } from "@ngrx/signals/rxjs-interop";
-import { pipe, switchMap, tap, catchError, of } from "rxjs";
-import { OrdersApiService, type OrderSummary } from "./orders-api.service";
+import { pipe, switchMap, tap } from "rxjs";
+import { OrdersApiService } from "./orders-api.service";
+
+export interface OrderSummary {
+  id: string;
+  status: "PENDING_APPROVAL" | "APPROVED";
+  totalIDR: number;
+}
+
+type CallState = "idle" | "loading" | "loaded" | { error: string };
 
 interface OrdersState {
   orders: OrderSummary[];
   filterStatus: "ALL" | "PENDING_APPROVAL" | "APPROVED";
-  isLoading: boolean;
-  error: string | null;
+  callState: CallState;
 }
 
 const initialState: OrdersState = {
   orders: [],
   filterStatus: "ALL",
-  isLoading: false,
-  error: null,
+  callState: "idle",
 };
 
 export const OrdersStore = signalStore(
-  // Bisa di-provide di 'root' atau hanya di level route/komponen fitur!
   { providedIn: "root" },
   withState(initialState),
-  withComputed(({ orders, filterStatus }) => ({
+  withComputed(({ orders, filterStatus, callState }) => ({
+    isLoading: computed(() => callState() === "loading"),
+    errorMessage: computed(() => {
+      const s = callState();
+      return typeof s === "object" ? s.error : null;
+    }),
     filteredOrders: computed(() => {
       const status = filterStatus();
-      return status === "ALL"
-        ? orders()
-        : orders().filter((o) => o.status === status);
+      return status === "ALL" ? orders() : orders().filter((o) => o.status === status);
     }),
-    pendingCount: computed(
-      () => orders().filter((o) => o.status === "PENDING_APPROVAL").length
-    ),
+    pendingCount: computed(() => orders().filter((o) => o.status === "PENDING_APPROVAL").length),
   })),
   withMethods((store, ordersApi = inject(OrdersApiService)) => ({
     setFilter(filterStatus: OrdersState["filterStatus"]): void {
       patchState(store, { filterStatus });
     },
-    // Mengintegrasikan RxJS switchMap secara bersih ke dalam SignalStore!
+    // rxMethod menerima string biasa ATAU Signal<string> langsung (mis. store.loadByTenant(this.tenantId))!
     loadByTenant: rxMethod<string>(
       pipe(
-        tap(() => patchState(store, { isLoading: true, error: null })),
+        tap(() => patchState(store, { callState: "loading" })),
         switchMap((tenantId) =>
           ordersApi.fetchByTenant(tenantId).pipe(
-            tap((orders) => patchState(store, { orders, isLoading: false })),
-            catchError(() => {
-              patchState(store, { isLoading: false, error: "Gagal memuat daftar order." });
-              return of([]);
+            tapResponse({
+              next: (orders) => patchState(store, { orders, callState: "loaded" }),
+              error: (err: unknown) => {
+                console.error("[OrdersStore]", err);
+                patchState(store, { callState: { error: "Gagal memuat daftar order." } });
+              },
             })
           )
         )
@@ -260,9 +383,48 @@ export const OrdersStore = signalStore(
 
 ### 3.3 NgRx Global Store + Effects (Full Redux / Event-Driven Enterprise)
 
-Berbeda dengan SignalStore yang *method-driven*, **NgRx Store klasik (`Store`, `createActionGroup`, `createReducer`, `Effects`)** tetap sangat berharga untuk sistem perbankan/ERP raksasa di mana:
-- Satu peristiwa domain (misal `[Approval] Transaction Approved`) harus ditanggapi secara independen oleh 4 modul terpisah (Ledger Store, Notification Store, Audit Store, dan Analytics Effect) tanpa saling mengenal (*decoupled event bus*).
-- Tim membutuhkan Redux DevTools untuk merekam urutan event dan memutar ulang state (*time-travel*).
+Berbeda dengan SignalStore yang *method-driven*, **NgRx Store (`createActionGroup`, `createFeature`, `Effects`, `selectSignal`)** tetap unggul di sistem perbankan/ERP raksasa di mana satu domain event ditanggapi oleh beberapa modul terpisah (*decoupled event bus*) + *time-travel debugging*:
+
+```typescript
+// approval.feature.ts — NgRx v19+ ringkas dengan createActionGroup, createFeature & selectSignal
+import { inject } from "@angular/core";
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import { createActionGroup, createFeature, createReducer, on, props } from "@ngrx/store";
+import { catchError, exhaustMap, map, of } from "rxjs";
+
+export const ApprovalActions = createActionGroup({
+  source: "Approval",
+  events: {
+    "Approve Requested": props<{ txId: string }>(),
+    "Approve Succeeded": props<{ txId: string }>(),
+    "Approve Failed": props<{ error: string }>(),
+  },
+});
+
+export const approvalFeature = createFeature({
+  name: "approval",
+  reducer: createReducer(
+    { lastApprovedId: null as string | null, error: null as string | null },
+    on(ApprovalActions.approveSucceeded, (s, { txId }) => ({ ...s, lastApprovedId: txId, error: null })),
+    on(ApprovalActions.approveFailed, (s, { error }) => ({ ...s, error }))
+  ),
+});
+
+export const approveTxEffect = createEffect(
+  (actions$ = inject(Actions), api = inject(OrdersApiService)) =>
+    actions$.pipe(
+      ofType(ApprovalActions.approveRequested),
+      exhaustMap(({ txId }) =>
+        api.approve(txId).pipe(
+          map(() => ApprovalActions.approveSucceeded({ txId })),
+          catchError(() => of(ApprovalActions.approveFailed({ error: "Approval ditolak" })))
+        )
+      )
+    ),
+  { functional: true }
+);
+// Di komponen Angular v19+: readonly lastApprovedId = this.store.selectSignal(approvalFeature.selectLastApprovedId);
+```
 
 ---
 
@@ -272,15 +434,22 @@ Berbeda dengan SignalStore yang *method-driven*, **NgRx Store klasik (`Store`, `
 
 ```tsx
 // BAD (React Zustand): Mengambil seluruh state tanpa selector -> Komponen re-render saat field APAPUN berubah!
+// Di Zustand v5, mengembalikan object baru `useCartStore(s => ({ items: s.items }))` TANPA `useShallow`
+// bahkan memicu infinite loop error "Maximum update depth exceeded"!
 function CartBadgeBad() {
-  const { items } = useCartStore(); // Berlangganan SELURUH object store termasuk couponCode!
+  const { items } = useCartStore();
   return <span>{items.length}</span>;
 }
 
-// GOOD (React Zustand): Gunakan selector primitif atau `useShallow`
+// GOOD (React Zustand): Selector primitif atau `useShallow` untuk multi-field object!
+import { useShallow } from "zustand/react/shallow";
+
 function CartBadgeGood() {
-  const totalQty = useCartTotalQty(); // Hanya re-render bila angka hasil reduce berubah!
-  return <span>{totalQty}</span>;
+  const totalQty = useCartTotalQty();
+  const { couponCode, clearCart } = useCartStore(
+    useShallow((s) => ({ couponCode: s.couponCode, clearCart: s.clearCart }))
+  );
+  return <span data-coupon={couponCode ?? ""}>{totalQty}</span>;
 }
 ```
 
