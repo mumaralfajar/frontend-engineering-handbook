@@ -44,7 +44,7 @@ Pertanyaan di bawah disusun tidak hanya untuk menghadapi wawancara kerja, tetapi
 
 ### Q6. Jelaskan perbedaan `localStorage`, `sessionStorage`, dan `HttpOnly` Cookie!
 - **Apa yang Diuji**: Browser storage & dasar keamanan web.
-- **Jawaban Ideal**: `localStorage` persisten lintas tab dan dapat dibaca JS (rentan XSS); `sessionStorage` terisolasi per tab browser; `HttpOnly` Cookie tidak dapat dibaca JavaScript (`document.cookie`) dan dikirim otomatis ke domain server terkait, sehingga wajib untuk menyimpan token sesi/refresh.
+- **Jawaban Ideal**: `localStorage` persisten lintas tab dan dapat dibaca JS (rentan XSS); `sessionStorage` terisolasi per tab browser; `HttpOnly` Cookie tidak dapat dibaca JavaScript (`document.cookie`) dan dikirim otomatis ke domain server terkait. Untuk cookie sesi/refresh di production, wajib sertakan atribut **`Secure; SameSite=Lax` (atau `Strict`)** serta sebaiknya gunakan prefiks **`__Host-`** untuk mencegah injeksi cookie lintas subdomain, plus proteksi **CSRF** (Origin check / Double-Submit Token).
 - **Red Flags**: Menyarankan menyimpan JWT/password di `localStorage` karena "paling gampang diambil dengan `getItem`".
 
 ### Q7. Bagaimana komunikasi Parent ↔ Child dilakukan di React 19+ dan Angular v19+?
@@ -59,13 +59,13 @@ Pertanyaan di bawah disusun tidak hanya untuk menghadapi wawancara kerja, tetapi
 
 ### Q9. Kapan kita memakai `<button type="button">` vs `<a href="...">` vs `<div>`?
 - **Apa yang Diuji**: Semantic HTML & A11y dasar.
-- **Jawaban Ideal**: `<a>` untuk navigasi yang mengubah URL/halaman; `<button>` untuk memicu aksi di halaman (submit, buka modal, tambah keranjang); `<div>` hanya wadah layout tanpa semantik interaksi. Memakai `<div onClick>` merusak navigasi keyboard `Tab`/`Enter` dan screen reader.
+- **Jawaban Ideal**: `<a>` untuk navigasi yang mengubah URL/halaman; `<button>` untuk memicu aksi di halaman (submit, buka modal, tambah keranjang); `<div>` hanya wadah layout tanpa semantik interaksi. Memakai `<div onClick>` merusak navigasi keyboard `Tab`/`Enter` dan screen reader. **Catatan klasik**: di dalam elemen `<form>`, `<button>` tanpa atribut `type` secara default berperilaku sebagai `type="submit"`, sehingga tombol non-submit wajib selalu menulis `type="button"`!
 - **Red Flags**: Menggunakan `<div>` untuk semua elemen tombol lalu menambahkan `cursor: pointer`.
 
 ### Q10. Apa perbedaan *Named Export* dan *Default Export* terhadap keterbacaan & refactoring kode?
 - **Apa yang Diuji**: Kebersihan modul ES6.
-- **Jawaban Ideal**: *Named Export* (`export function Button`) memaksa nama simbol konsisten saat diimpor di seluruh codebase, mendukung auto-import IDE yang lebih akurat, dan memudahkan tree-shaking di module barrel yang terkelola baik.
-- **Red Flags**: Tidak memahami hubungan ESM statis dengan *tree-shaking*.
+- **Jawaban Ideal**: *Named Export* (`export function Button`) memaksa nama simbol konsisten saat diimpor di seluruh codebase, mendukung auto-import/rename refactoring IDE yang lebih akurat, serta memudahkan analisis statis *tree-shaking* oleh bundler. Sebaliknya, pola *default-export object* seperti `export default { fnA, fnB }` menyatukan semua properti ke satu objek tunggal sehingga bundler gagal menyingkirkan utilitas yang tidak terpakai (*dead code*).
+- **Red Flags**: Mengirim objek besar sebagai `export default { ... }` lalu mengira semua method tak terpakainya otomatis ikut ter-tree-shake.
 
 ---
 
@@ -73,8 +73,8 @@ Pertanyaan di bawah disusun tidak hanya untuk menghadapi wawancara kerja, tetapi
 
 ### Q11. Bandingkan cara kerja Reaktivitas React (Fiber + Compiler) dengan Angular Modern (Signals + Zoneless)!
 - **Apa yang Diuji**: Arsitektur internal rendering kedua framework.
-- **Jawaban Ideal**: React menggunakan model *top-down snapshot*: perubahan state mengeksekusi ulang fungsi komponen dan anaknya untuk membangun Virtual DOM baru, lalu Fiber membandingkannya (*reconciliation*) sebelum menulis diff ke DOM (React Compiler membantu meng-cache hasil render otomatis). Angular Signals membentuk grafik dependensi *fine-grained*: saat signal berubah, hanya `computed()` dan node template terkait yang ditandai kotor tanpa memindai seluruh pohon dari root — memungkinkan Angular berjalan **Zoneless** tanpa `Zone.js`.
-- **Red Flags**: Mengira Virtual DOM selalu lebih cepat dari Real DOM atau mengira Angular masih selalu memeriksa seluruh komponen di setiap gerakan mouse.
+- **Jawaban Ideal**: React menggunakan model *top-down snapshot*: perubahan state menjadwalkan eksekusi ulang fungsi komponen dan anaknya untuk membangun Virtual DOM baru, lalu Fiber membandingkannya (*reconciliation*) sebelum menulis diff ke DOM (React Compiler meng-memoize nilai & JSX secara otomatis untuk mengurangi re-render turunan). Angular Signals membentuk grafik ketergantungan reaktif: template di dalam setiap view (`LView` / `ReactiveLViewConsumer`) otomatis melacak Signal apa saja yang ia baca, lalu saat Signal berubah hanya **view lokal terkait** (serta jalur ancestor yang perlu dicek) yang dijadwalkan untuk pembaruan lokal tanpa menyisir seluruh subtree aplikasi dan tanpa memerlukan `Zone.js` (*Zoneless*).
+- **Red Flags**: Mengira Virtual DOM selalu lebih cepat dari Real DOM, mengira Angular masih memindai seluruh tree dari root pada setiap klik, atau mengira Angular Signals membypass evaluasi view template sepenuhnya tanpa component/view boundary.
 
 ### Q12. Mengapa `useEffect` (React) maupun `effect()` (Angular) dianggap anti-pattern untuk menghitung *derived state*?
 - **Apa yang Diuji**: Mental model reaktivitas yang bersih.
@@ -117,7 +117,7 @@ Pertanyaan di bawah disusun tidak hanya untuk menghadapi wawancara kerja, tetapi
 
 ### Q19. Apa keunggulan `MSW (Mock Service Worker)` dibanding mem-mock `fetch` / `HttpClient` langsung di integration test?
 - **Apa yang Diuji**: Strategi Testing Trophy.
-- **Jawaban Ideal**: MSW mencegat di level jaringan sehingga kode aplikasi tetap menjalankan pipeline HTTP asli (parsing JSON, header `Authorization`, interceptor `HttpInterceptorFn`, retry logic TanStack Query). Mem-mock `fetch` atau service API langsung membuat bug pada interceptor atau serialization lolos dari test.
+- **Jawaban Ideal**: MSW mencegat request pada batas transport keluar (via **Service Worker** di browser/Playwright/Storybook, dan via **`@mswjs/interceptors`** di Node.js test Vitest/Jest tanpa perlu browser) sehingga kode aplikasi tetap menjalankan pipeline HTTP asli (parsing JSON, header `Authorization`, interceptor `HttpInterceptorFn`, retry logic TanStack Query). Mem-mock `fetch` atau service API langsung membuat bug pada interceptor atau serialization lolos dari test.
 - **Red Flags**: Mem-mock internal component state atau menguji nama class CSS di test fungsional.
 
 ### Q20. Bagaimana Angular `ControlValueAccessor` bekerja dan kapan kita wajib mengimplementasikannya?
@@ -136,8 +136,10 @@ Pertanyaan di bawah disusun tidak hanya untuk menghadapi wawancara kerja, tetapi
 
 ### Q22. Desain mekanisme *Silent Refresh Token* agar aman dari XSS sekaligus tahan 5 request `401` paralel!
 - **Apa yang Diuji**: Frontend Security + Concurrency Control.
-- **Jawaban Ideal**: Jangan simpan refresh token di `localStorage` (rawan XSS); gunakan **BFF Session (`HttpOnly; Secure; SameSite` cookie)** atau In-Memory Access Token + `HttpOnly` Refresh Cookie. Untuk mencegah *Refresh Storm* (yang memicu *token reuse detection* pada Refresh Token Rotation), gunakan **Single-Flight Mutex Queue**: di React simpan 1 `refreshInFlightPromise` yang di-await bersama oleh ke-5 pemanggil 401; di Angular `HttpInterceptorFn` gunakan flag `isRefreshing` + `BehaviorSubject` + `filter(t => t !== null)` + `take(1)` + `switchMap`. Selalu kecualikan URL `/auth/refresh` dari interceptor dan reset mutex di blok error/finally.
-- **Red Flags**: Memanggil `/auth/refresh` terpisah untuk tiap request 401 atau menyimpan token di `localStorage`.
+- **Jawaban Ideal**: Jangan simpan refresh token di `localStorage` (rawan XSS); gunakan **BFF Session (`__Host-` `HttpOnly; Secure; SameSite` cookie)** atau In-Memory Access Token + `HttpOnly` Refresh Cookie. Untuk mencegah *Refresh Storm* (yang memicu *token reuse detection* pada Refresh Token Rotation), gunakan **Single-Flight Mutex Queue**:
+  - **React**: Bungkus dalam factory `createAuthFetchClient` yang terisolasi per instance (aman untuk SSR) dengan 1 `refreshInFlightPromise` yang di-await bersama oleh pemanggil 401 paralel + `finally` reset + `isTrustedApiOrigin` + stale-token guard.
+  - **Angular**: Gunakan service DI `@Injectable({ providedIn: "root" })` (`TokenRefreshCoordinatorService`) dengan `refreshInFlight$` + `shareReplay({ bufferSize: 1, refCount: true })` + `finalize(() => (this.refreshInFlight$ = null))` bersama `HttpInterceptorFn` dan `HttpContextToken` (`SKIP_AUTH`, `IS_AUTH_RETRY`) — hindari variabel module global `BehaviorSubject` yang rawan bocor lintas-request SSR dan bisa mengalami *infinite hang* saat refresh error!
+- **Red Flags**: Memanggil `/auth/refresh` terpisah untuk tiap request 401, menaruh state token di global module SSR, atau menyimpan token di `localStorage`.
 
 ### Q23. Bagaimana Anda melindungi aplikasi frontend dari XSS, CSRF, dan kebocoran secret?
 - **Apa yang Diuji**: Defense-in-depth Security.
@@ -171,8 +173,8 @@ Pertanyaan di bawah disusun tidak hanya untuk menghadapi wawancara kerja, tetapi
 
 ### Q29. Bagaimana Anda melakukan *End-to-End Distributed Tracing* dari browser React/Angular hingga database backend?
 - **Apa yang Diuji**: Production Observability.
-- **Jawaban Ideal**: Gunakan **OpenTelemetry Browser SDK** yang menginstrumentasi `fetch`/XHR (React fetch wrapper / Angular `HttpInterceptorFn`) untuk menyuntikkan header standar W3C **`traceparent`** di setiap request API. Backend gateway dan microservice meneruskan *Trace ID* yang sama ke log dan database span, digabungkan dengan Sentry error tracking + hidden source maps CI serta RUM Web Vitals.
-- **Red Flags**: Hanya mengandalkan `console.log` dan mengira observability cukup dengan metrik CPU server backend.
+- **Jawaban Ideal**: Gunakan **OpenTelemetry Browser SDK** yang menginstrumentasi `fetch`/XHR (React fetch wrapper / Angular `HttpInterceptorFn`) untuk menyuntikkan header standar W3C **`traceparent`** hanya ke origin API tepercaya (`propagateTraceHeaderCorsUrls`). Backend API **wajib** mengizinkan `traceparent, tracestate` di header CORS **`Access-Control-Allow-Headers`** agar preflight tidak memblokir request, lalu meneruskan *Trace ID* yang sama ke microservice & span database, digabungkan dengan Sentry + hidden source maps CI serta RUM Web Vitals.
+- **Red Flags**: Hanya mengandalkan `console.log` atau lupa menambahkan `traceparent` ke konfigurasi CORS backend sehingga seluruh panggilan API gagal preflight di production.
 
 ### Q30. Bagaimana cara merancang "Build Once, Deploy Anywhere" untuk container Docker SPA yang berbeda URL API antara Staging dan Production?
 - **Apa yang Diuji**: DevOps frontend.
@@ -198,7 +200,7 @@ Gunakan kerangka **RADIO** saat menjawab soal System Design: **R**equirements (F
 ### Skenario Design 1: Realtime Financial Trading / Fraud Monitoring Grid
 - **Prompt**: Rancang antarmuka web yang menampilkan 20.000 baris mutasi transaksi live dengan pembaruan WebSocket hingga 200 tick/detik, filter multi-kolom instan, dan tombol aksi "Freeze Account" dengan konfirmasi 2-mata (*Maker-Checker*).
 - **Poin Arsitektur Kunci yang Diharapkan**:
-  - **Transport & Backpressure**: WebSocket dengan *exponential backoff + jitter* dan heartbeat; agregasi batch update per 200–250ms (`bufferTime` di Angular RxJS atau batching queue di `useRef` React) agar tidak memicu render 200x/detik.
+  - **Transport & Backpressure**: WebSocket dengan *exponential backoff + jitter* dan heartbeat; agregasi batch update per 200–250ms (`bufferTime` + `toReversed()` di Angular RxJS atau batching queue di `useRef` React) dengan batas sliding window `.slice(0, 5000)` di store agar memori tetap konstan dan tidak memicu render 200x/detik.
   - **Rendering Performance**: List Virtualization (`@angular/cdk/scrolling` atau `@tanstack/react-virtual`) + Web Worker untuk sorting/filtering 20.000 baris di luar main thread.
   - **Safety**: Tombol aksi memakai `exhaustMap` / pending lock + `Idempotency-Key` + ABAC UI guard (`makerId !== currentUserId`), diiringi BFF `HttpOnly` cookie session.
 
@@ -206,14 +208,14 @@ Gunakan kerangka **RADIO** saat menjawab soal System Design: **R**equirements (F
 - **Prompt**: Rancang platform belanja online dengan trafik puncak 50.000 user bersamaan saat flash sale pukul 12:00, halaman produk ramah SEO, harga/stok real-time, keranjang lintas tab, dan pembayaran QRIS dengan pembaruan status otomatis.
 - **Poin Arsitektur Kunci yang Diharapkan**:
   - **Rendering Strategy**: Next.js App Router (RSC + ISR `revalidateTag` untuk deskripsi/foto produk statis agar di-serve CDN, dikombinasikan dengan `<Suspense>` streaming atau client island TanStack Query ber-`staleTime` singkat untuk stok live) — atau Angular SSR Hybrid + `@defer (hydrate on viewport)`.
-  - **State Split**: Zustand (sinkron lintas tab via `storage` event) untuk keranjang lokal, TanStack Query untuk server cache, RHF + Zod untuk form pengiriman.
+  - **State Split**: Zustand (persisted ke `localStorage` + disinkronkan eksplisit antar tab lewat listener event **`storage`** atau **`BroadcastChannel`**) untuk keranjang lokal, TanStack Query untuk server cache, RHF + Zod untuk form pengiriman.
   - **Checkout Resilience**: `Idempotency-Key` UUID per transaksi, validasi harga ulang 100% di server (bukan dari payload browser), dan **SSE** untuk mendengarkan konfirmasi webhook pembayaran tanpa polling membabi-buta.
 
 ### Skenario Design 3: Offline-First Multi-Tenant Inspection App (Lokasi Minim Sinyal)
 - **Prompt**: Rancang aplikasi inspeksi lapangan dengan form 40 field + upload 5 foto per laporan yang harus berfungsi 100% saat offline total selama 6 jam di area tambang, lalu sinkron otomatis saat online tanpa duplikasi atau kehilangan data.
 - **Poin Arsitektur Kunci yang Diharapkan**:
-  - **Storage & Caching**: Service Worker (`@angular/service-worker` atau Workbox PWA) untuk aset app shell; **IndexedDB** sebagai penyimpanan draft form & antrean **Outbox Queue** (berisi payload JSON + Blob foto terkompresi + `idempotencyKey` UUID).
-  - **Sync Engine**: Background Sync / listener `online` yang memproses Outbox satu per satu secara berurutan (`concatMap` / sequential `async` loop) dengan *exponential retry*, menangani HTTP `409 Conflict` ke antrean resolusi konflik manual agar data lapangan tidak pernah terhapus diam-diam.
+  - **Storage & Caching**: Service Worker (`@angular/service-worker` atau Workbox PWA, mengecualikan `/assets/env.js`) untuk aset app shell; **IndexedDB** sebagai penyimpanan draft form & antrean **Outbox Queue** (payload JSON + Blob foto terkompresi + `idempotencyKey` UUID), disertai permintaan `navigator.storage.persist()` agar browser tidak otomatis menghapus data offline saat memori perangkat penuh.
+  - **Sync Engine**: Gabungkan Background Sync API (Chromium) dengan fallback lintas-browser (Safari/Firefox) lewat listener `window.addEventListener("online", ...)` + pemicu saat aplikasi kembali ke foreground (`visibilitychange`), memproses Outbox berurutan (`concatMap` / sequential `async` loop + header `If-Match`) dan mengarahkan `409 Conflict` ke antrean resolusi manual.
   - **Security & Multi-Tenant**: Runtime config per tenant, Design Tokens CSS variables untuk theming, serta enkripsi atau pembersihan IndexedDB saat user logout di perangkat bersama!
 
 ---

@@ -13,17 +13,23 @@ Membaca teori tidak cukup untuk membangun intuisi production. Sepuluh lab beriku
 ### Setup Sandbox Lokal Cepat (React 19+ & Angular v19+)
 
 ```bash
-# 1. Buat workspace praktik React 19 + TypeScript + Vitest + MSW
+mkdir labs-workspace && cd labs-workspace
+
+# 1. Buat workspace praktik React 19 + TypeScript + Router + Virtualizer + Vitest + MSW
 pnpm create vite labs-react --template react-ts
 cd labs-react
-pnpm add @tanstack/react-query react-hook-form zod @hookform/resolvers
-pnpm add -D vitest @testing-library/react @testing-library/user-event msw jsdom
+pnpm add @tanstack/react-query @tanstack/react-virtual react-router react-hook-form zod @hookform/resolvers
+pnpm add -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom msw
+cd ..
 
-# 2. Buat workspace praktik Angular v19+ (Standalone & Zoneless-ready)
-npx @angular/cli@19 new labs-angular --routing --style=css --ssr=false
+# 2. Buat workspace praktik Angular v19+ (Standalone + Zoneless + pnpm konsisten tanpa campur lockfile)
+# Catatan: `--experimental-zoneless` pada Angular v19 menjadi `--zoneless` pada Angular v20.2+
+pnpm dlx @angular/cli@19 new labs-angular --package-manager=pnpm --routing --style=css --ssr=false --experimental-zoneless
 cd labs-angular
-ng add @angular/cdk
-pnpm add @ngrx/signals
+pnpm exec ng add @angular/cdk
+pnpm add @ngrx/signals @tanstack/angular-query-experimental
+# Catatan testing: `ng new` v19 memakai Karma/Jasmine secara default; untuk menjalankan spec Vitest + MSW,
+# pasang `@analogjs/vitest-angular` (v19) atau builder `@angular/build:unit-test` (v20+), `@testing-library/angular`, & `msw`.
 ```
 
 ```mermaid
@@ -105,7 +111,7 @@ flowchart LR
 - **Bab Terkait**: [Bab 11](../03-state-data-dan-rendering/11-state-management-dan-arsitektur-data.md), [Bab 12](../03-state-data-dan-rendering/12-integrasi-api-realtime-dan-backend.md)
 - **Skenario Bisnis**: Halaman manajemen inventaris menerima DTO backend dengan field *snake_case* (`sku_code`, `stock_qty`, `unit_price_cents`) yang harus diubah menjadi Domain Model *camelCase*. Pengguna dapat menekan tombol "+1 Stok" secara instan (*optimistic*).
 - **Persyaratan Teknis**:
-  - Buat mapper ACL murni (`mapInventoryDtoToDomain`) dan parser RFC 7807.
+  - Buat mapper ACL murni (`mapInventoryDtoToDomain`) dan parser **RFC 9457 (penerus RFC 7807)**.
   - **React Track**: Gunakan **TanStack Query** (`useMutation` dengan `onMutate`, `cancelQueries`, `onError` rollback, dan `onSettled` invalidate).
   - **Angular Track**: Gunakan **NgRx SignalStore** atau **`@tanstack/angular-query-experimental`** dengan mekanisme snapshot & rollback identik.
 - **Edge Cases Wajib**: Ketika server membalas `409 Conflict (Out of sync)`, angka stok di UI harus kembali persis ke angka sebelum klik optimistik dan menampilkan notifikasi error yang jelas.
@@ -114,9 +120,9 @@ flowchart LR
 - **Bab Terkait**: [Bab 15](../04-keamanan-kualitas-dan-enterprise/15-authentication-authorization-dan-frontend-security.md)
 - **Skenario Bisnis**: Dashboard memuat 4 widget API paralel saat halaman dibuka. Jika access token kedaluwarsa, keempat request mengembalikan `401` hampir bersamaan. Selain itu, tombol "Approve Payout" hanya muncul bagi user dengan permission `PAYOUT_APPROVE` yang bukan pembuat payout tersebut (*Four-Eyes Principle*).
 - **Persyaratan Teknis**:
-  - **React Track**: Fetch wrapper dengan *Promise single-flight mutex* + `<PermissionGate requires="PAYOUT_APPROVE" allowed={payout.makerId !== user.id}>`.
-  - **Angular Track**: `HttpInterceptorFn` dengan `isRefreshing` + `BehaviorSubject` queue + structural directive `*appHasPermission`.
-- **Edge Cases Wajib**: Verifikasi dengan mock server bahwa meskipun 4 request gagal `401` sekaligus, endpoint `/auth/refresh` hanya dipanggil **tepat 1 kali**, dan jika refresh ikut gagal `401`, seluruh request dibersihkan lalu pengguna diarahkan ke `/login`.
+  - **React Track**: Factory `createAuthFetchClient` (*Promise single-flight mutex* SSR-safe + `skipAuth` + trusted-origin check) + `<PermissionGate requires="PAYOUT_APPROVE" allowed={payout.makerId !== user.id}>`.
+  - **Angular Track**: DI-scoped `TokenRefreshCoordinatorService` (`refreshInFlight$` + `shareReplay({ bufferSize: 1, refCount: true })` + `finalize()`) + `HttpInterceptorFn` dengan `SKIP_AUTH`/`IS_AUTH_RETRY` + structural directive `*appHasPermission`.
+- **Edge Cases Wajib**: Verifikasi dengan mock server bahwa meskipun 4 request gagal `401` sekaligus, endpoint `/auth/refresh` hanya dipanggil **tepat 1 kali**, dan jika refresh ikut gagal `401`, seluruh antrean dibersihkan bersih tanpa *infinite hang* lalu pengguna diarahkan ke `/login`.
 
 ### Lab 8: High-Volume Virtualized Ledger (10.000 Rows) + Web Worker + MSW Test
 - **Bab Terkait**: [Bab 14](../03-state-data-dan-rendering/14-ssr-meta-framework-dan-performa-web.md), [Bab 16](../04-keamanan-kualitas-dan-enterprise/16-testing-quality-engineering-dan-observability.md)
@@ -144,8 +150,8 @@ flowchart LR
 - **Skenario Bisnis**: Perusahaan memiliki portal monolit lama (React 16 Class Components + Redux klasik *atau* Angular v12 NgModules + Zone.js) yang di-build terpisah 3 kali untuk Dev, Staging, dan Prod. Kamu diminta memimpin modernisasi tanpa menghentikan rilis fitur bisnis.
 - **Deliverables yang Diminta**:
   1. Rencana fase migrasi bertahap berbasis **Strangler Fig Pattern** & codemod/schematics selama 3 kuartal (termasuk KPI keberhasilan per fase).
-  2. Multi-stage `Dockerfile` + konfigurasi `nginx.conf` dengan caching immutable untuk aset dan `no-cache` untuk `index.html`.
-  3. Mekanisme **Runtime Config** agar 1 container image dapat menerima URL API & Keycloak berbeda saat startup di Kubernetes/Docker, plus workflow GitHub Actions lengkap (Lint, Typecheck, Unit, Build, Playwright E2E).
+  2. Multi-stage `Dockerfile` (non-root `nginx-unprivileged` UID 101 di port 8080) + konfigurasi `nginx.conf` dengan caching immutable untuk aset, `no-store`/`no-cache` untuk `index.html` dan `/assets/env.js`.
+  3. Mekanisme **Runtime Config** agar 1 container image dapat menerima URL API & Keycloak berbeda saat startup di Kubernetes/Docker (`/tmp/env.js` via `alias`), plus workflow GitHub Actions lengkap (Lint, Typecheck, Audit, Unit, Build, Playwright E2E).
 
 ---
 
