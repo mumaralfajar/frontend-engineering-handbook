@@ -42,6 +42,8 @@ src/
 ├── app/                      # Bootstrap, router, auth providers, global error boundary
 ├── pages/                    # Route entry components (lazy-loaded)
 │   └── checkout/
+├── widgets/                  # Komposisi UI mandiri lintas fitur (Navbar, CartDrawer)
+│   └── cart-drawer/
 ├── features/                 # Fitur bisnis mandiri (colocated UI, state, api, tests!)
 │   ├── apply-coupon/
 │   │   ├── ui/               # CouponForm.tsx / coupon-form.component.ts
@@ -49,17 +51,23 @@ src/
 │   │   ├── api/              # coupon.api.ts
 │   │   └── index.ts          # Public API (ekspor hanya komponen/hook yang sah)
 ├── entities/                 # Domain models, DTO mappers, & pure entity UI cards
+│   ├── order/
+│   │   ├── model/
+│   │   ├── @x/product.ts     # FSD v2.1 cross-entity API eksplisit (hanya bila wajib)
+│   │   └── index.ts
 │   └── product/
 └── shared/                   # Design system UI primitives, http client, i18n, logger
 ```
 
-> **Peringatan Barrel File (`index.ts`)**: Buat `index.ts` **hanya di batas terluar feature/library** (sebagai *encapsulation gate*), jangan menaruh `index.ts` di setiap sub-folder kecil dengan `export * from ...` yang saling mengimpor antar file dalam satu feature. Barrel file berlapis-lapis di dalam folder dapat menciptakan *circular dependency* dan menghambat *tree-shaking* Vite/esbuild maupun Test Runner!
+> **Peringatan Barrel File (`index.ts`) & Cross-Entity FSD v2.1**:
+> - Buat `index.ts` **hanya di batas terluar feature/library** (sebagai *encapsulation gate*), jangan menaruh `index.ts` di setiap sub-folder kecil dengan `export * from ...` yang memicu *circular dependency* serta menghambat *tree-shaking* Vite/esbuild.
+> - Dalam **FSD v2.1**, dua entity yang benar-benar saling berelasi di level domain (mis. `entities/order` merujuk tipe dari `entities/product`) diizinkan berkomunikasi secara eksplisit lewat sub-API `@x` (`entities/product/@x/order.ts`), bukan membuka impor sembarangan antar slice selevel.
 
 ---
 
 ## 2. Clean / Hexagonal Architecture di Frontend: Kapan Tepat vs Over-Engineering?
 
-Di backend, **Clean / Hexagonal Architecture (Ports & Adapters)** memisahkan 4 lapis: **Domain Entities** → **Application Use-Cases** → **Interface Adapters** → **Frameworks & UI**.
+Di backend, **Clean / Hexagonal Architecture (Ports & Adapters)** memisahkan 4 lapis: **Domain Entities** → **Application Use-Cases** → **Interface Adapters** → **Frameworks & UI**. Di frontend, prinsip *Dependency Inversion* diwujudkan dengan menaruh kontrak (**Port**) di domain/application sehingga UI & UseCase murni tidak terikat langsung pada library HTTP (`fetch`, Axios, atau `HttpClient`).
 
 ### Perbandingan Penerapan Realistis
 
@@ -67,6 +75,33 @@ Di backend, **Clean / Hexagonal Architecture (Ports & Adapters)** memisahkan 4 l
 | :--- | :--- | :--- |
 | **Clean Architecture Penuh** (Domain Entities + UseCase classes + Repository Ports + Adapters terpisah) | Aplikasi **Enterprise / Fintech / Offline-First kompleks** dengan logika kalkulasi bisnis berat (pajak multi-negara, mesin validasi aturan kredit, sinkronisasi IndexedDB + REST) yang mungkin dipakai ulang di React Native, Web, maupun CLI. | Aplikasi CRUD / Marketing / E-Commerce standar di mana UI hanya meneruskan data API ke layar via TanStack Query — menambah 5 file boilerplate (`GetProductsUseCase`, `ProductRepositoryPort`, `HttpProductRepositoryImpl`) per endpoint justru memperlambat tim! |
 | **Pragmatic Layered Feature (Rekomendasi Default 80% Proyek)** | Sebagian besar aplikasi SaaS, Dashboard, & E-Commerce: **UI Components → Facade / Store / Query Hook → ACL Mapper & API Client**. | Proyek sangat besar tanpa aturan boundary jika developer langsung memanggil `fetch` mentah di komponen UI. |
+
+```typescript
+// Contoh Ringkas Ports & Adapters (Domain Murni Terisolasi dari Transport HTTP)
+export interface OrderPricingPort {
+  fetchTaxRateBps(regionCode: string): Promise<number>; // Basis points agar bebas floating-point error
+}
+
+export class CalculateQuoteUseCase {
+  constructor(private readonly pricingPort: OrderPricingPort) {}
+
+  async execute(subtotalIDR: number, regionCode: string): Promise<number> {
+    const rateBps = await this.pricingPort.fetchTaxRateBps(regionCode);
+    const taxIDR = Math.floor((subtotalIDR * rateBps) / 10_000);
+    return subtotalIDR + taxIDR;
+  }
+}
+
+// Adapter konkret (bisa diganti HttpAdapter vs IndexedDBOfflineAdapter tanpa menyentuh UseCase!)
+export class HttpOrderPricingAdapter implements OrderPricingPort {
+  async fetchTaxRateBps(regionCode: string): Promise<number> {
+    const res = await fetch(`/api/tax-rates?region=${encodeURIComponent(regionCode)}`);
+    if (!res.ok) throw new Error("Gagal mengambil tarif pajak");
+    const data = (await res.json()) as { rateBps: number };
+    return data.rateBps;
+  }
+}
+```
 
 ---
 
@@ -89,19 +124,33 @@ export function useCheckoutFacade() {
   const clearCart = useCartStore((s) => s.clearCart);
 
   const mutation = useMutation({
-    mutationFn: () => submitOrderApi({ items, couponCode }),
+    mutationFn: () => {
+      // Baca snapshot terbaru & kirim SKU/qty (server menghitung harga final!)
+      const snapshot = useCartStore.getState();
+      return submitOrderApi({
+        items: snapshot.items.map((i) => ({ sku: i.sku, qty: i.qty })),
+        couponCode: snapshot.couponCode,
+      });
+    },
     onSuccess: () => {
       clearCart();
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
   });
 
+  async function placeOrder() {
+    // Double-submit guard di level facade (tambahan selain disabled tombol di UI)
+    if (items.length === 0 || mutation.isPending) return null;
+    return mutation.mutateAsync();
+  }
+
   return {
     items,
+    couponCode,
     canSubmit: items.length > 0 && !mutation.isPending,
     isSubmitting: mutation.isPending,
     submitError: mutation.error,
-    placeOrder: mutation.mutateAsync,
+    placeOrder,
   };
 }
 ```
@@ -111,11 +160,13 @@ export function useCheckoutFacade() {
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import { CartStateService } from "@/entities/cart";
+import { OrdersStore } from "@/entities/order";
 import { CheckoutApiService } from "../api/checkout.api";
 
 @Injectable() // Scoped di route /checkout agar bersih saat keluar!
 export class CheckoutFacade {
   private readonly cart = inject(CartStateService);
+  private readonly ordersStore = inject(OrdersStore);
   private readonly api = inject(CheckoutApiService);
   private readonly _isSubmitting = signal(false);
   private readonly _error = signal<string | null>(null);
@@ -134,8 +185,10 @@ export class CheckoutFacade {
         this.api.submitOrder({ items: this.cart.items(), couponCode: this.cart.couponCode() })
       );
       this.cart.clear();
-    } catch {
-      this._error.set("Gagal memproses pesanan.");
+      this.ordersStore.refreshOrders();
+    } catch (err: unknown) {
+      console.error("[CheckoutFacade] placeOrder failed:", err);
+      this._error.set("Gagal memproses pesanan. Silakan coba lagi.");
     } finally {
       this._isSubmitting.set(false);
     }
@@ -149,21 +202,89 @@ Daripada menaruh cabang `if (method === "VA") ... else if (method === "QRIS") ..
 
 ```typescript
 // Shared Strategy Map (React & Angular)
+export type DiscountCode = "NONE" | "PERCENT_10" | "FLAT_25K";
+
 export interface DiscountStrategy {
+  id: DiscountCode;
   label: string;
   calculate(subtotalIDR: number): number;
 }
 
-export const DISCOUNT_STRATEGIES: Record<"NONE" | "PERCENT_10" | "FLAT_25K", DiscountStrategy> = {
-  NONE: { label: "Tanpa Diskon", calculate: () => 0 },
-  PERCENT_10: { label: "Diskon 10% (Maks 100rb)", calculate: (s) => Math.min(100_000, s * 0.1) },
-  FLAT_25K: { label: "Potongan Rp 25.000", calculate: (s) => (s >= 100_000 ? 25_000 : 0) },
+export const DISCOUNT_STRATEGIES: Record<DiscountCode, DiscountStrategy> = {
+  NONE: { id: "NONE", label: "Tanpa Diskon", calculate: () => 0 },
+  PERCENT_10: {
+    id: "PERCENT_10",
+    label: "Diskon 10% (Maks Rp 100.000)",
+    calculate: (s) => Math.min(100_000, Math.floor(s * 0.1)),
+  },
+  FLAT_25K: {
+    id: "FLAT_25K",
+    label: "Potongan Rp 25.000",
+    calculate: (s) => (s >= 100_000 ? 25_000 : 0),
+  },
 };
+```
+
+Di **Angular DI**, Strategy Pattern bahkan dapat dibuat *extensible* lintas feature tanpa mengubah file map pusat menggunakan **`InjectionToken<DiscountStrategy[]>` dengan `multi: true`**:
+
+```typescript
+// discount-strategy.token.ts (Angular Open/Closed Strategy via multi: true)
+import { InjectionToken } from "@angular/core";
+import { DISCOUNT_STRATEGIES, type DiscountStrategy } from "./discount.strategies";
+
+export const DISCOUNT_STRATEGY = new InjectionToken<DiscountStrategy[]>("DISCOUNT_STRATEGY");
+
+export const DEFAULT_DISCOUNT_PROVIDERS = [
+  { provide: DISCOUNT_STRATEGY, useValue: DISCOUNT_STRATEGIES.NONE, multi: true },
+  { provide: DISCOUNT_STRATEGY, useValue: DISCOUNT_STRATEGIES.PERCENT_10, multi: true },
+  { provide: DISCOUNT_STRATEGY, useValue: DISCOUNT_STRATEGIES.FLAT_25K, multi: true },
+];
 ```
 
 ### 3.3 Command Pattern (Optimistic Undo pada Bulk Action / Editor)
 
-Untuk aksi yang butuh *Undo* (mis. menghapus email/item atau editor diagram), bungkus aksi ke objek `Command` yang memiliki method `execute()` dan `undo()` untuk mengembalikan snapshot state sebelumnya di store.
+Untuk aksi yang butuh *Undo/Redo* (seperti menghapus massal, menyusun ulang item, atau editor kanvas), bungkus aksi ke objek `UndoableCommand` yang memiliki kontrak `execute()` & `undo()` lalu kelola lewat stack `CommandHistory` berkapasitas terbatas:
+
+```typescript
+// commandHistory.ts — Bounded Undo/Redo Stack untuk React Store maupun Angular Service
+export interface UndoableCommand {
+  readonly label: string;
+  execute(): void;
+  undo(): void;
+}
+
+export class CommandHistory {
+  private undoStack: UndoableCommand[] = [];
+  private redoStack: UndoableCommand[] = [];
+
+  constructor(private readonly maxEntries = 50) {}
+
+  run(command: UndoableCommand): void {
+    command.execute();
+    this.undoStack.push(command);
+    if (this.undoStack.length > this.maxEntries) {
+      this.undoStack.shift(); // Jaga memori tidak bocor pada sesi panjang
+    }
+    this.redoStack = []; // Aksi baru mereset cabang redo
+  }
+
+  undo(): string | null {
+    const cmd = this.undoStack.pop();
+    if (!cmd) return null;
+    cmd.undo();
+    this.redoStack.push(cmd);
+    return cmd.label;
+  }
+
+  redo(): string | null {
+    const cmd = this.redoStack.pop();
+    if (!cmd) return null;
+    cmd.execute();
+    this.undoStack.push(cmd);
+    return cmd.label;
+  }
+}
+```
 
 ---
 
@@ -171,12 +292,26 @@ Untuk aksi yang butuh *Undo* (mis. menghapus email/item atau editor diagram), bu
 
 Aturan arsitektur yang hanya ditulis di Confluence atau `README` pasti dilanggar saat deadline mepet. Tegakkan boundary langsung di **ESLint / Nx** sehingga pelanggaran import langsung gagal saat `lint` di CI!
 
-### Contoh 1: `eslint-plugin-boundaries` (React / Vite / Standalone Repo)
+### Contoh 1: `eslint-plugin-boundaries` (React / Vite / Standalone ESLint 9 Flat Config)
 
 ```javascript
-// eslint.config.js (konsep rule eslint-plugin-boundaries)
+// eslint.config.mjs — Konfigurasi lengkap FSD dengan boundaries/elements & entry-point check
+import boundaries from "eslint-plugin-boundaries";
+
 export default [
   {
+    plugins: { boundaries },
+    settings: {
+      "boundaries/include": ["src/**/*"],
+      "boundaries/elements": [
+        { type: "app", pattern: "src/app/*" },
+        { type: "pages", pattern: "src/pages/*", capture: ["page"] },
+        { type: "widgets", pattern: "src/widgets/*", capture: ["widget"] },
+        { type: "features", pattern: "src/features/*", capture: ["feature"] },
+        { type: "entities", pattern: "src/entities/*", capture: ["entity"] },
+        { type: "shared", pattern: "src/shared/*", capture: ["segment"] },
+      ],
+    },
     rules: {
       "boundaries/element-types": [
         "error",
@@ -185,9 +320,22 @@ export default [
           rules: [
             { from: "app", allow: ["pages", "widgets", "features", "entities", "shared"] },
             { from: "pages", allow: ["widgets", "features", "entities", "shared"] },
+            { from: "widgets", allow: ["features", "entities", "shared"] },
             { from: "features", allow: ["entities", "shared"] },
             { from: "entities", allow: ["shared"] },
             { from: "shared", allow: ["shared"] },
+          ],
+        },
+      ],
+      // Wajibkan impor lintas-slice hanya melalui Public API `index.ts` (kecuali FSD @x untuk entities)
+      "boundaries/entry-point": [
+        "error",
+        {
+          default: "disallow",
+          rules: [
+            { target: ["pages", "widgets", "features"], allow: "index.ts" },
+            { target: "entities", allow: ["index.ts", "@x/*.ts"] },
+            { target: "shared", allow: "**/*" },
           ],
         },
       ],
@@ -198,23 +346,44 @@ export default [
 
 ### Contoh 2: Nx `@nx/enforce-module-boundaries` (Angular / Polyglot Monorepo)
 
-Setiap library di Nx diberi tag (`scope:orders`, `type:feature`, `type:data-access`, `type:ui`) dalam `project.json`:
+Setiap library di Nx diberi tag domain & layer (`scope:*`, `type:*`) dalam `project.json`:
 
-```jsonc
-// eslint.config.mjs (Nx tag enforcement)
+```json
+// libs/orders/feature-checkout/project.json
 {
-  "@nx/enforce-module-boundaries": [
-    "error",
-    {
-      "depConstraints": [
-        { "sourceTag": "type:feature", "onlyDependOnLibsWithTags": ["type:ui", "type:data-access", "type:util"] },
-        { "sourceTag": "type:data-access", "onlyDependOnLibsWithTags": ["type:util"] },
-        { "sourceTag": "type:ui", "onlyDependOnLibsWithTags": ["type:ui", "type:util"] },
-        { "sourceTag": "scope:orders", "onlyDependOnLibsWithTags": ["scope:orders", "scope:shared"] }
-      ]
-    }
-  ]
+  "name": "orders-feature-checkout",
+  "projectType": "library",
+  "tags": ["scope:orders", "type:feature"]
 }
+```
+
+```javascript
+// eslint.config.mjs (Nx ESLint 9 Flat Config — dengan banTransitiveDependencies & scope:shared)
+import nx from "@nx/eslint-plugin";
+
+export default [
+  ...nx.configs["flat/base"],
+  {
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+      "@nx/enforce-module-boundaries": [
+        "error",
+        {
+          enforceBuildableLibDependency: true,
+          banTransitiveDependencies: true, // Blokir pemakaian package internal yang tidak dideklarasikan
+          depConstraints: [
+            { sourceTag: "type:feature", onlyDependOnLibsWithTags: ["type:ui", "type:data-access", "type:util"] },
+            { sourceTag: "type:data-access", onlyDependOnLibsWithTags: ["type:util"] },
+            { sourceTag: "type:ui", onlyDependOnLibsWithTags: ["type:ui", "type:util"] },
+            { sourceTag: "type:util", onlyDependOnLibsWithTags: ["type:util"] },
+            { sourceTag: "scope:orders", onlyDependOnLibsWithTags: ["scope:orders", "scope:shared"] },
+            { sourceTag: "scope:shared", onlyDependOnLibsWithTags: ["scope:shared"] },
+          ],
+        },
+      ],
+    },
+  },
+];
 ```
 
 ---

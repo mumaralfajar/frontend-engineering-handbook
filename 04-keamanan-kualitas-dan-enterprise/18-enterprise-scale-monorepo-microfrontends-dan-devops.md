@@ -33,9 +33,27 @@ flowchart LR
 
 > **Berbagi Kode antara React & Angular di Monorepo**: Aplikasi React dan Angular dalam satu Nx monorepo bisa berbagi 100% library **framework-agnostic TypeScript**: `libs/shared/api-contracts` (OpenAPI/Zod schemas), `libs/shared/domain-math` (kalkulasi pajak/diskon murni), `libs/shared/design-tokens` (CSS Variables & Tailwind preset), hingga **Web Components**!
 
+```json
+// turbo.json — Skema Turborepo v2+ (`tasks`, menggantikan `pipeline` v1)
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "tests/**"]
+    },
+    "lint": {}
+  }
+}
+```
+
 ---
 
-## 2. Micro-Frontends (MFE): Arsitektur, Module Federation & Kapan MFE Menjadi Jebakan
+## 2. Micro-Frontends (MFE): Arsitektur, Module vs Native Federation & Kapan Menjadi Jebakan
 
 **Hukum Conway (*Conway's Law*)**: Arsitektur sistem mencerminkan struktur komunikasi organisasi. Micro-Frontends memecah satu frontend raksasa menjadi beberapa aplikasi kecil (*Shell/Host* + *Remotes*) yang dikembangkan dan di-deploy secara **independen oleh tim otonom berbeda**.
 
@@ -46,10 +64,26 @@ flowchart LR
 
 ### Mekanisme Implementasi MFE
 
-1. **Module Federation (Webpack/Rspack/Vite) & Native Federation (Angular)**:
-   - Aplikasi *Host (Shell)* memuat `remoteEntry.json` dari aplikasi *Remote* secara dinamis saat runtime.
-   - Kunci stabilitas: mendeklarasikan library inti (`react`, `react-dom`, `@angular/core`, `@angular/router`) sebagai **`singleton: true, strictVersion: true`** agar tidak dimuat ganda di memori browser.
-   - Untuk Angular v19+ modern dengan esbuild/Application Builder, gunakan **`@angular-architects/native-federation`** yang bekerja berbasis standar ES Modules browser (*Import Maps*) tanpa bergantung pada Webpack!
+1. **Module Federation (Webpack/Rspack/Vite) vs Native Federation (Angular esbuild)**:
+   - **Module Federation (`@module-federation/vite` / Rspack / Webpack)**: Host memuat **`remoteEntry.js`** (atau **`mf-manifest.json`** pada Module Federation v2) dari aplikasi *Remote* secara dinamis saat runtime.
+   - **Native Federation (`@angular-architects/native-federation`)**: Untuk Angular v19+ berbasis esbuild/Application Builder tanpa Webpack; bekerja memakai standar browser **ES Modules & Import Maps** dengan manifest **`remoteEntry.json`**.
+   - Kunci stabilitas keduanya: mendeklarasikan library inti (`react`, `react-dom`, `@angular/core`, `@angular/router`) sebagai **`singleton: true, strictVersion: true`** agar tidak dimuat ganda di memori browser.
+
+```javascript
+// federation.config.js (Remote Angular v19+ Native Federation)
+const { withNativeFederation, shareAll } = require("@angular-architects/native-federation/config");
+
+module.exports = withNativeFederation({
+  name: "checkout_remote",
+  exposes: {
+    "./Routes": "./src/app/checkout.routes.ts",
+  },
+  shared: {
+    ...shareAll({ singleton: true, strictVersion: true, requiredVersion: "auto" }),
+  },
+});
+```
+
 2. **Web Components (`@angular/elements` / Custom Elements)**:
    - Saat aplikasi **Host React** harus merender widget kompleks dari **Angular** (atau sebaliknya) dengan isolasi maksimal, bungkus widget tersebut menjadi standar browser `<fincore-approval-widget>` menggunakan Web Components + komunikasi berbasis atribut & `CustomEvent`.
 3. **Aturan Komunikasi Antar-MFE**: Jangan pernah berbagi global Redux/NgRx store antar MFE (itu menciptakan *Distributed Monolith* yang rapuh!). Gunakan URL, `CustomEvent` browser, atau kontrak event bus minimal, sementara state autentikasi dikelola terpusat oleh Host/BFF.
@@ -58,12 +92,13 @@ flowchart LR
 
 ## 3. DevOps, Containerization (Docker), Runtime Config & CI/CD
 
-### 3.1 Multi-Stage Dockerfile untuk SPA (Nginx) vs SSR (Node.js)
+### 3.1 Multi-Stage Dockerfile untuk SPA (Nginx Non-Root) vs SSR (Node.js)
 
 ```dockerfile
-# Dockerfile.spa — Berlaku untuk Vite React SPA maupun Angular CSR Build
+# Dockerfile.spa — Berlaku untuk Vite React SPA (`dist`) maupun Angular (`dist/<app>/browser`)
 # Stage 1: Build Production Artifacts
 FROM node:22-alpine AS builder
+ARG DIST_DIR=dist
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 WORKDIR /app
 
@@ -73,16 +108,21 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-# Stage 2: Minimal Non-Root Nginx Runtime (~25MB image!)
+# Stage 2: Minimal Non-Root Nginx Runtime (~25MB image, berjalan di UID 101!)
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist/browser /usr/share/nginx/html
+COPY --from=builder /app/${DIST_DIR} /usr/share/nginx/html
+COPY --chmod=755 docker-entrypoint.sh /docker-entrypoint.sh
 EXPOSE 8080
+ENTRYPOINT ["/docker-entrypoint.sh"]
 ```
 
-Konfigurasi **Nginx (`nginx.conf`)** wajib menangani dua hal:
+Jangan lupa sertakan **`.dockerignore`** (`node_modules`, `.git`, `.nx`, `.turbo`, `dist`, `.next`, `.env*`, `coverage`, `playwright-report`) agar context Docker tidak membengkak ratusan megabyte dan file `.env` lokal tidak ikut terbawa ke build stage.
+
+Konfigurasi **Nginx (`nginx.conf`)** wajib menangani tiga hal:
 1. **SPA Fallback Routing (`try_files $uri $uri/ /index.html;`)** agar refresh browser langsung di `/orders/123` tidak mengembalikan `404 Not Found`.
-2. **Immutable Caching Strategy**: File `index.html` diberi `Cache-Control: no-cache` (selalu cek versi terbaru), sedangkan file asset ber-hash (`main.a1b2c3.js`, CSS) diberi `Cache-Control: public, max-age=31536000, immutable`.
+2. **Immutable Caching Strategy**: `index.html` dan `/assets/env.js` diberi `Cache-Control: no-store, no-cache, must-revalidate`, sedangkan aset ber-hash (`/assets/*.js`, `/assets/*.css`) diberi `Cache-Control: public, max-age=31536000, immutable`.
+3. **Health Check (`/healthz`) & Non-Root Port (`listen 8080`)**: Kubernetes/ECS membutuhkan endpoint readiness probe yang cepat tanpa fallback HTML.
 
 Untuk **SSR (Next.js standalone output atau Angular SSR Node server)**, Stage 2 menggunakan `node:22-alpine` dengan `USER node` (non-root) dan menjalankan `node dist/server/server.mjs` (atau `node server.js` pada Next.js `output: "standalone"`).
 
@@ -90,17 +130,21 @@ Untuk **SSR (Next.js standalone output atau Angular SSR Node server)**, Stage 2 
 
 Jangan pernah mem-build image Docker berbeda untuk Staging dan Production hanya karena URL API berbeda! Pada SPA statis, variabel `VITE_*` sudah membeku di dalam JS saat `pnpm build`.
 
-**Solusi Enterprise**:
-- Sajikan file `/assets/env.js` (atau `runtime-config.json`) yang di-render dari template oleh entrypoint container (`envsubst`) saat container startup.
-- Aplikasi React (`main.tsx`) atau Angular (`provideAppInitializer()` di `app.config.ts`) membaca konfigurasi `window.__APP_CONFIG__` sebelum bootstrap komponen root.
+**Solusi Enterprise (Kompatibel Non-Root UID 101 & Read-Only Root Filesystem)**:
+- Karena container `nginx-unprivileged` berjalan sebagai UID 101 dan tidak punya hak tulis ke `/usr/share/nginx/html/`, generate output **`/tmp/env.js`** lewat `envsubst` saat startup, lalu sajikan sebagai URL `/assets/env.js` melalui Nginx `alias /tmp/env.js;`!
+- Aplikasi React (`main.tsx`) atau Angular (`provideAppInitializer()` di `app.config.ts`) membaca `window.__APP_CONFIG__` sebelum bootstrap komponen root.
 
-```bash
-# docker-entrypoint.sh — Menginjeksi variabel runtime sebelum Nginx berjalan
+```sh
 #!/bin/sh
 set -eu
+
+: "${API_BASE_URL:?API_BASE_URL environment variable is required}"
+: "${OIDC_ISSUER:?OIDC_ISSUER environment variable is required}"
+
 envsubst '${API_BASE_URL} ${OIDC_ISSUER}' \
   < /usr/share/nginx/html/assets/env.template.js \
-  > /usr/share/nginx/html/assets/env.js
+  > /tmp/env.js
+
 exec nginx -g 'daemon off;'
 ```
 
@@ -126,6 +170,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -134,9 +185,8 @@ jobs:
         with:
           fetch-depth: 0 # Dibutuhkan oleh Nx/Turborepo affected analysis
 
+      # Versi pnpm otomatis dibaca dari field `packageManager` di package.json
       - uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - uses: actions/setup-node@v4
         with:
@@ -144,6 +194,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level=high
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test:unit --coverage
@@ -153,6 +204,13 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
 ```
 
 ---
@@ -165,9 +223,11 @@ jobs:
    - Gunakan API standar browser **`Intl.NumberFormat('id-ID', ...)`** dan **`Intl.DateTimeFormat`** alih-alih library berat seperti Moment.js.
 2. **Feature Flags (Decouple Deploy from Release)**:
    - Gunakan standar terbuka **OpenFeature** (dengan provider seperti Unleash, LaunchDarkly, atau Flagsmith) untuk memisahkan **Deployment** (kode sudah naik ke production) dari **Release** (fitur dinyalakan bertahap ke 5% user atau tenant spesifik, serta dapat dimatikan instan dalam 1 detik lewat *Kill Switch* tanpa rollback Docker!).
+   - **Peringatan Keamanan Feature Flag**: Jangan pernah mengandalkan flag sisi client untuk membatasi hak akses, fitur berbayar (*entitlement*), atau endpoint admin — nilai boolean di browser dapat diubah via DevTools! Selalu tegakkan verifikasi fitur & otorisasi yang sama di backend/BFF.
 3. **PWA & Offline-First**:
    - **React**: `vite-plugin-pwa` (berbasis Google **Workbox**).
    - **Angular**: **`@angular/service-worker`** (`ngsw-config.json`) dengan dukungan built-in deteksi versi baru (`SwUpdate.versionUpdates`) untuk memberi notifikasi "Versi baru tersedia, muat ulang sekarang".
+   - **Jebakan Service Worker + Runtime Config**: Pastikan `/assets/env.js` (atau `runtime-config.json`) **dikecualikan** dari precache & strategi `cacheFirst` di Service Worker (`ngsw-config.json` `urls: ["!/assets/env.js"]` atau Workbox `NetworkOnly`), jika tidak browser akan terus memakai konfigurasi environment lama secara offline!
    - Untuk aplikasi kasir/field-ops offline, simpan antrean mutasi di **IndexedDB** dengan pola *Outbox Sync* dan `idempotency-key` agar sinkronisasi ulang saat internet kembali tidak menggandakan transaksi.
 
 ---
@@ -175,21 +235,58 @@ jobs:
 ## 5. Anti-Pattern (Bad) vs Production Best Practice (Good)
 
 ```nginx
-# BAD (nginx.conf): Tidak membedakan cache index.html vs hashed JS chunks!
-# Akibatnya browser pengguna terus memakai index.html basi yang menunjuk ke chunk JS lama yang sudah terhapus -> App Crash!
+# BAD (nginx.conf): Tidak membedakan cache index.html / env.js vs hashed JS chunks!
+# Akibatnya browser terus memakai index.html basi -> chunk lama hilang -> App Crash!
 location / {
   add_header Cache-Control "public, max-age=86400";
 }
 
-# GOOD (nginx.conf): HTML tidak pernah di-cache agresif; aset ber-hash di-cache 1 tahun immutable!
-location = /index.html {
-  add_header Cache-Control "no-cache, no-store, must-revalidate";
-}
-location /assets/ {
-  add_header Cache-Control "public, max-age=31536000, immutable";
-}
-location / {
-  try_files $uri $uri/ /index.html;
+# GOOD (nginx.conf): Non-root port 8080, /assets/env.js exact-match sebelum /assets/, + header keamanan
+server {
+  listen 8080;
+  server_tokens off;
+  root /usr/share/nginx/html;
+
+  gzip on;
+  gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+  # Endpoint kesiapan Kubernetes/ECS
+  location = /healthz {
+    access_log off;
+    add_header Content-Type text/plain;
+    return 200 "ok";
+  }
+
+  # WAJIB diletakkan SEBELUM `location /assets/` agar tidak terkena cache immutable 1 tahun!
+  location = /assets/env.js {
+    alias /tmp/env.js;
+    add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  }
+
+  # Aset build ber-hash aman di-cache 1 tahun immutable
+  # Catatan Nginx trap: setiap `location` dengan `add_header` menimpa seluruh `add_header` parent `server`!
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  }
+
+  location = /index.html {
+    add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "DENY" always;
+  }
+
+  # SPA history API fallback + mencegah cache pada fallback /index.html
+  location / {
+    add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    try_files $uri $uri/ /index.html;
+  }
 }
 ```
 
