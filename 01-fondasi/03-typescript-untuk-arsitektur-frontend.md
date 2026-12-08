@@ -1,6 +1,6 @@
 # Bab 03: TypeScript untuk Arsitektur Frontend
 
-> **Bagian:** 01 — Fondasi Web & Bahasa Pemrograman | **Level:** Pemula → Architect | **Prasyarat:** [Bab 02](./02-javascript-modern-mendalam.md) | **Estimasi Baca:** 45 menit
+> **Bagian:** 01 — Fondasi Web, Bahasa & Tooling | **Level:** Pemula → Architect | **Prasyarat:** [Bab 02](./02-javascript-modern-mendalam.md) | **Estimasi Baca:** 45 menit
 
 [Daftar Isi](../README.md) | [← Bab 02: JavaScript Modern Mendalam](./02-javascript-modern-mendalam.md) | [Bab Berikutnya: Tooling, Build System & DX →](./04-tooling-build-system-dan-dx.md)
 
@@ -9,6 +9,14 @@
 ## Mengapa TypeScript Bukan Sekadar "JavaScript dengan Anotasi Tipe"?
 
 Bagi tim kecil atau proyek 1.000 baris, TypeScript terasa seperti pengaman autocomplete. Namun pada codebase React dan Angular berskala enterprise (100.000+ baris kode dengan 20+ engineer), TypeScript adalah **alat pemodelan domain** yang mencegah bug *runtime* (`Cannot read properties of undefined`), memaksa penangan error eksplisit, dan mengabadikan kontrak API langsung di level compiler. Di Angular modern, TypeScript bahkan menjadi tulang punggung *Typed Reactive Forms*, *Signal Inputs*, dan *Template Type Checking*.
+
+---
+
+## 0. Hierarki Tipe Dasar & Built-in Narrowing
+
+Sebelum memodelkan domain kompleks, pahami hierarki tiga tipe spesial TypeScript dan penyempitan tipe (*narrowing*) bawaannya:
+- **`any` vs `unknown` vs `never`**: `any` mematikan seluruh pengecekan tipe (terlarang di kode aplikasi); **`unknown`** adalah *top type* yang aman untuk data eksternal karena memaksa pemeriksaan tipe sebelum properti diakses; **`never`** adalah *bottom type* (nilai yang tidak mungkin terjadi — dipakai untuk *exhaustiveness checking*).
+- **Built-in Type Narrowing**: TypeScript otomatis mempersempit union menggunakan `typeof x === "string"`, `x instanceof Error`, `Array.isArray(x)`, dan `"prop" in obj` (sejak TS 4.9+, operator `in` langsung mempersempit `unknown`/`object` tanpa casting manual).
 
 ---
 
@@ -25,17 +33,26 @@ Jangan mengandalkan konfigurasi default yang longgar. Konfigurasi di bawah adala
     "moduleResolution": "Bundler",
 
     // Paket Ketat (Strictness Baseline)
-    "strict": true,
+    "strict": true,                       // Sudah mengaktifkan strictNullChecks, noImplicitAny, useUnknownInCatchVariables
     "noUncheckedIndexedAccess": true,     // Akses array/record obj[key] bertipe T | undefined!
-    "exactOptionalPropertyTypes": true,   // Membedakan { x?: string } dengan { x: undefined }
+    "exactOptionalPropertyTypes": true,   // Membedakan { x?: string } dengan { x: undefined } (catatan: butuh "| undefined" eksplisit bila sering meneruskan props/opsi undefined)
     "noImplicitOverride": true,           // Wajib kata kunci `override` di subclass Angular/TS
     "noFallthroughCasesInSwitch": true,
-    "useUnknownInCatchVariables": true,   // `catch (err)` bertipe `unknown`, bukan `any`
 
     // Interop & Build
     "isolatedModules": true,              // Wajib untuk Vite/esbuild/SWC transpilation per file
     "verbatimModuleSyntax": true,         // Memaksa `import type` agar tidak ikut ter-bundle
-    "skipLibCheck": true
+    "skipLibCheck": true,
+
+    // Spesifik React (Vite) vs Angular:
+    "noEmit": true,                       // React Vite (esbuild transpiles, tsc hanya type-check); di Angular dikelola ngc
+    "jsx": "react-jsx",                   // Khusus React; hapus di proyek Angular
+    "experimentalDecorators": true        // Khusus Angular (@Component, @Injectable)
+  },
+  // Khusus proyek Angular untuk strict template checking:
+  "angularCompilerOptions": {
+    "strictTemplates": true,
+    "strictInjectionParameters": true
   }
 }
 ```
@@ -53,18 +70,18 @@ Solusi arsitekturalnya adalah **Discriminated Union** (*tagged union*): satu pro
 ```mermaid
 stateDiagram-v2
     [*] --> idle
-    idle --> loading: "fetchData()"
-    loading --> success: "HTTP 200 (data tersedia)"
-    loading --> error: "HTTP 4xx/5xx (message tersedia)"
-    error --> loading: "retry()"
-    success --> loading: "refetch()"
+    idle --> loading: fetchData()
+    loading --> success: HTTP 200 (data tersedia)
+    loading --> error: HTTP 4xx/5xx (message tersedia)
+    error --> loading: retry()
+    success --> loading: refetch()
 ```
 
 ```typescript
 // Model State Mesin yang Ketat — Impossible States Mustahil Terjadi
 export type AsyncState<TData, TError = string> =
   | { status: "idle" }
-  | { status: "loading"; previousData?: TData }
+  | { status: "loading"; previousData?: TData | undefined }
   | { status: "success"; data: TData; updatedAt: number }
   | { status: "error"; error: TError };
 
@@ -94,7 +111,7 @@ export function renderStatusLabel(state: AsyncState<{ total: number }>): string 
 
 ### Custom Type Guards (`is` dan `asserts`)
 
-Saat menerima data eksternal (`unknown`) dari `fetch`, `localStorage`, atau event `postMessage`, gunakan **Type Predicate** (`value is Type`) atau validasi schema (Zod/Valibot) — jangan pernah melakukan *blind type casting* (`as User`).
+Saat menerima data eksternal (`unknown`) dari `fetch`, `localStorage`, atau event `postMessage`, gunakan **Type Predicate** (`value is Type`), **Assertion Function** (`asserts value is Type`), atau validasi schema (Zod/Valibot) — jangan pernah melakukan *blind type casting* (`as User`).
 
 ```typescript
 interface ApiErrorPayload {
@@ -102,15 +119,23 @@ interface ApiErrorPayload {
   message: string;
 }
 
+// 1. Type Predicate (mengembalikan boolean untuk cabang if/else)
 export function isApiErrorPayload(err: unknown): err is ApiErrorPayload {
   return (
     typeof err === "object" &&
     err !== null &&
     "code" in err &&
     "message" in err &&
-    typeof (err as ApiErrorPayload).code === "string" &&
-    typeof (err as ApiErrorPayload).message === "string"
+    typeof err.code === "string" &&
+    typeof err.message === "string"
   );
+}
+
+// 2. Assertion Function (melempar Error bila gagal; sisa scope otomatis narrowed!)
+export function assertApiErrorPayload(err: unknown): asserts err is ApiErrorPayload {
+  if (!isApiErrorPayload(err)) {
+    throw new Error("Struktur error API tidak valid");
+  }
 }
 ```
 
@@ -144,9 +169,10 @@ export function indexById<T extends Identifiable>(items: readonly T[]): Record<s
 | **`Partial<T>` / `Required<T>`** | `type UserFilter = Partial<Pick<User, "role" \| "status">>` | Membangun parameter filter atau patch payload yang selalu sinkron dengan model asli. |
 | **`Record<K, V>`** | `const ROLE_LABELS: Record<UserRole, string>` | Memaksa seluruh enum/union key terisi tanpa ada role yang terlewat di UI. |
 | **`ReturnType<F>` & `Awaited<T>`** | `type UserResponse = Awaited<ReturnType<typeof fetchUser>>` | Mengambil tipe kembalian fungsi async tanpa menulis ulang interface secara manual. |
-| **`satisfies` operator** | `const routes = { home: "/" } satisfies Record<string, string>` | Memvalidasi bentuk objek terhadap kontrak **sekaligus mempertahankan tipe literal spesifik** (`routes.home` tetap `"/"`, bukan melebar jadi `string`). |
+| **`satisfies` + `as const`** | `const routes = { home: "/" } as const satisfies Record<string, string>` | `satisfies` memvalidasi kontrak bentuk objek, sementara `as const` mengunci tipe literal `"/"` dan `readonly` (tanpa `as const`, value tetap melebar jadi `string` mengikuti index signature `Record`). |
 | **Template Literal Types** | `type EventName = \`on\${Capitalize<"click" \| "hover">}\`` | Menghasilkan kontrak nama event, route path, atau design token CSS secara otomatis. |
-| **Mapped & Conditional Types** | `type Nullable<T> = { [K in keyof T]: T[K] \| null }` | Mengubah bentuk seluruh properti form model atau DTO secara sistematis. |
+| **Mapped Types** | `type Nullable<T> = { [K in keyof T]: T[K] \| null }` | Mengubah bentuk seluruh properti form model atau DTO secara sistematis. |
+| **Conditional Types + `infer`** | `type UnwrapArray<T> = T extends readonly (infer U)[] ? U : T` | Mengekstrak tipe elemen array, argumen fungsi, atau payload Promise secara generik. |
 
 ---
 
@@ -157,16 +183,23 @@ Secara bawaan, TypeScript menggunakan **Structural Typing**: jika `UserId` dan `
 Solusinya adalah **Branded Types** (*zero runtime overhead*):
 
 ```typescript
-declare const brandSymbol: unique symbol;
+// Wajib di-export jika library/monorepo mengaktifkan `"declaration": true` (mencegah error TS4023)
+export declare const brandSymbol: unique symbol;
 export type Brand<T, TBrand extends string> = T & { readonly [brandSymbol]: TBrand };
 
 export type UserId = Brand<string, "UserId">;
 export type OrderId = Brand<string, "OrderId">;
 export type MoneyIDR = Brand<number, "MoneyIDR">;
 
-// Constructor helper (atau via Zod .brand<"UserId">())
-export const toUserId = (raw: string): UserId => raw as UserId;
-export const toOrderId = (raw: string): OrderId => raw as OrderId;
+// Smart constructor: memvalidasi invarian domain sebelum memberi brand
+export const toUserId = (raw: string): UserId => {
+  if (!raw.trim()) throw new Error("UserId tidak boleh kosong");
+  return raw as UserId;
+};
+export const toOrderId = (raw: string): OrderId => {
+  if (!raw.trim()) throw new Error("OrderId tidak boleh kosong");
+  return raw as OrderId;
+};
 
 function getOrderForUser(userId: UserId, orderId: OrderId) {
   return `${userId}:${orderId}`;
@@ -184,7 +217,7 @@ getOrderForUser(uid, oid); // Valid
 ## 5. Decorators: Konteks TC39 vs Angular
 
 - **React** nyaris tidak memakai decorators; seluruh komposisi dilakukan lewat fungsi, JSX, dan Hooks.
-- **Angular** sangat bergantung pada decorators (`@Component`, `@Injectable`, `@Directive`, `@Pipe`). Secara historis Angular memakai `experimentalDecorators` TypeScript (`emitDecoratorMetadata`), dan seiring evolusi menuju standar **TC39 Stage 3 Decorators** serta API berbasis fungsi (`inject()`, `input()`, `output()`, `viewChild()`), ketergantungan pada *property/parameter decorators* terus berkurang drastis. Pastikan opsi `"experimentalDecorators": true` tetap mengikuti standar konfigurasi Angular CLI proyek kamu.
+- **Angular** sangat bergantung pada decorators (`@Component`, `@Injectable`, `@Directive`, `@Pipe`). Secara historis Angular memakai `experimentalDecorators` TypeScript (compiler **Ivy** modern tidak lagi membutuhkan `emitDecoratorMetadata` untuk AOT), dan seiring evolusi menuju standar **TC39 Stage 3 Decorators** serta API berbasis fungsi (`inject()`, `input()`, `output()`, `viewChild()`), ketergantungan pada *property/parameter decorators* terus berkurang drastis. Pastikan opsi `"experimentalDecorators": true` tetap mengikuti standar konfigurasi Angular CLI proyek kamu.
 
 ---
 
@@ -194,7 +227,7 @@ getOrderForUser(uid, oid); // Valid
 | :--- | :--- | :--- |
 | **Input / Props Komponen** | `interface CardProps { title: string; ref?: React.Ref<HTMLDivElement> }` (React 19 tidak butuh `forwardRef`!) | `readonly title = input.required<string>();` / `readonly subtitle = input<string>("Default");` |
 | **Output / Event Callback** | `onSelect: (id: OrderId) => void` | `readonly selected = output<OrderId>();` |
-| **Event Handler DOM** | `React.ChangeEvent<HTMLInputElement>` atau `React.SubmitEvent` | `(input)="onSearch($event)"` dengan `$event` bertipe `Event` + helper narrowing di TS |
+| **Event Handler DOM** | `React.ChangeEvent<HTMLInputElement>` atau `React.SubmitEvent<HTMLFormElement>` *(tersedia sejak `@types/react@19.2.10+`; gunakan `React.FormEvent<HTMLFormElement>` di versi lebih lama)* | `(input)="onSearch($event)"` dengan `$event` bertipe `Event` + helper narrowing di TS |
 | **Generic Component** | `function DataTable<T extends Identifiable>(props: TableProps<T>)` | `@Component(...) export class DataTableComponent<T extends Identifiable> { items = input.required<T[]>(); }` |
 | **Two-Way State / Model** | `value: string; onValueChange: (v: string) => void` | `readonly value = model.required<string>();` (`ModelSignal<string>`) |
 | **Dependency Injection Key** | `createContext<AuthContextValue \| null>(null)` | `new InjectionToken<ApiConfig>("API_CONFIG")` |
@@ -230,13 +263,14 @@ function parseUserProfile(raw: unknown): UserProfile {
   if (
     typeof raw !== "object" ||
     raw === null ||
-    typeof (raw as Record<string, unknown>)["id"] !== "string" ||
-    typeof (raw as Record<string, unknown>)["name"] !== "string"
+    !("id" in raw) ||
+    !("name" in raw) ||
+    typeof raw.id !== "string" ||
+    typeof raw.name !== "string"
   ) {
     throw new Error("Payload profil tidak sesuai kontrak");
   }
-  const obj = raw as { id: string; name: string };
-  return { id: toUserId(obj.id), name: obj.name };
+  return { id: toUserId(raw.id), name: raw.name };
 }
 
 async function fetchProfileGood(): Promise<AsyncState<UserProfile>> {
@@ -283,7 +317,7 @@ export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 | :--- | :--- | :--- | :--- |
 | **`interface` vs `type`** | `interface` | `type` | Gunakan **`interface`** untuk kontrak objek publik/props komponen yang dapat di-extend; gunakan **`type`** untuk Union (`A \| B`), Intersection, Mapped Types, dan Tuple. Konsisten di satu codebase lebih penting daripada perdebatan sintaks. |
 | **Validasi Kontrak API** | Compile-time TypeScript saja | **TS + Schema Validator (Zod/Valibot)** | **Wajib tambah validasi runtime** pada boundary eksternal (API publik, form input, `localStorage`, query params) karena TypeScript hilang saat kode dikompilasi ke JS. Untuk endpoint internal bervolume tinggi dengan OpenAPI codegen ketat, validasi penuh di tiap item tabel besar bisa dibatasi hanya di form & endpoint kritis demi performa CPU. |
-| **`enum` vs `as const` Union** | TypeScript `enum` | `const OBJ = {...} as const` | **Utamakan `as const` union** karena menghasilkan JavaScript paling ringkas, mendukung *isolatedModules* tanpa kejutan, dan mudah di-iterasi untuk dropdown UI. |
+| **`enum` vs `as const` Union** | TypeScript `enum` | `const OBJ = {...} as const` | **Utamakan `as const` union** karena menghasilkan JavaScript paling ringkas, terhindar dari batasan `const enum` pada *isolatedModules* maupun penolakan `enum` di `--erasableSyntaxOnly` (Node native type stripping), dan mudah di-iterasi untuk dropdown UI. |
 
 ---
 

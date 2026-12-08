@@ -1,6 +1,6 @@
 # Bab 02: JavaScript Modern Mendalam
 
-> **Bagian:** 01 — Fondasi Web & Bahasa Pemrograman | **Level:** Pemula → Architect | **Prasyarat:** [Bab 01](./01-web-platform-dan-browser-internals.md) | **Estimasi Baca:** 40 menit
+> **Bagian:** 01 — Fondasi Web, Bahasa & Tooling | **Level:** Pemula → Architect | **Prasyarat:** [Bab 01](./01-web-platform-dan-browser-internals.md) | **Estimasi Baca:** 40 menit
 
 [Daftar Isi](../README.md) | [← Bab 01: Web Platform & Browser Internals](./01-web-platform-dan-browser-internals.md) | [Bab Berikutnya: TypeScript untuk Arsitektur Frontend →](./03-typescript-untuk-arsitektur-frontend.md)
 
@@ -9,6 +9,15 @@
 ## Mengapa Menguasai JavaScript Internals Menentukan Kualitas Kode React & Angular?
 
 Framework datang dan berganti, tetapi 80% bug paling sulit di aplikasi React dan Angular berakar pada tiga konsep JavaScript murni: **Closure** (menimbulkan *stale closure* di `useEffect`), **Referential Equality** (membuat UI tidak ter-update atau justru re-render terus-menerus), dan **Event Loop / Async Cancellation** (menimbulkan *race condition* dan *memory leak*). Bab ini membedah fondasi tersebut agar kamu tidak sekadar menebak-nebak perilaku kode.
+
+---
+
+## 0. Ringkasan Cepat Sintaks ES6+ Modern
+
+Sebelum masuk ke mekanisme mesin JavaScript, pastikan empat idiom modern ini dikuasai karena mendominasi JSX dan TypeScript sehari-hari:
+- **`let` / `const` & TDZ**: Utamakan `const` secara default; `let` dan `const` bersifat *block-scoped* dan berada dalam *Temporal Dead Zone (TDZ)* sebelum deklarasi dieksekusi (tidak bisa diakses dini seperti `var`).
+- **Destructuring & Rest/Spread**: `const { id, ...rest } = user;` mengekstrak field dan menyalin sisa properti tanpa mutasi.
+- **Optional Chaining (`?.`) & Nullish Coalescing (`??`)**: Gunakan `count ?? 10` (hanya fallback saat `null`/`undefined`), **bukan** `count || 10` yang keliru menimpa nilai valid `0` atau `""`!
 
 ---
 
@@ -79,7 +88,7 @@ Jika kamu memutasi array langsung (`items.push(newItem)`) lalu memanggil `setIte
 ### Structural Sharing vs Deep Clone
 
 - **Spread (`{ ...obj, name: "Baru" }`) / Array non-mutatif (`.map`, `.filter`, `.toSorted()`)**: Melakukan *shallow copy* dengan **structural sharing**. Node yang tidak berubah tetap memakai referensi memori lama (hemat RAM dan membantu memoization sub-komponen yang tidak terdampak).
-- **`structuredClone(obj)`**: API browser modern untuk *deep copy* sejati (mendukung nested object, `Date`, `Map`, `Set`, `RegExp`), tetapi menghasilkan referensi baru di seluruh tingkat sehingga memutus *structural sharing*.
+- **`structuredClone(obj)`**: API browser modern untuk *deep copy* sejati (mendukung nested object, `Date`, `Map`, `Set`, `RegExp`), tetapi menghasilkan referensi baru di seluruh tingkat sehingga memutus *structural sharing*, serta **melempar `DataCloneError`** jika objek mengandung fungsi, DOM node, atau `Symbol` dan menghapus prototype class custom.
 
 ---
 
@@ -91,23 +100,25 @@ JavaScript di main thread browser bersifat **single-threaded**: hanya satu baris
 flowchart TD
     CS["Call Stack (Eksekusi Sinkron)"]
     WA["Web APIs (fetch, setTimeout, DOM Events)"]
-    MQ["Microtask Queue (Promise.then, queueMicrotask, MutationObserver)"]
+    MQ["Microtask Queue (Promise.then, await, queueMicrotask)"]
     TQ["Macrotask / Task Queue (setTimeout, UI Events, MessageChannel)"]
-    RF["Render Frame (Style, Layout, Paint setiap ~16.6ms)"]
+    RF{"Waktunya Render Frame? (VSync ~16.6ms)"}
 
-    CS -- "Panggil Async API" --> WA
+    CS -- "Panggil Timer / Network / DOM API" --> WA
+    CS -- "Promise.resolve().then / queueMicrotask" --> MQ
     WA -- "Callback Timer / I/O Selesai" --> TQ
-    WA -- "Promise Resolved" --> MQ
     CS -- "Call Stack Kosong" --> MQ
     MQ -- "Kuras SEMUA Microtask sampai habis" --> RF
-    RF -- "Ambil SATU Macrotask" --> CS
+    RF -- "Ya -> Render (Style, Layout, Paint)" --> TQ
+    RF -- "Belum -> Lanjut ke Antrean Task" --> TQ
+    TQ -- "Ambil SATU Macrotask" --> CS
 ```
 
 ### Aturan Emas Urutan Eksekusi
 
 1. Semua kode sinkron di **Call Stack** diselesaikan lebih dulu.
 2. Begitu Call Stack kosong, Event Loop menguras **seluruh** antrean **Microtask Queue** (`Promise.then`, lanjutan setelah `await`, `queueMicrotask`) hingga benar-benar kosong — termasuk microtask baru yang ditambahkan di tengah pengurasan.
-3. Jika sudah waktunya menggambar layar (~60Hz = 16.6ms) dan tidak terblokir, browser menjalankan **Render Frame** (`requestAnimationFrame` → Style → Layout → Paint).
+3. Jika sudah tiba *rendering opportunity* (VSync ~60Hz = 16.6ms) dan tidak terblokir, browser menjalankan **Render Frame** (`requestAnimationFrame` → Style → Layout → Paint).
 4. Setelah itu, Event Loop mengambil **satu** tugas dari **Macrotask Queue** (`setTimeout`, `setInterval`, click event), menjalankannya di Call Stack, lalu kembali menguras seluruh Microtask Queue.
 
 ```javascript
@@ -147,7 +158,7 @@ async function fetchProductDetail(productId, signal) {
 // Simulasi: user mengganti pilihan produk dengan cepat
 const controller = new AbortController();
 fetchProductDetail("sku-101", controller.signal).catch((err) => {
-  if (err.name === "AbortError") {
+  if (controller.signal.aborted || err.name === "AbortError") {
     console.info("Request sku-101 dibatalkan secara bersih.");
     return;
   }
@@ -162,11 +173,11 @@ controller.abort();
 
 - **`Promise.all([p1, p2])`**: Menjalankan secara paralel dan *fail-fast* (langsung reject jika salah satu gagal). Cocok ketika semua data wajib ada.
 - **`Promise.allSettled([p1, p2])`**: Menunggu semua selesai baik sukses (`fulfilled`) maupun gagal (`rejected`). Ideal untuk dashboard multi-widget di mana kegagalan satu widget tidak boleh meruntuhkan halaman.
-- **`Promise.race([p1, timeoutPromise])`**: Mengambil yang tercepat selesai — berguna untuk mengimplementasikan *client-side timeout*.
+- **`Promise.race([p1, p2])` vs `AbortSignal.timeout(ms)`**: `Promise.race` berguna untuk lomba Promise, tetapi untuk timeout HTTP gunakan **`AbortSignal.timeout(5000)`** (digabung dengan `AbortSignal.any(...)`) karena `Promise.race` *tidak membatalkan* koneksi `fetch()` di latar belakang!
 
 ---
 
-## 6. Functional Programming Essentials & ES Modules
+## 6. Functional Programming, ES Modules & Memory Management
 
 ### Functional Programming di Frontend
 
@@ -174,9 +185,14 @@ Framework modern sangat dipengaruhi paradigma fungsional:
 - **Pure Function**: Dengan input sama selalu menghasilkan output sama tanpa *side effect* (tidak mengubah variabel global, DOM, atau API luar). Ini menjadi fondasi reducer (React `useReducer`/Redux), `computed` (Angular Signals), dan Pure Pipes.
 - **Higher-Order Functions & Immutability**: Mengolah data menggunakan `.map()`, `.filter()`, `.reduce()`, `.some()`, `.every()`, dan metode non-mutatif ES2023+ seperti `.toSorted()`, `.toReversed()`, `.with()` alih-alih `.sort()` dan `.splice()` yang memutasi array asal.
 
-### ES Modules (`import`/`export`) & Tree-Shaking
+### ES Modules (`import`/`export`), Tree-Shaking & Dynamic `import()`
 
-ES Modules (ESM) bersifat **statis** (struktur `import`/`export` bisa dianalisis saat *build time* tanpa mengeksekusi kode), berbeda dengan CommonJS (`require()`) yang dinamis. Sifat statis inilah yang memungkinkan bundler seperti Vite dan Angular CLI melakukan **Tree-Shaking** — membuang fungsi yang di-export library namun tidak pernah di-import aplikasi kamu.
+ES Modules (ESM) bersifat **statis** (struktur `import`/`export` bisa dianalisis saat *build time* tanpa mengeksekusi kode), berbeda dengan CommonJS (`require()`) yang dinamis. Sifat statis inilah yang memungkinkan bundler seperti Vite dan Angular CLI melakukan **Tree-Shaking** — membuang fungsi yang di-export library namun tidak pernah di-import aplikasi kamu. Untuk memecah bundle (*Code Splitting*), JavaScript menyediakan **`import("./heavy-chart.js")`** (Dynamic Import) yang mengembalikan `Promise` dan dimuat *on-demand* di balik `React.lazy` maupun Angular `loadComponent`.
+
+### Memory Leaks & Propagasi Error Asinkron
+
+- **Akar Memory Leak di SPA**: Listener global (`window.addEventListener`), `setInterval`, `WebSocket`, atau referensi DOM terlepas (*detached DOM nodes*) yang masih dipegang oleh closure tidak pernah dikumpulkan oleh Garbage Collector saat komponen hilang. Gunakan `WeakMap` / `WeakSet` untuk metadata berumur objek, dan selalu kembalikan fungsi cleanup.
+- **Error Asinkron**: Blok `try { setTimeout(() => { throw new Error("X"); }, 0); } catch {}` **tidak akan pernah menangkap error** karena callback timer berjalan pada Call Stack baru! Tangkap error asinkron di dalam fungsi `async` (`await`) atau `.catch()`, dan bungkus konteks error dengan `throw new Error("Gagal muat profil", { cause: err })`.
 
 ---
 
@@ -240,12 +256,20 @@ async function loadDashboardBad(userId) {
   return { profile, orders, promos };
 }
 
-// GOOD: Paralel + resilien terhadap kegagalan sebagian + mendukung AbortSignal
+// GOOD: Paralel + validasi response.ok + resilien terhadap kegagalan sebagian + AbortSignal
+async function fetchJson(url, signal) {
+  const res = await fetch(url, { signal });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} untuk ${url}`);
+  }
+  return res.json();
+}
+
 async function loadDashboardGood(userId, signal) {
   const [profileRes, ordersRes, promosRes] = await Promise.allSettled([
-    fetch(`/api/users/${userId}`, { signal }).then((r) => r.json()),
-    fetch(`/api/users/${userId}/orders`, { signal }).then((r) => r.json()),
-    fetch(`/api/promos`, { signal }).then((r) => r.json()),
+    fetchJson(`/api/users/${userId}`, signal),
+    fetchJson(`/api/users/${userId}/orders`, signal),
+    fetchJson(`/api/promos`, signal),
   ]);
 
   if (profileRes.status === "rejected") {
@@ -276,8 +300,8 @@ async function loadDashboardGood(userId, signal) {
 
 ## 9. Cek Pemahaman & Mini-Challenge
 
-1. **Prediksi Event Loop**: Jika ada 100 `Promise.resolve().then(...)` berantai dan 1 `setTimeout(fn, 0)` serta `requestAnimationFrame(paintFn)`, manakah yang dieksekusi paling akhir? Apa risikonya jika sebuah antrean microtask terus bertambah?
-2. **Stale Closure Debug**: Mengapa memanggil `Array.prototype.sort()` langsung pada array state menyebabkan UI React tidak me-render ulang urutan baru? Bandingkan dengan `.toSorted()`.
+1. **Prediksi Event Loop**: Jika ada 100 `Promise.resolve().then(...)` berantai, 1 `setTimeout(fn, 0)`, dan 1 `requestAnimationFrame(paintFn)`, jelaskan mengapa seluruh 100 microtask pasti selesai *pertama*, tetapi urutan akhir antara `setTimeout(fn, 0)` dan `requestAnimationFrame` bersifat non-deterministik tergantung jadwal VSync browser! Apa pula risiko *Microtask Starvation*?
+2. **Immutability & Referential Equality Debug**: Mengapa memanggil `Array.prototype.sort()` langsung pada array state menyebabkan UI React tidak me-render ulang urutan baru? Bandingkan dengan `.toSorted()`, lalu jelaskan terpisah bagaimana *Stale Closure* terjadi jika `setInterval` di React menangkap state lama.
 3. **Mini-Challenge (Bridge ke [Lab 1](../06-referensi-dan-latihan/22-hands-on-labs-dan-tantangan-arsitektur.md))**: Buatlah fungsi `fetchWithTimeoutAndCancel(url, timeoutMs, externalSignal)` yang menggabungkan dua `AbortSignal` (atau `AbortSignal.any`) agar request otomatis batal baik ketika timeout habis maupun ketika komponen/pengguna membatalkannya lebih dulu.
 
 ---

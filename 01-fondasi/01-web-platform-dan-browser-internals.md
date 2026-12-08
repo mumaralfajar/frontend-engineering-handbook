@@ -1,8 +1,8 @@
 # Bab 01: Web Platform & Browser Internals
 
-> **Bagian:** 01 — Fondasi Web & Bahasa Pemrograman | **Level:** Pemula → Architect | **Prasyarat:** Tidak ada | **Estimasi Baca:** 35 menit
+> **Bagian:** 01 — Fondasi Web, Bahasa & Tooling | **Level:** Pemula → Architect | **Prasyarat:** Tidak ada | **Estimasi Baca:** 35 menit
 
-[Daftar Isi](../README.md) | [← Indeks](../README.md) | [Bab Berikutnya: JavaScript Modern Mendalam →](./02-javascript-modern-mendalam.md)
+[← Daftar Isi](../README.md) | [Bab Berikutnya: JavaScript Modern Mendalam →](./02-javascript-modern-mendalam.md)
 
 ---
 
@@ -18,9 +18,9 @@ React dan Angular pada dasarnya tidak menciptakan UI dari nol; keduanya adalah *
 
 | Protokol | Mekanisme Transport | Karakteristik Kunci | Dampak ke Strategi Frontend |
 | :--- | :--- | :--- | :--- |
-| **HTTP/1.1** | TCP, 1 request aktif per koneksi (maks. ~6 koneksi paralel per domain) | *Head-of-Line (HoL) Blocking* di level aplikasi | Memaksa era lama melakukan *domain sharding* & menggabung semua file ke 1 giant bundle (`bundle.js`). |
+| **HTTP/1.1** | TCP, 1 request aktif per koneksi (maks. ~6 koneksi paralel per origin/host) | *Head-of-Line (HoL) Blocking* di level aplikasi | Memaksa era lama melakukan *domain sharding* & menggabung semua file ke 1 giant bundle (`bundle.js`). |
 | **HTTP/2** | TCP, *Multiplexing* banyak stream dalam 1 koneksi + Header Compression (HPACK) | Menghilangkan HTTP HoL, tetapi TCP HoL masih ada jika paket hilang | **Code splitting** per route & chunk kecil menjadi sangat efisien karena tidak perlu antre koneksi baru. |
-| **HTTP/3** | QUIC (di atas UDP), *0-RTT handshake*, stream independen | Hilangnya TCP HoL Blocking; lebih tangguh di jaringan mobile yang sering berpindah sel | Optimal untuk aplikasi mobile-web dengan *streaming* SSR dan asset dinamis paralel. |
+| **HTTP/3** | QUIC (di atas UDP), *1-RTT handshake* awal (*0-RTT* saat resumption), QPACK, stream independen | Hilangnya TCP HoL Blocking; lebih tangguh di jaringan mobile yang sering berpindah sel | Optimal untuk aplikasi mobile-web dengan *streaming* SSR dan asset dinamis paralel. |
 
 ### 1.2 Same-Origin Policy (SOP) & CORS
 
@@ -29,16 +29,17 @@ Contoh: `https://app.example.com:443` berbeda origin dengan `https://api.example
 
 - **Same-Origin Policy (SOP)**: Kebijakan keamanan bawaan browser yang mencegah script di Origin A membaca response dari Origin B secara sembarangan (misalnya script dari situs berbahaya tidak bisa membaca saldo bank kamu via `fetch` yang membawa session cookie).
 - **Cross-Origin Resource Sharing (CORS)**: Mekanisme *opt-in* berbasis HTTP header dari **server tujuan** (`Access-Control-Allow-Origin`, `Access-Control-Allow-Credentials`, `Access-Control-Allow-Methods`) untuk memberi izin kepada origin tertentu.
-- **Preflight Request (`OPTIONS`)**: Untuk request non-sederhana (misalnya `Content-Type: application/json` atau header `Authorization: Bearer ...`), browser otomatis mengirim `OPTIONS` terlebih dahulu sebelum request `POST`/`PUT`/`DELETE` asli dieksekusi.
+- **Preflight Request (`OPTIONS`)**: Method selain `GET`/`HEAD`/`POST` sederhana (seperti `PUT`, `PATCH`, `DELETE` **selalu** memicu preflight), atau request dengan custom header (`Authorization: Bearer ...`, `Content-Type: application/json`), memaksa browser mengirim `OPTIONS` terlebih dahulu sebelum request asli dieksekusi.
+- **Aturan CORS + Credentials**: Jika frontend mengirim cookie/kredensial lintas origin (`fetch(..., { credentials: "include" })`), server **dilarang** merespons `Access-Control-Allow-Origin: *` — wajib menyebut origin spesifik (`https://app.domain.com`) beserta `Access-Control-Allow-Credentials: true`.
 
 ```mermaid
 sequenceDiagram
-    participant B as "Browser (app.domain.com)"
-    participant API as "Backend API (api.domain.com)"
+    participant B as Browser (app.domain.com)
+    participant API as Backend API (api.domain.com)
 
     Note over B,API: Request lintas origin dengan JSON dan Authorization header
-    B->>API: OPTIONS /v1/orders (Origin, Access-Control-Request-Method: POST)
-    API-->>B: 204 No Content (Allow-Origin, Allow-Methods, Allow-Headers, Max-Age: 86400)
+    B->>API: OPTIONS /v1/orders (Origin, Access-Control-Request-Method: POST, Access-Control-Request-Headers: authorization, content-type)
+    API-->>B: 204 No Content (Access-Control-Allow-Origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers, Access-Control-Max-Age: 7200)
     Note over B: Browser memvalidasi header CORS dari server
     B->>API: POST /v1/orders (Authorization: Bearer ...)
     API-->>B: 201 Created (Access-Control-Allow-Origin: https://app.domain.com)
@@ -50,10 +51,15 @@ sequenceDiagram
 
 | Media Penyimpanan | Kapasitas | Dikirim Otomatis ke Server? | Akses dari JavaScript | Risiko Keamanan Utama & Penggunaan Tepat |
 | :--- | :--- | :--- | :--- | :--- |
-| **`HttpOnly` Cookie** | ~4 KB per cookie | Ya (sesuai `Domain`, `Path`, `SameSite`) | **Tidak bisa** diakses `document.cookie` | Kebal terhadap pencurian via **XSS**, tetapi rentan **CSRF** jika `SameSite` lemah. **Wajib untuk Refresh Token / Session ID.** |
-| **`localStorage`** | ~5–10 MB | Tidak | Ya (sinkron, memblokir main thread) | **Rentan dicuri XSS.** Cocok untuk preferensi non-sensitif (tema dark/light, bahasa, layout sidebar). |
-| **`sessionStorage`** | ~5–10 MB | Tidak | Ya (terisolasi per tab browser) | Cocok untuk state sementara *multi-step wizard* dalam 1 tab; hilang saat tab ditutup. |
+| **`HttpOnly` Cookie** | ~4 KB per cookie | Ya (sesuai `Domain`, `Path`, `Secure`, `SameSite=Strict/Lax/None`) | **Tidak bisa** diakses `document.cookie` | Kebal pencurian **XSS**, namun rentan **CSRF** tanpa `SameSite` kuat & anti-CSRF header; wajib `Secure` di HTTPS. **Wajib untuk Refresh Token / Session ID.** |
+| **`localStorage`** | ~5–10 MB | Tidak | Ya (sinkron/blocking, persisten lintas tab) | **Rentan dicuri XSS.** Cocok untuk preferensi non-sensitif (tema dark/light, bahasa, layout sidebar). |
+| **`sessionStorage`** | ~5–10 MB | Tidak | Ya (sinkron/blocking, terisolasi per tab) | Cocok untuk state sementara *multi-step wizard* dalam 1 tab; hilang saat tab ditutup. |
 | **`IndexedDB`** | Ratusan MB–GB | Tidak | Ya (asinkron, non-blocking) | Cocok untuk *offline-first PWA*, cache katalog besar, atau sinkronisasi data lokal. |
+
+### 1.4 Semantik HTTP & Header Caching Browser
+
+- **Status Codes & Idempotency**: `2xx` sukses (`200`, `201`, `204`), `3xx` redirect/cache (`304 Not Modified`), `4xx` kesalahan klien (`400`, `401` unauthenticated, `403` forbidden, `404`, `409` conflict, `422` validasi), `5xx` error server. Method `GET`, `PUT`, `DELETE` bersifat *idempotent* secara semantik, sedangkan `POST` tidak idempotent tanpa *Idempotency-Key*.
+- **`Cache-Control` & `ETag`**: Aset JS/CSS ber-hash memakai `Cache-Control: public, max-age=31536000, immutable`; dokumen HTML memakai `Cache-Control: no-cache` + `ETag` sehingga browser melakukan revalidasi cepat dan menerima `304 Not Modified` bila belum berubah.
 
 ---
 
@@ -84,7 +90,7 @@ flowchart LR
 
 - **Layout Thrashing**: Jika kode JavaScript membaca ukuran layout (misal `element.offsetHeight`) lalu langsung menulis style (`element.style.height = ...`) berulang kali dalam satu frame (misal dalam loop), browser terpaksa menjalankan *Forced Synchronous Layout* berkali-kali.
 - **Kenapa React memakai Virtual DOM / Fiber?** Memutasi DOM asli secara membabi-buta jauh lebih mahal daripada menghitung diff di objek JS memori, lalu melakukan **batch write** ke DOM dalam satu commit phase.
-- **Kenapa Angular memakai Signals & Fine-Grained Updates?** Daripada me-render ulang seluruh subtree dan melakukan diffing, Signals memetakan perubahan state langsung ke teks atau atribut DOM spesifik yang terikat (*targeted DOM mutation*), mengurangi kerja CPU sebelum mencapai tahap Render Tree.
+- **Kenapa Angular memakai Signals & Local Change Detection?** Saat Signal berubah, Angular menandai hanya *component view (`LView`)* yang mengonsumsi signal tersebut (*view-level local change detection*) sambil melewati seluruh ancestor dan sibling `OnPush` yang tidak terdampak, lalu compiler Ivy memperbarui binding DOM yang berubah secara selektif.
 
 ---
 
@@ -93,8 +99,9 @@ flowchart LR
 Framework modern tetap menghasilkan HTML. Memakai `<div>` untuk semua hal merusak aksesibilitas, SEO, dan keyboard navigation.
 
 - **Landmark Elements**: Gunakan `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>`, `<footer>` sehingga *screen reader* dapat melompat antar bagian secara instan.
-- **Interaktif Bawaan vs Custom Div**: Elemen `<button type="button">` otomatis mendukung `Tab` focus, tombol `Enter`/`Space`, atribut `disabled`, dan terdeteksi sebagai tombol oleh assistive technology. Menggantinya dengan `<div onClick={...}>` memaksa kamu menulis ulang puluhan baris kode keyboard handler dan atribut ARIA.
-- **WCAG & ARIA Principles**: *First Rule of ARIA*: "Jangan gunakan ARIA jika elemen HTML semantik bawaan sudah menyediakannya." Gunakan ARIA (`aria-expanded`, `aria-controls`, `aria-live="polite"`, `aria-describedby`) hanya saat membangun komponen custom kompleks seperti *Combobox*, *Modal*, atau *Toast*.
+- **Interaktif Bawaan & Jebakan `<form>`**: Elemen `<button type="button">` otomatis mendukung `Tab` focus, `Enter`/`Space`, dan `disabled` (wajib tulis `type="button"` jika bukan tombol submit, karena default `<button>` di dalam `<form>` adalah `type="submit"`!). Jangan menggantinya dengan `<div onClick={...}>`.
+- **DOM Event Propagation (Fondasi Event React & Angular)**: Event DOM mengalir dalam 3 fase — **Capturing** (root → target), **Target**, dan **Bubbling** (target → root). React memanfaatkan **Event Delegation** pada root container untuk seluruh synthetic events; gunakan `e.preventDefault()` untuk menahan aksi default browser (mis. reload `<form>`) dan `e.stopPropagation()` hanya bila perlu menghentikan event merambat ke parent handler.
+- **WCAG & ARIA Principles**: *First Rule of ARIA*: "Jangan gunakan ARIA jika elemen HTML semantik bawaan sudah menyediakannya." Gunakan ARIA (`aria-expanded`, `aria-controls`, `aria-live="polite"`, `aria-describedby`) hanya pada komponen dinamis/custom seperti *Combobox*, *Modal*, atau *Toast*.
 
 ```html
 <!-- Contoh Struktur Landmark HTML5 Standar Aplikasi Web -->
@@ -123,10 +130,11 @@ Framework modern tetap menghasilkan HTML. Memakai `<div>` untuk semua hal merusa
 
 Memahami fondasi CSS modern menghilangkan ketergantungan berlebih pada hack JavaScript untuk layout:
 
-1. **Flexbox (1-Dimensi) vs CSS Grid (2-Dimensi)**: Gunakan Flexbox untuk bar navigasi, grup tombol, dan alignment satu sumbu; gunakan Grid (`grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))`) untuk layout halaman dan galeri kartu responsif tanpa banyak media query.
-2. **CSS Custom Properties (`--token`)**: Berbeda dengan variabel Sass yang statis saat compile time, CSS Variables bersifat dinamis di runtime, mengikuti cascade DOM, dan menjadi fondasi utama *Design System theming* (Light/Dark/High-Contrast mode) di React maupun Angular.
-3. **Cascade Layers (`@layer`)**: Mengontrol prioritas spesifisitas secara eksplisit (`@layer reset, tokens, base, components, utilities;`), mencegah "perang `!important`" ketika mengintegrasikan library pihak ketiga (seperti Angular Material) dengan utility CSS (seperti Tailwind).
-4. **Container Queries (`@container`)**: Memungkinkan komponen mengubah layout-nya berdasarkan ukuran **wadah induknya**, bukan ukuran layar viewport. Ini sangat krusial bagi arsitektur *component-driven* karena sebuah `<ProductCard>` bisa diletakkan di sidebar sempit maupun grid utama secara independen.
+1. **Box Model, Specificity & Stacking Context**: Terapkan `box-sizing: border-box` secara global agar `padding` dan `border` tidak membesarkan ukuran kotak; pahami hierarki spesifisitas (*inline style > ID > class/pseudo-class > element*) serta bagaimana properti seperti `transform`, `opacity < 1`, atau `isolation: isolate` menciptakan **Stacking Context** baru tempat `z-index` dievaluasi secara lokal.
+2. **Flexbox (1-Dimensi) vs CSS Grid (2-Dimensi)**: Gunakan Flexbox untuk bar navigasi, grup tombol, dan alignment satu sumbu; gunakan Grid (`grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))`) untuk layout halaman dan galeri kartu responsif tanpa banyak media query.
+3. **CSS Custom Properties (`--token`)**: Berbeda dengan variabel Sass yang statis saat compile time, CSS Variables bersifat dinamis di runtime, mengikuti cascade DOM, dan menjadi fondasi utama *Design System theming* (Light/Dark/High-Contrast mode) di React maupun Angular.
+4. **Cascade Layers (`@layer`)**: Mengontrol prioritas spesifisitas secara eksplisit (`@layer reset, tokens, base, components, utilities;`), mencegah "perang `!important`" ketika mengintegrasikan library pihak ketiga (seperti Angular Material) dengan utility CSS (seperti Tailwind).
+5. **Container Queries (`@container`)**: Memungkinkan komponen mengubah layout-nya berdasarkan ukuran **wadah induknya**, bukan ukuran layar viewport. Ini sangat krusial bagi arsitektur *component-driven* karena sebuah `<ProductCard>` bisa diletakkan di sidebar sempit maupun grid utama secara independen.
 
 ```css
 /* Contoh kombinasi @layer, CSS Grid auto-fit, dan @container query */
@@ -172,13 +180,14 @@ flowchart TD
     REQ --> SSR["SSR + Hydration (Server render HTML dinamis -> JS aktifkan event)"]
     REQ --> SSG["SSG / Prerender (HTML dibangun saat build time -> CDN)"]
     REQ --> ISR["ISR / Hybrid (Cache static CDN + revalidasi berkala di background)"]
+    REQ --> ISL["Islands & Incremental Hydration (HTML statis default -> hydrate pulau interaktif saja)"]
 ```
 
 - **MPA (Multi-Page Application)**: Setiap perpindahan halaman me-reload seluruh dokumen. SEO bagus dan JS ringan, tetapi transisi antar halaman terasa berkedip dan sulit mempertahankan state client kompleks (seperti audio player atau grid filter kompleks).
 - **SPA (Single-Page Application / CSR)**: Server mengirim `<div id="root"></div>` (React) atau `<app-root></app-root>` (Angular) beserta bundle JS. Setelah JS diunduh, di-parse, dan dieksekusi, barulah UI muncul. Interaktivitas sangat mulus setelah termuat, tetapi rentan *initial load* lambat (LCP tinggi) dan tantangan SEO jika tidak ditangani.
 - **SSR + Hydration**: Server menjalankan komponen React/Angular untuk menghasilkan HTML siap tampil (*First Contentful Paint* cepat & ramah crawler), lalu browser mengunduh JS untuk "menghidupkan" (*hydrate*) listener event pada DOM tersebut.
 - **SSG & ISR**: HTML sudah dibuat saat *build time* (SSG) atau diperbarui di background setelah batas waktu tertentu (ISR), memberikan kecepatan tertinggi via CDN Edge.
-- **Streaming & Incremental Hydration**: Halaman tidak lagi menunggu seluruh data lambat selesai; kerangka atas dikirim langsung sementara bagian lambat di-stream menyusul, dan JS hidrasi hanya diunduh untuk komponen yang benar-benar dilihat atau disentuh pengguna (dibahas mendalam di [Bab 14](../03-state-data-dan-rendering/14-ssr-meta-framework-dan-performa-web.md)).
+- **Islands, Streaming & Incremental Hydration**: Halaman dikirim sebagai HTML statis ringan dan hanya "pulau" komponen interaktif yang ter-hydrate sesuai kebutuhan (*Islands Architecture*, dipopulerkan oleh Astro dan menginspirasi **`@defer` Incremental Hydration** di Angular serta **RSC Islands** di Next.js). Streaming juga mengirim kerangka atas lebih dulu sementara bagian lambat menyusul (dibahas mendalam di [Bab 14](../03-state-data-dan-rendering/14-ssr-meta-framework-dan-performa-web.md)).
 
 ---
 
@@ -199,14 +208,14 @@ function animateCardsBad(cards: HTMLElement[]) {
 
 // GOOD: Batch semua fase READ dulu sebelum WRITE, dan gunakan `transform` (GPU Composite layer)
 function animateCardsGood(cards: HTMLElement[]) {
-  // Fase 1: Semua READ sekaligus
-  const widths = cards.map((card) => card.getBoundingClientRect().width);
+  // Fase 1: Semua READ sekaligus (menghindari Forced Synchronous Layout)
+  const rects = cards.map((card) => card.getBoundingClientRect());
 
-  // Fase 2: Semua WRITE dalam satu frame rAF, utamakan transform untuk animasi
+  // Fase 2: Semua WRITE dalam satu frame rAF dengan properti composited (`transform`)
   requestAnimationFrame(() => {
     cards.forEach((card, index) => {
-      card.dataset.measuredWidth = String(widths[index]);
-      card.style.transform = "translateX(24px)"; // Hanya memicu Composite!
+      const targetScale = (rects[index].width + 10) / Math.max(rects[index].width, 1);
+      card.style.transform = `translateX(24px) scaleX(${targetScale.toFixed(3)})`; // Hanya Composite!
     });
   });
 }
@@ -215,13 +224,15 @@ function animateCardsGood(cards: HTMLElement[]) {
 ### Kasus 2: HTML Non-Semantik untuk Elemen Interaktif
 
 ```html
-<!-- BAD: Tidak bisa diakses keyboard (Tab/Enter), diabaikan screen reader sebagai tombol -->
+<!-- BAD: Tidak bisa diakses keyboard (Tab/Enter), diabaikan screen reader sebagai tombol, plus inline onclick -->
 <div class="btn-primary" onclick="submitOrder()">Bayar Sekarang</div>
 
-<!-- GOOD: Semantik bawaan, fokus keyboard otomatis, dan status aksesibilitas jelas -->
-<button type="button" class="btn-primary" aria-live="polite">
+<!-- GOOD: Semantik bawaan, fokus keyboard otomatis, dan region status terpisah (bukan aria-live di button!) -->
+<button type="button" id="pay-btn" class="btn-primary">
   Bayar Sekarang
 </button>
+<p id="pay-status" role="status" aria-live="polite" class="sr-only"></p>
+<!-- Event diikat bersih dari JS/TS lewat element.addEventListener("click", submitOrder) -->
 ```
 
 ---
@@ -246,4 +257,4 @@ function animateCardsGood(cards: HTMLElement[]) {
 
 ---
 
-[Daftar Isi](../README.md) | [← Indeks](../README.md) | [Bab Berikutnya: JavaScript Modern Mendalam →](./02-javascript-modern-mendalam.md)
+[← Daftar Isi](../README.md) | [Bab Berikutnya: JavaScript Modern Mendalam →](./02-javascript-modern-mendalam.md)

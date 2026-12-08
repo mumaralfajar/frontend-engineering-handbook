@@ -1,6 +1,6 @@
 # Bab 04: Tooling, Build System & Developer Experience (DX)
 
-> **Bagian:** 01 — Fondasi Web & Bahasa Pemrograman | **Level:** Pemula → Architect | **Prasyarat:** [Bab 03](./03-typescript-untuk-arsitektur-frontend.md) | **Estimasi Baca:** 35 menit
+> **Bagian:** 01 — Fondasi Web, Bahasa & Tooling | **Level:** Pemula → Architect | **Prasyarat:** [Bab 03](./03-typescript-untuk-arsitektur-frontend.md) | **Estimasi Baca:** 35 menit
 
 [Daftar Isi](../README.md) | [← Bab 03: TypeScript untuk Arsitektur Frontend](./03-typescript-untuk-arsitektur-frontend.md) | [Bab Berikutnya: Arsitektur Komponen & Template →](../02-core-side-by-side/05-arsitektur-komponen-dan-template.md)
 
@@ -25,7 +25,10 @@ Setiap proyek React dan Angular berjalan di atas runtime JavaScript server-side 
 | **`Yarn` (Berry / v4)** | *Plug'n'Play (PnP)* atau `node_modules` | Sangat cepat | Fitur constraints & zero-installs kuat, meski mode PnP terkadang butuh penyesuaian ekstra pada plugin Angular/IDE tertentu. |
 | **`Bun`** | Global binary cache + hardlinks | Tercepat saat install & run scripts | Sangat cepat untuk proyek React/Vite modern; di proyek Angular enterprise tetap uji kompatibilitas Angular CLI / Native addons di CI. |
 
-> **Aturan Lockfile**: File `pnpm-lock.yaml`, `package-lock.json`, atau `yarn.lock` **wajib di-commit ke Git**. Di CI/CD, selalu gunakan install deterministik (`pnpm install --frozen-lockfile` atau `npm ci`) agar versi dependensi di production 100% identik dengan pengujian lokal.
+> **Aturan Lockfile, Node Pinning & Supply-Chain**:
+> - Commit `pnpm-lock.yaml`, `package-lock.json`, atau `yarn.lock` ke Git dan jalankan install deterministik di CI (`pnpm install --frozen-lockfile` / `npm ci`).
+> - Kunci versi Node via `.nvmrc` / `.node-version` dan field `"packageManager": "pnpm@9.15.0"` di `package.json` (aktifkan Corepack) agar seluruh tim memakai tool yang identik.
+> - Pahami SemVer (`^1.2.3` mengizinkan minor/patch, `~1.2.3` hanya patch) dan jalankan `pnpm audit --audit-level=high` di CI untuk mendeteksi kerentanan *supply chain*.
 
 ---
 
@@ -42,7 +45,7 @@ flowchart LR
 
     DEV --> VITE_D["React Vite Dev Server / Angular Vite Dev Server"]
     PROD --> VITE_P["React: Rollup / Rolldown Bundle"]
-    PROD --> ANG_P["Angular: Application Builder (esbuild + Vite)"]
+    PROD --> ANG_P["Angular: Application Builder (esbuild + AOT)"]
 ```
 
 ### Evolusi Bundler Modern
@@ -59,7 +62,7 @@ flowchart LR
 - **Tree-Shaking**: Menghapus dead code yang tidak terpakai saat production build. Syaratnya: gunakan ES Modules (`import`/`export`) dan tandai `"sideEffects": false` di `package.json` library internal.
 - **Code Splitting & Lazy Chunks**: Memecah aplikasi menjadi *initial bundle* kecil dan chunk terpisah per route (`React.lazy` atau `loadComponent` di Angular) sehingga pengguna halaman login tidak perlu mengunduh kode halaman laporan analitik.
 - **HMR (Hot Module Replacement)**: Memperbarui modul yang diedit langsung di browser tanpa me-reload seluruh halaman dan tanpa menghapus state yang sedang diisi di form.
-- **Source Maps**: Memetakan kode production yang sudah di-minify kembali ke baris TypeScript asli. **Praktik keamanan**: aktifkan `hidden` source maps — upload source map ke **Sentry/Observability** saat CI, namun **jangan expose file `.map` secara publik** di CDN production agar kode sumber tidak mudah direkayasa balik.
+- **Source Maps**: Memetakan kode production yang sudah di-minify kembali ke baris TypeScript asli. **Praktik keamanan**: aktifkan `hidden` source maps, upload `dist/**/*.map` ke **Sentry/Observability** saat CI, lalu **hapus seluruh file `*.map` dari folder `dist/`** (mis. lewat `filesToDeleteAfterUpload` di `@sentry/vite-plugin` atau langkah CI) sebelum deploy ke CDN/Nginx agar kode sumber tidak dapat diunduh lewat tebakan URL.
 - **Path Aliases (`tsconfig.json` `paths`)**: Menggunakan `@features/cart` alih-alih `../../../../features/cart`. Di Vite React, alias di-resolve lewat plugin `vite-tsconfig-paths` atau `resolve.alias`; di Angular, `ng` builder otomatis membaca `paths` dari `tsconfig.json`.
 
 ### Contoh Konfigurasi Build Production: Vite (React) vs Angular `angular.json`
@@ -86,6 +89,28 @@ export default defineConfig({
 });
 ```
 
+```jsonc
+// angular.json — Konfigurasi Angular Application Builder modern dengan hidden source maps
+{
+  "builder": "@angular/build:application",
+  "options": {
+    "outputPath": "dist/my-app",
+    "browser": "src/main.ts",
+    "tsConfig": "tsconfig.app.json"
+  },
+  "configurations": {
+    "production": {
+      "sourceMap": { "scripts": true, "styles": false, "hidden": true }
+    }
+  }
+}
+```
+
+### Environment Variables, Secret Boundary & DevTools Workflow
+
+- **Peringatan Secret Boundary**: Seluruh nilai yang diawali `VITE_` (React Vite), `NEXT_PUBLIC_` (Next.js), atau yang tertulis di `environment.ts` (Angular) di-inline sebagai **plaintext ke dalam bundle JavaScript browser** saat build. Jangan pernah menyimpan API Secret Key, token database, atau Client Secret di sana — letakkan secret hanya di backend/BFF.
+- **Debugging Workflow**: Gunakan **Chrome DevTools** (tab *Network*, *Performance* untuk Long Tasks, *Memory* untuk snapshot leak) bersama ekstensi **React Developer Tools** (Profiler & Component tree) dan **Angular DevTools** (Signal/Injector tree & Change Detection profiler).
+
 ---
 
 ## 3. Quality Gates Otomatis & Alur Kerja Git
@@ -93,22 +118,31 @@ export default defineConfig({
 Menyerahkan kerapian kode ke review manusia membuang waktu Senior Engineer. Semua hal mekanis harus diotomasi:
 
 1. **Linter (`ESLint Flat Config` atau `Biome`)**:
-   - **React**: `eslint-plugin-react-hooks` (mencegah bug dependency array), `eslint-plugin-jsx-a11y`, dan `eslint-plugin-react-compiler`.
+   - **React**: `eslint-plugin-react-hooks` v6+/v7+ (kini sudah mencakup aturan **React Compiler** secara terpadu; paket lama `eslint-plugin-react-compiler` telah digabung/deprecated) dan `eslint-plugin-jsx-a11y`.
    - **Angular**: `angular-eslint` (`@angular-eslint/template` untuk mengecek template HTML seperti larangan memanggil fungsi berat di binding atau validasi `@for track`).
    - **Biome**: Alternatif all-in-one berbasis Rust (linter + formatter 10–30x lebih cepat dari ESLint+Prettier) yang sangat populer di proyek React/Vite/Next.js, meski untuk aturan template HTML spesifik Angular saat ini `angular-eslint` masih jauh lebih matang.
-2. **Formatter (`Prettier`)**: Menghilangkan perdebatan gaya penulisan (spasi, kutip, panjang baris) secara mutlak.
+2. **Formatter (`Prettier`)**: Menghilangkan perdebatan gaya penulisan secara mutlak; pasang `eslint-config-prettier` agar aturan formatting ESLint tidak bentrok dengan Prettier.
 3. **Pre-Commit Hooks (`Husky` + `lint-staged` + `commitlint`)**: Menjalankan linter & formatter hanya pada file yang di-`git add` sebelum commit tercipta, serta memvalidasi format **Conventional Commits** (`feat(checkout): add idempotency key`, `fix(auth): prevent refresh token race condition`).
 4. **Branching Strategy (Trunk-Based Development vs GitFlow)**:
    - Untuk web SaaS modern dengan rilis harian, **Trunk-Based Development** (branch pendek berumur 1–2 hari ke `main` + Feature Flags) jauh lebih sehat daripada *long-lived feature branches* ala GitFlow yang memicu *merge conflict* raksasa.
 
 ```javascript
-// eslint.config.mjs — Contoh ESLint Flat Config modern (aturan strict dasar untuk TS/React/Angular)
+// eslint.config.mjs — ESLint 9 Flat Config valid dengan type-checked rules (`projectService`)
+import { defineConfig } from "eslint/config";
+import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
-export default tseslint.config(
-  { ignores: ["dist/**", "coverage/**", ".angular/**"] },
+export default defineConfig(
+  { ignores: ["dist/**", "coverage/**", ".angular/**", "eslint.config.mjs"] },
+  js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports" }],
@@ -165,6 +199,16 @@ Contoh penegakan **Bundle Budget** bawaan di `angular.json` dan pola setara di R
 }
 ```
 
+```jsonc
+// GOOD (React Vite): Set `build.chunkSizeWarningLimit: 350` di vite.config.ts + CI budget gate via `size-limit`
+{
+  "size-limit": [
+    { "path": "dist/assets/index-*.js", "limit": "150 kB" },
+    { "path": "dist/assets/vendor-react-*.js", "limit": "80 kB" }
+  ]
+}
+```
+
 ### Kasus 2: Menjalankan `eslint` + `tsc` Terlalu Lambat Secara Global di Pre-Commit
 
 ```jsonc
@@ -178,27 +222,30 @@ Contoh penegakan **Bundle Budget** bawaan di `angular.json` dan pola setara di R
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:unit": "vitest run",
-    "build": "pnpm typecheck && vite build"
+    "build": "tsc --noEmit && vite build"
   },
   "lint-staged": {
-    "*.{ts,tsx,html}": [
+    "*.{ts,tsx}": [
       "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md,html}": [
       "prettier --write"
     ]
   }
 }
 ```
+*(Catatan: pada proyek Angular dengan `angular-eslint`, file template komponen `*.component.html` juga dapat dimasukkan ke rule ESLint.)*
 
 ### Kasus 3: Path Alias Tidak Sinkron antara TypeScript & Test Runner
 
 ```jsonc
-// GOOD (tsconfig.json): Satu sumber kebenaran path alias yang dibaca IDE, Vite (`vite-tsconfig-paths`), Angular CLI, dan Vitest
+// GOOD (tsconfig.json): Tanpa `baseUrl` (deprecated di TS 6.0), gunakan path relatif eksplisit
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@shared/*": ["src/shared/*"],
-      "@features/*": ["src/features/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@features/*": ["./src/features/*"]
     }
   }
 }
