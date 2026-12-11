@@ -1,0 +1,31 @@
+<!-- File: src/form.html -->
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Form Transfer Aman · FinCore</title>
+  </head>
+  <body>
+    <main>
+      <h1>Form Transfer Nasabah</h1>
+      <form novalidate>
+        <fieldset>
+          <legend>Identitas Penerima</legend>
+          <label for="recipient-name">Nama lengkap</label>
+          <input
+            id="recipient-name"
+            name="recipientName"
+            type="text"
+            autocomplete="name"
+            required
+            aria-invalid="true"
+            aria-describedby="recipient-name-err"
+          />
+          <p id="recipient-name-err" role="alert">Nama penerima wajib diisi.</p>
+        </fieldset>
+        <button type="submit">Lanjutkan</button>
+        <div role="status" aria-live="polite"></div>
+      </form>
+    </main>
+  </body>
+</html>

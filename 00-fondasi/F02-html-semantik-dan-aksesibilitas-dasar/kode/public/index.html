@@ -1,0 +1,97 @@
+<!-- File: public/index.html -->
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab F02 · HTML Semantik &amp; Aksesibilitas</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <strong>AntreRapi · Demo A11y</strong>
+        <nav aria-label="Navigasi utama">
+          <ul class="nav-list">
+            <li><a href="#main-content">Pendaftaran</a></li>
+            <li><a href="#panduan-ringkas">Panduan</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container" tabindex="-1">
+      <h1>Registrasi Pelanggan Outlet</h1>
+      <p>Gunakan tombol Tab, Shift+Tab, dan Enter untuk menguji navigasi keyboard tanpa mouse.</p>
+
+      <section aria-labelledby="heading-form">
+        <h2 id="heading-form">Formulir Reservasi Aksesibel</h2>
+
+        <form id="booking-form" novalidate>
+          <fieldset>
+            <legend>Data Pelanggan</legend>
+
+            <div class="field">
+              <label for="customer-name">Nama lengkap</label>
+              <input
+                id="customer-name"
+                name="customerName"
+                type="text"
+                autocomplete="name"
+                required
+                aria-describedby="customer-name-hint customer-name-error"
+              />
+              <small id="customer-name-hint">Sesuai nama panggilan pada konfirmasi WhatsApp.</small>
+              <p id="customer-name-error" class="error-text" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="customer-email">Email konfirmasi</label>
+              <input
+                id="customer-email"
+                name="customerEmail"
+                type="email"
+                autocomplete="email"
+                required
+                aria-describedby="customer-email-error"
+              />
+              <p id="customer-email-error" class="error-text" hidden></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Pilihan Layanan</legend>
+            <div class="field">
+              <label for="service-code">Layanan</label>
+              <select id="service-code" name="serviceCode">
+                <option value="POTONG-RAMBUT">Potong Rambut (45 menit)</option>
+                <option value="CREAMBATH">Creambath Herbal (60 menit)</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Kirim Reservasi</button>
+            <button type="reset" class="btn-secondary">Reset Isian</button>
+          </div>
+
+          <div id="form-status" class="status-box" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <aside id="panduan-ringkas" aria-labelledby="heading-panduan">
+        <h2 id="heading-panduan">Ringkasan Semantik</h2>
+        <h3>Mengapa Landmark Penting</h3>
+        <p>Screen reader melompat langsung ke landmark <code>&lt;main&gt;</code> atau <code>&lt;nav&gt;</code> tanpa membaca ulang seluruh header.</p>
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24'%3E%3Crect width='64' height='24' rx='4' fill='%230f172a'/%3E%3C/svg%3E" alt="" width="64" height="24" />
+      </aside>
+    </main>
+
+    <footer class="container site-footer">
+      <p>PT Antre Rapi Nusantara · Contoh edukasi aksesibilitas WCAG 2.2 AA.</p>
+    </footer>
+  </body>
+</html>

@@ -7,13 +7,13 @@
 
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
-| 00 · Fondasi bersama | 16 | 0 | 0 | 16 |
+| 00 · Fondasi bersama | 16 | 4 | 0 | 12 |
 | 01 · Track React | 31 | 0 | 1 | 30 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 0 | 4 | 121 |
+| **Total** | 125 | 4 | 4 | 117 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -35,13 +35,13 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ## 00 · Fondasi bersama · Fase 1
 
-- **[F01 · Cara kerja browser, HTTP & web platform](00-fondasi/F01-cara-kerja-browser-http-dan-web-platform/README.md)** · 4 jam · Belum ditulis
+- **[F01 · Cara kerja browser, HTTP & web platform](00-fondasi/F01-cara-kerja-browser-http-dan-web-platform/README.md)** · 4 jam · Selesai
   - Arsitektur proses browser (Browser, Renderer, Network, GPU) · HTTP/1.1, HTTP/2, HTTP/3, status code, header, dan caching browser · Same-Origin Policy, CORS preflight, serta Cookies vs Web Storage · Critical Rendering Path: DOM, CSSOM, Render Tree, Layout, Paint, dan Composite
-- **[F02 · HTML semantik & aksesibilitas dasar](00-fondasi/F02-html-semantik-dan-aksesibilitas-dasar/README.md)** · 4 jam · Belum ditulis
+- **[F02 · HTML semantik & aksesibilitas dasar](00-fondasi/F02-html-semantik-dan-aksesibilitas-dasar/README.md)** · 4 jam · Selesai
   - Landmark HTML5 (main, nav, header, footer, article, section) dan struktur heading · Elemen interaktif native (button vs a vs div) dan keyboard navigation (Tab, Enter, Escape) · Form semantik (label, fieldset, autocomplete, aria-invalid, aria-describedby) · Pengantar WCAG 2.2 AA, alt text bermakna, dan ARIA live region untuk status dinamis
-- **[F03 · CSS modern: Box Model, Flexbox & Grid](00-fondasi/F03-css-modern-box-model-flexbox-dan-grid/README.md)** · 5 jam · Belum ditulis
+- **[F03 · CSS modern: Box Model, Flexbox & Grid](00-fondasi/F03-css-modern-box-model-flexbox-dan-grid/README.md)** · 5 jam · Selesai
   - Box model (border-box), margin collapse, dan satuan responsif (rem, %, dvh, clamp) · Positioning, Stacking Context, dan jebakan z-index · Flexbox untuk layout satu dimensi dan alignment presisi · CSS Grid dua dimensi (repeat, minmax, subgrid) untuk layout halaman tanpa framework CSS
-- **[F04 · CSS arsitektur: Custom Properties, @layer & Container Query](00-fondasi/F04-css-arsitektur-custom-properties-layer-dan-container-query/README.md)** · 4 jam · Belum ditulis
+- **[F04 · CSS arsitektur: Custom Properties, @layer & Container Query](00-fondasi/F04-css-arsitektur-custom-properties-layer-dan-container-query/README.md)** · 4 jam · Selesai
   - Specificity, inheritance, dan Cascade Layers (@layer) untuk mencegah perang !important · CSS Custom Properties untuk design tokens (warna, spacing, dark/light theme) · Container Queries (@container) dan selector :has() untuk komponen adaptif · Animasi aman 60fps berbasis transform dan opacity pada GPU compositor layer
 - **[F05 · Terminal, Git & GitHub workflow](00-fondasi/F05-terminal-git-dan-github-workflow/README.md)** · 3 jam · Belum ditulis
   - Navigasi PowerShell dan bash, path relatif vs absolut, environment variable · Git staging, commit, branch, merge vs rebase, dan menyelesaikan conflict · Pull request, code review, dan Conventional Commits · .gitignore, .gitattributes (LF vs CRLF di Windows) untuk project frontend

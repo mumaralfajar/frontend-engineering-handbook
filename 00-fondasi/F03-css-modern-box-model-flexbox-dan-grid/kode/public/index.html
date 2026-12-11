@@ -1,0 +1,84 @@
+<!-- File: public/index.html -->
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab F03 · CSS Modern: Box Model, Flexbox &amp; Grid</title>
+  <link rel="stylesheet" href="/layout.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="shell-header">
+      <div class="toolbar" role="region" aria-label="Toolbar proyek">
+        <strong class="toolbar__title">
+          Dasbor Rekap Tagihan &amp; Laporan Infrastruktur Wilayah Jawa Barat Semester II
+        </strong>
+        <nav class="toolbar__actions" aria-label="Menu cepat">
+          <a href="#grid-demo">Grid &amp; Subgrid</a>
+          <a href="#stacking-demo">Stacking Context</a>
+        </nav>
+      </div>
+    </header>
+
+    <aside class="shell-sidebar" aria-label="Ringkasan metrik">
+      <h2>Prinsip Inti</h2>
+      <ul class="summary-list">
+        <li><code>box-sizing: border-box</code></li>
+        <li><code>100dvh</code> dengan fallback <code>100vh</code></li>
+        <li>Flexbox <code>min-width: 0</code></li>
+        <li>CSS Grid + <code>subgrid</code></li>
+      </ul>
+    </aside>
+
+    <main class="shell-main">
+      <section class="hero">
+        <h1>Tipografi Fluid dengan <code>clamp()</code></h1>
+        <p>
+          Geser ukuran viewport browser Anda: heading di atas menyesuaikan ukuran
+          halus antara <code>1.25rem</code> hingga <code>2.25rem</code> tanpa media query tambahan.
+        </p>
+      </section>
+
+      <section id="grid-demo" class="section-block">
+        <h2>Grid Responsif + Subgrid Baris Kartu</h2>
+        <div class="card-grid">
+          <article class="metric-card">
+            <h3>Layanan Autentikasi</h3>
+            <p>Uptime 99,98% selama 30 hari terakhir pada klaster utama.</p>
+            <footer class="metric-card__footer">Status: Normal</footer>
+          </article>
+          <article class="metric-card">
+            <h3>Gerbang Pembayaran QRIS Nasional &amp; Settlement Harian</h3>
+            <p>
+              Paragraf kartu tengah ini sengaja dibuat jauh lebih panjang untuk menunjukkan
+              bagaimana subgrid menyelaraskan posisi judul dan footer antarkartu dalam baris yang sama.
+            </p>
+            <footer class="metric-card__footer">Status: Terpantau</footer>
+          </article>
+          <article class="metric-card">
+            <h3>Antrean Notifikasi</h3>
+            <p>Latensi p95 di bawah 120 ms.</p>
+            <footer class="metric-card__footer">Status: Normal</footer>
+          </article>
+        </div>
+      </section>
+
+      <section id="stacking-demo" class="section-block">
+        <h2>Demo Jebakan Stacking Context</h2>
+        <div class="stacking-stage">
+          <div class="trapped-parent">
+            <span class="badge-note">Induk punya <code>transform: translateZ(0)</code> dan <code>z-index: 1</code></span>
+            <div class="tooltip-trapped">Tooltip z-index: 9999 (terkunci di bawah!)</div>
+          </div>
+          <div class="competing-header">Header Tetangga (z-index: 10)</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell-footer">
+      <small>Modul F03 · Frontend Engineering Handbook · Node.js static server</small>
+    </footer>
+  </div>
+</body>
+</html>

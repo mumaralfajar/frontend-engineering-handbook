@@ -30,7 +30,7 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## Daftar huruf
 
-[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [R](#r) · [S](#s) · [T](#t) · [V](#v) · [W](#w) · [X](#x) · [Z](#z) · [Istilah domain dan regulasi Indonesia](#istilah-domain-dan-regulasi-indonesia)
+[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [V](#v) · [W](#w) · [X](#x) · [Z](#z) · [Istilah domain dan regulasi Indonesia](#istilah-domain-dan-regulasi-indonesia)
 
 ---
 
@@ -84,6 +84,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="biome"></a>**Biome** — Toolchain terpadu berbahasa Rust untuk memformat (formatter) dan memeriksa aturan kode (linter) JavaScript/TypeScript/CSS dengan eksekusi cepat sebagai alternatif gabungan ESLint dan Prettier.
 
+<a id="box-model"></a>**Box model** — Model geometris CSS yang memandang setiap elemen sebagai kotak empat lapis dari dalam ke luar (content, padding, border, margin); menggunakan `box-sizing: border-box` agar lebar deklaratif mencakup padding dan border.
+
+- Lihat juga: [Margin collapse](#margin-collapse), [Layout / Reflow](#layout-reflow)
+
 <a id="branded-type"></a>**Branded type** — Teknik tipe nominal di TypeScript (`string & { readonly __brand: unique symbol }`) tanpa overhead runtime untuk mencegah tertukarnya dua ID bertipe sama (`CustomerId` vs `AccountId`).
 
 <a id="brotli"></a>**Brotli** — Algoritma kompresi HTTP modern yang umumnya menghasilkan file bundle JavaScript dan CSS statis lebih kecil dibanding Gzip saat disajikan oleh CDN atau reverse proxy Nginx.
@@ -102,6 +106,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="cache-components"></a>**Cache Components** — Model caching opt-in Next.js 16 (`cacheComponents: true` di `next.config.ts`) dengan direktif `"use cache"` di level file, komponen, atau fungsi, disertai tagging eksplisit (`cacheTag`, `revalidateTag`, `updateTag`).
 
 - Lihat juga: [ISR](#isr), [PPR](#ppr)
+
+<a id="cache-control"></a>**Cache-Control** — Header HTTP yang mengatur siapa boleh menyimpan salinan respons (browser atau CDN lewat `public`/`private`) dan berapa lama konten dianggap fresh (`max-age`, `s-maxage`, `stale-while-revalidate`, `no-store`).
+
+- Lihat juga: [ETag](#etag), [Vary header](#vary-header)
 
 <a id="call-stack"></a>**Call stack** — Struktur data LIFO di engine JavaScript yang mencatat konteks eksekusi fungsi sinkron yang sedang berjalan.
 
@@ -174,6 +182,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="csrf"></a>**CSRF** (Cross-Site Request Forgery) — Serangan di mana situs pihak ketiga memaksa browser korban mengirim request membawa cookie sesi yang sedang aktif ke situs target.
 
+<a id="css-custom-properties"></a>**CSS Custom Properties** — Variabel CSS dinamis (`--nama-token`) yang mewarisi nilai sepanjang pohon DOM saat runtime dan dapat diubah secara instan tanpa kompilasi ulang, ideal untuk sistem design tokens Light/Dark theme.
+
+- Lihat juga: [Cascade layers](#cascade-layers), [Design tokens](#design-tokens)
+
+<a id="css-grid"></a>**CSS Grid** (`display: grid`) — Sistem tata letak CSS dua dimensi untuk mengontrol baris dan kolom bersamaan, mendukung `grid-template-areas`, ukuran responsif `minmax()`, serta pelurusan baris turunan lewat Subgrid.
+
+- Lihat juga: [Flexbox](#flexbox), [Subgrid](#subgrid)
+
 ---
 
 <a id="d"></a>
@@ -229,6 +245,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Tree-shaking](#tree-shaking)
 
+<a id="etag"></a>**ETag** (Entity Tag) — Identifier versi respons HTTP (umumnya hash isi konten) untuk validasi bersyarat via header `If-None-Match`; mengembalikan `304 Not Modified` tanpa payload penuh bila konten belum berubah.
+
+- Lihat juga: [Cache-Control](#cache-control), [Vary header](#vary-header)
+
 <a id="event-loop"></a>**Event loop** — Mekanisme penjadwalan runtime JavaScript yang mengoordinasikan Call Stack, Web APIs, Microtask Queue, Macrotask Queue, dan Render Frame.
 
 - Lihat juga: [Call stack](#call-stack), [Microtask queue](#microtask-queue), [Macrotask](#macrotask)
@@ -257,6 +277,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [App Router](#app-router)
 
+<a id="flexbox"></a>**Flexbox** (`display: flex`) — Sistem tata letak CSS satu dimensi untuk mendistribusikan item sepanjang sumbu utama (`row` atau `column`) beserta kontrol penyusutan, peregangan, `gap`, serta penataan `min-width: 0` untuk pemotongan teks elipsis.
+
+- Lihat juga: [CSS Grid](#css-grid), [Box model](#box-model)
+
 <a id="focus-trap"></a>**Focus trap** — Mekanisme aksesibilitas yang menahan fokus keyboard `Tab` tetap berputar di dalam modal dialog yang terbuka sampai dialog ditutup.
 
 - Lihat juga: [ARIA](#aria), [WCAG](#wcag)
@@ -280,6 +304,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="hot-observable"></a>**Hot observable** — Observable yang memancarkan event secara independen dari subscriber dan membagikannya ke banyak pendengar (misalnya `Subject` atau `fromEvent`).
 
 - Lihat juga: [Cold observable](#cold-observable)
+
+<a id="http-2"></a>**HTTP/2** — Versi protokol HTTP di atas satu koneksi TCP yang mendukung multiplexing request/respons secara bersamaan untuk mengurangi head-of-line blocking pada level aplikasi.
+
+- Lihat juga: [HTTP/3](#http-3), [QUIC](#quic)
+
+<a id="http-3"></a>**HTTP/3** — Evolusi standar HTTP yang berjalan di atas protokol transpor QUIC (berbasis UDP), menghilangkan head-of-line blocking di lapisan TCP serta mempercepat handshake TLS pada jaringan mobile.
+
+- Lihat juga: [HTTP/2](#http-2), [QUIC](#quic)
 
 <a id="httponly-cookie"></a>**HttpOnly cookie** — Cookie yang ditandai tidak dapat dibaca oleh `document.cookie` dari JavaScript browser, melindunginya dari pencurian melalui serangan XSS.
 
@@ -331,6 +363,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## L
 
+<a id="landmark-html"></a>**Landmark HTML** — Elemen struktural HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<aside>`, `<footer>`) yang menandai wilayah semantik halaman sehingga screen reader dapat melompat langsung antar-bagian (`<section>` baru menjadi region landmark bila memiliki nama aksesibel seperti `aria-labelledby` atau `aria-label`).
+
+- Lihat juga: [Semantic HTML](#semantic-html), [Skip link](#skip-link), [WCAG](#wcag)
+
 <a id="layout-reflow"></a>**Layout / Reflow** — Tahap browser rendering pipeline yang menghitung ulang geometri dan posisi elemen di layar; paling mahal bila terpicu berulang kali (layout thrashing).
 
 - Lihat juga: [CRP](#crp), [Composite](#composite)
@@ -352,6 +388,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="macrotask"></a>**Macrotask / Task queue** — Antrean tugas asinkron seperti `setTimeout`, `setInterval`, dan event I/O yang dijalankan satu per satu di setiap siklus Event Loop.
 
 - Lihat juga: [Event loop](#event-loop), [Microtask queue](#microtask-queue)
+
+<a id="margin-collapse"></a>**Margin collapse** — Perilaku alur blok normal CSS ketika dua margin vertikal bertemu dan bergabung menjadi satu nilai jarak (mengambil nilai maksimum jika sama-sama positif), namun tidak terjadi di dalam Flex, Grid, atau `flow-root`.
+
+- Lihat juga: [Box model](#box-model), [Flexbox](#flexbox), [CSS Grid](#css-grid)
 
 <a id="memoization"></a>**Memoization** — Teknik menyimpan hasil kalkulasi mahal atau hasil render komponen agar tidak dihitung ulang selama input atau dependensinya tidak berubah.
 
@@ -425,11 +465,29 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="playwright"></a>**Playwright** — Framework end-to-end testing lintas browser (Chromium, Firefox, WebKit) dengan auto-waiting bawaan, eksekusi paralel, network mocking deterministik, serta visual snapshot.
 
+<a id="prefers-reduced-motion"></a>**prefers-reduced-motion** — Media query aksesibilitas (`@media (prefers-reduced-motion: reduce)`) untuk mematikan atau menenangkan animasi CSS/JavaScript saat pengguna menyalakan opsi kurangi gerak pada sistem operasi karena sensitivitas vestibular.
+
+- Lihat juga: [Composite](#composite), [WCAG](#wcag)
+
+<a id="preflight-request"></a>**Preflight request** — Request HTTP `OPTIONS` otomatis yang dikirim browser sebelum request lintas origin non-sederhana untuk memeriksa izin method dan header via kebijakan CORS server.
+
+- Lihat juga: [CORS](#cors), [SOP](#sop)
+
 <a id="proxy-nextjs"></a>**Proxy (Next.js `proxy.ts`)** — Konvensi baru sejak Next.js 16 (menggantikan `middleware.ts`) yang mencegat request sebelum routing atau rendering untuk redirect optimistik, rewrite, dan injeksi header seperti CSP nonce tanpa menaruh logika caching di dalamnya.
 
 - Lihat juga: [App Router](#app-router), [Data Access Layer](#data-access-layer)
 
 <a id="pure-function"></a>**Pure function** — Fungsi deterministik tanpa efek samping; input yang sama selalu menghasilkan output yang sama.
+
+---
+
+<a id="q"></a>
+
+## Q
+
+<a id="quic"></a>**QUIC** — Protokol transpor modern berbasis UDP dengan enkripsi TLS 1.3 terintegrasi yang menjadi fondasi HTTP/3 untuk menurunkan latensi koneksi dan menangani pergantian jaringan mobile lebih cepat dibanding TCP klasik.
+
+- Lihat juga: [HTTP/3](#http-3), [HTTP/2](#http-2)
 
 ---
 
@@ -457,6 +515,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Immutability](#immutability)
 
+<a id="relative-luminance"></a>**Relative luminance** — Ukuran matematis kecerahan terlinearisasi dari warna sRGB pada skala `0` (hitam mutlak) hingga `1` (putih mutlak) yang menjadi dasar rumus rasio kontras WCAG 2.2.
+
+- Lihat juga: [WCAG](#wcag)
+
+<a id="render-tree"></a>**Render tree** — Pohon struktur gabungan DOM dan CSSOM berisi node visual yang benar-benar tampil di layar (mengecualikan node `display: none` atau `<head>`) sebelum tahap Layout dan Paint berjalan.
+
+- Lihat juga: [CRP](#crp), [Layout / Reflow](#layout-reflow)
+
 <a id="rolldown"></a>**Rolldown** — Bundler JavaScript/TypeScript modern berbahasa Rust (bagian dari ekosistem VoidZero/Oxc) yang menggerakkan bundling production maupun pre-bundling pada Vite 8 menggantikan peran Rollup dan esbuild.
 
 - Lihat juga: [Vite](#vite), [esbuild](#esbuild)
@@ -483,6 +549,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [CORS](#cors)
 
+<a id="semantic-html"></a>**Semantic HTML** — Praktik memilih tag HTML berdasarkan makna serta peran aksesibilitasnya (`<button>`, `<a href>`, `<fieldset>`, `<label>`) alih-alih menyalahgunakan `<div>` atau `<span>` generik untuk kontrol interaktif.
+
+- Lihat juga: [Landmark HTML](#landmark-html), [WCAG](#wcag)
+
 <a id="server-actions"></a>**Server Actions** — Fitur React 19 (`"use server"`) yang dipakai luas di Next.js App Router untuk mengeksekusi mutasi server dari form atau event client. Karena diekspos sebagai HTTP POST endpoint publik, setiap Server Action wajib memvalidasi ulang sesi, otorisasi, dan skema input di server.
 
 - Lihat juga: [Data Access Layer](#data-access-layer), [RSC](#rsc)
@@ -507,10 +577,26 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="single-flight-queue"></a>**Single-flight queue** — Pola memastikan hanya satu panggilan refresh token (atau fetch identik) yang berjalan pada satu waktu sementara pemanggil paralel lain menunggu hasil yang sama.
 
+<a id="site-isolation"></a>**Site isolation** — Arsitektur keamanan browser modern yang memisahkan eksekusi memori dan proses per origin (situs) ke proses OS terpisah untuk memblokir kebocoran data lintas situs akibat eksploitasi script atau side-channel.
+
+- Lihat juga: [SOP](#sop), [CRP](#crp)
+
+<a id="skip-link"></a>**Skip link** — Tautan tersembunyi secara visual di awal `<body>` yang tampil saat menerima fokus keyboard (`Tab`) agar pengguna tanpa mouse dapat melompat langsung melewati blok navigasi menuju `<main>`.
+
+- Lihat juga: [Landmark HTML](#landmark-html), [Tabindex](#tabindex)
+
+<a id="specificity"></a>**Specificity** — Bobot tiga komponen `(ID, class/atribut/pseudo-class, elemen/pseudo-element)` yang menentukan pemenang aturan CSS ketika deklarasi berada pada asal dan `@layer` yang sama; `:where()` selalu berbobot nol.
+
+- Lihat juga: [Cascade layers](#cascade-layers), [Design tokens](#design-tokens)
+
 <a id="ssr"></a>**SSR** (Server-Side Rendering) — Me-render komponen UI di server menjadi HTML lengkap sebelum dikirim ke browser untuk mempercepat LCP awal dan meningkatkan SEO.
 
 - Di tiga framework: React (Vite): tidak aktif default (CSR murni); Next.js: aktif default di App Router (`RSC` + HTML streaming); Angular: didukung lewat `@angular/ssr` (Hybrid Rendering dengan Server/Prerender/Client per route).
 - Lihat juga: [CSR](#csr), [Hydration](#hydration), [Streaming SSR / Suspense](#streaming-ssr)
+
+<a id="stacking-context"></a>**Stacking context** — Konteks pengurutan lapis 3D elemen HTML di sepanjang sumbu-Z tempat nilai `z-index` dievaluasi; dipicu tidak hanya oleh `position + z-index`, melainkan juga `position: fixed/sticky`, `opacity < 1`, `transform`, `filter`, dan `isolation: isolate`.
+
+- Lihat juga: [CRP](#crp), [Composite](#composite)
 
 <a id="stale-closure"></a>**Stale closure** — Bug ketika fungsi callback menangkap variabel state dari siklus render lama sehingga membaca nilai usang saat dieksekusi belakangan.
 
@@ -530,11 +616,19 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Immutability](#immutability), [Referential equality](#referential-equality)
 
+<a id="subgrid"></a>**Subgrid** — Nilai `grid-template-rows: subgrid` atau `grid-template-columns: subgrid` agar item grid bersarang mewarisi garis lintasan grid induknya sehingga judul maupun footer beberapa kartu sejajar lurus.
+
+- Lihat juga: [CSS Grid](#css-grid)
+
 ---
 
 <a id="t"></a>
 
 ## T
+
+<a id="tabindex"></a>**Tabindex** — Atribut HTML pengatur keikutsertaan elemen pada navigasi keyboard `Tab` (`0` = urutan alami, `-1` = dapat difokuskan via `el.focus()`, angka positif = anti-pattern perusak urutan).
+
+- Lihat juga: [Skip link](#skip-link), [Focus trap](#focus-trap)
 
 <a id="tanstack-query"></a>**TanStack Query** — Library manajemen server state deklaratif untuk caching, deduplikasi request, background refetch, dan optimistic rollback pada aplikasi SPA maupun hybrid.
 
@@ -563,6 +657,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="v"></a>
 
 ## V
+
+<a id="vary-header"></a>**Vary header** — Header respons HTTP (misalnya `Vary: Origin, Accept-Encoding`) yang memberi tahu browser dan CDN daftar header request penentu variasi salinan cache agar respons CORS atau terkompresi tidak salah tertukar antar-klien.
+
+- Lihat juga: [Cache-Control](#cache-control), [CORS](#cors), [ETag](#etag)
 
 <a id="view-encapsulation"></a>**ViewEncapsulation** — Fitur Angular (`Emulated`, `None`, `ShadowDom`) yang mengisolasi aturan CSS komponen agar tidak bocor ke komponen lain.
 

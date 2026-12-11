@@ -1,0 +1,53 @@
+<!-- File: public/index.html -->
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab F04 · CSS Arsitektur: Custom Properties, @layer &amp; Container Query</title>
+  <link rel="stylesheet" href="/architecture.css" />
+  <script type="module" src="/theme.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Lab Arsitektur CSS F04</h1>
+    <button id="theme-toggle" type="button" class="btn u-pill">Ganti ke Tema Gelap</button>
+  </header>
+
+  <main class="workspace">
+    <section aria-labelledby="layer-heading">
+      <h2 id="layer-heading">1. Cascade Layers (<code>@layer</code>) tanpa <code>!important</code></h2>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary">Tombol Components Layer</button>
+        <button type="button" class="btn btn-primary u-danger">Menang oleh Utilities Layer</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="container-heading">
+      <h2 id="container-heading">2. Komponen Adaptif dengan <code>@container</code></h2>
+      <div class="controls">
+        <label for="slot-width">Lebar slot kontainer (<span id="slot-width-label">640</span> px):</label>
+        <input id="slot-width" type="range" min="260" max="760" value="640" />
+      </div>
+      <div id="adaptive-slot" class="card-slot" style="max-width: 640px;">
+        <article class="profile-card">
+          <div class="profile-card__badge" aria-hidden="true">AR</div>
+          <div class="profile-card__body">
+            <h3>Outlet AntreRapi Kemang</h3>
+            <p>Layout kartu beralih horizontal saat lebar wadah >= 34rem tanpa memeriksa lebar layar!</p>
+          </div>
+          <button type="button" class="btn btn-primary">Kelola</button>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="has-heading">
+      <h2 id="has-heading">3. State Parent dengan <code>:has()</code> murni</h2>
+      <label class="consent-box">
+        <input type="checkbox" />
+        <span>Saya menyetujui kebijakan layanan (border kartu berubah memakai <code>:has(:checked)</code>)</span>
+      </label>
+    </section>
+  </main>
+</body>
+</html>

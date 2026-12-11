@@ -1,0 +1,13 @@
+{
+  "name": "belajar-f01-browser-http",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/lab-servers.mjs",
+    "test": "node --test"
+  }
+}

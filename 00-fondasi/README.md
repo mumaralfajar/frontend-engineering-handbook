@@ -7,10 +7,10 @@ Konsep web lintas framework yang dipelajari sekali untuk ketiga track: browser d
 
 | # | Modul | Estimasi | Status |
 |---|---|---|---|
-| F01 | [Cara kerja browser, HTTP & web platform](F01-cara-kerja-browser-http-dan-web-platform/README.md) | 4 jam | Belum ditulis |
-| F02 | [HTML semantik & aksesibilitas dasar](F02-html-semantik-dan-aksesibilitas-dasar/README.md) | 4 jam | Belum ditulis |
-| F03 | [CSS modern: Box Model, Flexbox & Grid](F03-css-modern-box-model-flexbox-dan-grid/README.md) | 5 jam | Belum ditulis |
-| F04 | [CSS arsitektur: Custom Properties, @layer & Container Query](F04-css-arsitektur-custom-properties-layer-dan-container-query/README.md) | 4 jam | Belum ditulis |
+| F01 | [Cara kerja browser, HTTP & web platform](F01-cara-kerja-browser-http-dan-web-platform/README.md) | 4 jam | Selesai |
+| F02 | [HTML semantik & aksesibilitas dasar](F02-html-semantik-dan-aksesibilitas-dasar/README.md) | 4 jam | Selesai |
+| F03 | [CSS modern: Box Model, Flexbox & Grid](F03-css-modern-box-model-flexbox-dan-grid/README.md) | 5 jam | Selesai |
+| F04 | [CSS arsitektur: Custom Properties, @layer & Container Query](F04-css-arsitektur-custom-properties-layer-dan-container-query/README.md) | 4 jam | Selesai |
 | F05 | [Terminal, Git & GitHub workflow](F05-terminal-git-dan-github-workflow/README.md) | 3 jam | Belum ditulis |
 | F06 | [JavaScript 1: variabel, fungsi, closure & scope](F06-javascript-1-variabel-fungsi-closure-dan-scope/README.md) | 4 jam | Belum ditulis |
 | F07 | [JavaScript 2: object, array, immutability & prototipe](F07-javascript-2-object-array-immutability-dan-prototipe/README.md) | 4 jam | Belum ditulis |

@@ -1,0 +1,26 @@
+/* File: src/tokens.css */
+:root {
+  --raw-slate-50: #f8fafc;
+  --raw-slate-900: #0f172a;
+  --raw-slate-800: #1e293b;
+  --raw-slate-100: #f1f5f9;
+  --raw-teal-700: #0f766e;
+  --raw-teal-400: #2dd4bf;
+}
+
+:root,
+[data-theme="light"] {
+  --surface-page: var(--raw-slate-50);
+  --surface-card: #ffffff;
+  --ink-primary: var(--raw-slate-900);
+  --action-bg: var(--raw-teal-700);
+  --action-ink: #ffffff;
+}
+
+[data-theme="dark"] {
+  --surface-page: var(--raw-slate-900);
+  --surface-card: var(--raw-slate-800);
+  --ink-primary: var(--raw-slate-100);
+  --action-bg: var(--raw-teal-400);
+  --action-ink: var(--raw-slate-900);
+}

@@ -1,0 +1,35 @@
+/* File: src/refactored.css */
+@layer reset, tokens, base, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+}
+
+@layer tokens {
+  :root {
+    --btn-bg: #0f766e;
+    --btn-fg: #ffffff;
+    --danger-bg: #b91c1c;
+  }
+}
+
+@layer base {
+  button {
+    font: inherit;
+    border: 0;
+  }
+}
+
+@layer components {
+  #app .panel .btn.btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    padding: 0.5rem 1rem;
+  }
+}
+
+@layer utilities {
+  .u-danger {
+    background: var(--danger-bg);
+  }
+}

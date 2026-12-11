@@ -1,0 +1,71 @@
+<!-- File: public/index.html -->
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab F01 · Browser, HTTP, CORS &amp; Caching</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+      button { padding: 0.5rem 0.9rem; margin: 0.25rem 0.5rem 0.25rem 0; cursor: pointer; }
+      pre { background: #111827; color: #f9fafb; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+      .box { transition: transform 200ms ease; display: inline-block; padding: 0.4rem 0.8rem; background: #e0f2fe; border-radius: 4px; }
+      .box.active { transform: translateX(24px); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Lab F01 · Browser, HTTP, CORS &amp; Critical Rendering Path</h1>
+      <p>Buka DevTools (Network) lalu klik tombol di bawah untuk mengamati ETag 304, preflight OPTIONS, dan HttpOnly cookie.</p>
+
+      <div>
+        <button id="btn-etag" type="button">1. Fetch Katalog (Uji ETag / 304)</button>
+        <button id="btn-preflight" type="button">2. POST Order (Uji Preflight OPTIONS)</button>
+        <button id="btn-session" type="button">3. Login Cookie (HttpOnly vs document.cookie)</button>
+        <button id="btn-anim" type="button">4. Animasi Compositor</button>
+      </div>
+
+      <p><span id="anim-target" class="box">Layer Compositor</span></p>
+      <pre id="output">Siap diuji.</pre>
+    </main>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const apiOrigin = params.get('api') || 'http://127.0.0.1:3102';
+      const out = document.getElementById('output');
+      let lastEtag = '';
+
+      document.getElementById('btn-etag').addEventListener('click', async () => {
+        const headers = lastEtag ? { 'If-None-Match': lastEtag } : {};
+        const res = await fetch(`${apiOrigin}/api/catalog`, { headers });
+        lastEtag = res.headers.get('etag') || lastEtag;
+        const body = res.status === 304 ? '(304 Not Modified · pakai cache lokal)' : await res.text();
+        out.textContent = `Status: ${res.status}\nETag: ${lastEtag}\nCache-Control: ${res.headers.get('cache-control')}\nBody: ${body}`;
+      });
+
+      document.getElementById('btn-preflight').addEventListener('click', async () => {
+        const res = await fetch(`${apiOrigin}/api/orders`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Idempotency-Key': crypto.randomUUID(),
+          },
+          body: JSON.stringify({ sku: 'NM-KOPI-01' }),
+        });
+        out.textContent = `POST Status: ${res.status}\nBody: ${await res.text()}`;
+      });
+
+      document.getElementById('btn-session').addEventListener('click', async () => {
+        const res = await fetch(`${apiOrigin}/api/session`, {
+          method: 'POST',
+          credentials: 'include',
+        });
+        out.textContent = `Session Status: ${res.status}\ndocument.cookie terbaca JS: "${document.cookie || '(kosong — terlindungi HttpOnly)'}"`;
+      });
+
+      document.getElementById('btn-anim').addEventListener('click', () => {
+        document.getElementById('anim-target').classList.toggle('active');
+      });
+    </script>
+  </body>
+</html>

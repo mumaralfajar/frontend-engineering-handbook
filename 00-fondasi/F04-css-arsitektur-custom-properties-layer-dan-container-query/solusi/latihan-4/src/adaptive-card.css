@@ -1,0 +1,39 @@
+/* File: src/adaptive-card.css */
+.card-host {
+  container-type: inline-size;
+  container-name: widget-box;
+}
+
+.adaptive-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.adaptive-card:hover {
+  transform: translateY(-2px);
+  opacity: 0.96;
+}
+
+.adaptive-card:has(input:invalid) {
+  border-color: #b91c1c;
+}
+
+@container widget-box (min-width: 32rem) {
+  .adaptive-card {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adaptive-card {
+    transition: none;
+  }
+
+  .adaptive-card:hover {
+    transform: none;
+  }
+}
