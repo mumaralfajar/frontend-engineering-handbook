@@ -1,21 +1,41 @@
-# OS files
+# ── Umum ────────────────────────────────
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Editors & IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Dependencies & Logs
-node_modules/
-npm-debug.log*
-pnpm-debug.log*
-yarn-error.log*
 *.log
-
-# Temp files
 *.tmp
-*.bak
+.env
+.env.*
+!.env.example
+
+# ── IDE ─────────────────────────────────
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.iml
+*.suo
+*.user
+*.swp
+
+# ── Node.js / Frontend Builds ───────────
+node_modules/
+dist/
+build/
+out/
+.next/
+.angular/
+.turbo/
+.vite/
+coverage/
+.pnpm-store/
+*.tsbuildinfo
+
+# ── Testing & Storybook ─────────────────
+playwright-report/
+test-results/
+blob-report/
+storybook-static/
+
+# ── Infra lokal ─────────────────────────
+infra/data/

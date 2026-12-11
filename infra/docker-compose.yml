@@ -1,0 +1,134 @@
+# Infrastruktur lokal OPSIONAL untuk modul Bagian III ke atas (Auth OIDC, Next.js BFF DB, Observability).
+# Modul 00-fondasi serta Bagian I–II berjalan 100% tanpa Docker memakai MSW 3 dan server mock lokal.
+#
+# HANYA UNTUK BELAJAR DI MESIN LOKAL. Kredensial default di berkas ini sengaja
+# sederhana dan tidak boleh dipakai di server yang bisa diakses orang lain.
+#
+# Port default sengaja digeser dari port backend-engineering-handbook agar kedua
+# stack infra dapat berjalan berdampingan tanpa bentrok.
+
+name: belajar-frontend
+
+x-restart: &restart
+  restart: unless-stopped
+
+networks:
+  frontend-net:
+    name: belajar-frontend-net
+
+volumes:
+  fe-postgres-data:
+  fe-redis-data:
+  fe-keycloak-data:
+  fe-mailpit-data:
+  fe-lgtm-data:
+
+services:
+  # PostgreSQL 19 untuk modul BFF/full-stack Next.js (Bagian VI / capstone opsional)
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg19-trixie
+    <<: *restart
+    profiles: [postgres, nextjs]
+    environment:
+      POSTGRES_USER: ${FE_POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${FE_POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${FE_POSTGRES_DB:-nusamarket}
+      TZ: UTC
+    ports:
+      - "${FE_POSTGRES_PORT:-55433}:5432"
+    volumes:
+      - fe-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [frontend-net]
+
+  # Redis 8 untuk cache/session/rate-limit modul Next.js & BFF opsional
+  redis:
+    image: redis:8.12.1-alpine
+    <<: *restart
+    profiles: [redis, nextjs]
+    environment:
+      REDIS_PASSWORD: ${FE_REDIS_PASSWORD:-redis}
+    command: ["redis-server", "--requirepass", "${FE_REDIS_PASSWORD:-redis}", "--appendonly", "yes"]
+    ports:
+      - "${FE_REDIS_PORT:-16379}:6379"
+    volumes:
+      - fe-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [frontend-net]
+
+  # Keycloak OIDC provider untuk modul Authentication & Security (Bagian III+)
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    <<: *restart
+    profiles: [keycloak, auth]
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${FE_KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${FE_KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    ports:
+      - "${FE_KEYCLOAK_PORT:-18180}:8080"
+    volumes:
+      - fe-keycloak-data:/opt/keycloak/data
+      - ./keycloak/realms:/opt/keycloak/data/import:ro
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+    networks: [frontend-net]
+
+  # Mailpit SMTP palsu untuk uji alur lupa password & email konfirmasi lokal
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    <<: *restart
+    profiles: [mail, auth]
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 2000
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+      TZ: UTC
+    ports:
+      - "${FE_MAILPIT_SMTP_PORT:-11025}:1025"
+      - "${FE_MAILPIT_UI_PORT:-18025}:8025"
+    volumes:
+      - fe-mailpit-data:/data
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks: [frontend-net]
+
+  # Grafana + OTel Collector + Prometheus + Loki + Tempo untuk observability RUM & traceparent
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.42.0
+    <<: *restart
+    profiles: [observability]
+    ports:
+      - "${FE_GRAFANA_PORT:-13300}:3000"
+      - "${FE_OTLP_GRPC_PORT:-14317}:4317"
+      - "${FE_OTLP_HTTP_PORT:-14318}:4318"
+      - "${FE_PROMETHEUS_PORT:-19090}:9090"
+    volumes:
+      - fe-lgtm-data:/data
+    networks: [frontend-net]

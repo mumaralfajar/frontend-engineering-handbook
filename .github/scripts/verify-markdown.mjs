@@ -7,6 +7,7 @@ const ROOT_DIR = path.resolve(SCRIPT_DIR, "../..");
 const IGNORED_DIRS = new Set([".git", "node_modules"]);
 const VALID_MERMAID_HEADER_RE =
   /^(?:(flowchart|graph)\s+(?:TB|TD|BT|RL|LR)\b|sequenceDiagram\b|stateDiagram(?:-v2)?\b|classDiagram\b|erDiagram\b|xychart-beta\b)/;
+const HEADING_RE = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 
 /**
  * Recursively collect all Markdown files under dir.
@@ -53,9 +54,28 @@ function stripInlineCodeSpans(line) {
   return line.replace(/(`+)([\s\S]*?)\1/g, "");
 }
 
+/**
+ * Compute GitHub Flavored Markdown heading slug.
+ */
+function githubSlug(rawHeading) {
+  return rawHeading
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/[*_~]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}_\-\s]/gu, "")
+    .replace(/\s/g, "-");
+}
+
 const files = collectMarkdownFiles(ROOT_DIR);
 const errors = [];
+const fileData = [];
+const anchorsByRel = new Map();
 
+// Pass 1: parse code fences, Mermaid diagrams, placeholders, and collect heading/HTML anchors.
 for (const filePath of files) {
   const relFile = path.relative(ROOT_DIR, filePath).replace(/\\/g, "/");
   const normalized = fs.readFileSync(filePath, "utf8").replace(/\r\n/g, "\n");
@@ -70,6 +90,8 @@ for (const filePath of files) {
   let mermaidValidHeader = false;
   let inMermaidFrontmatter = false;
   const nonFenceLines = [];
+  const anchors = new Set();
+  const slugCounts = new Map();
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
@@ -97,6 +119,22 @@ for (const filePath of files) {
       if (/\b(TODO|TBD)\b/.test(line)) {
         errors.push(`${relFile}:${lineNo} contains placeholder TODO/TBD`);
       }
+
+      const lineNoCode = stripInlineCodeSpans(line);
+      for (const m of lineNoCode.matchAll(/<a\s+(?:id|name)=["']([^"']+)["'][^>]*>/gi)) {
+        anchors.add(m[1]);
+      }
+
+      const headingMatch = line.match(HEADING_RE);
+      if (headingMatch) {
+        const base = githubSlug(headingMatch[2]);
+        if (base) {
+          const seen = slugCounts.get(base) ?? 0;
+          slugCounts.set(base, seen + 1);
+          anchors.add(seen === 0 ? base : `${base}-${seen}`);
+        }
+      }
+
       nonFenceLines.push({ lineNo, line });
       continue;
     }
@@ -133,25 +171,47 @@ for (const filePath of files) {
     errors.push(`${relFile}: unclosed fenced code block at EOF`);
   }
 
-  // Verify relative Markdown links outside fenced code blocks and inline code spans
+  anchorsByRel.set(relFile, anchors);
+  fileData.push({ filePath, relFile, nonFenceLines });
+}
+
+// Pass 2: verify relative Markdown links and #fragment anchors outside fenced code blocks and inline code spans
+// (Skip _template/ because template relative paths match modul depth rather than _template/)
+for (const { filePath, relFile, nonFenceLines } of fileData) {
+  if (relFile.startsWith("_template/")) continue;
+
   for (const { lineNo, line } of nonFenceLines) {
     const cleanLine = stripInlineCodeSpans(line);
     const linkPattern = /\]\(\s*([^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
     let match;
     while ((match = linkPattern.exec(cleanLine)) !== null) {
       const rawTarget = match[1].trim().replace(/^<|>$/g, "");
-      if (
-        !rawTarget ||
-        rawTarget.startsWith("#") ||
-        /^(https?:|mailto:|file:|data:)/i.test(rawTarget)
-      ) {
+      if (!rawTarget || /^(https?:|mailto:|file:|data:)/i.test(rawTarget)) {
         continue;
       }
 
-      let targetPathPart = rawTarget.split(/[?#]/)[0];
+      if (rawTarget.startsWith("#")) {
+        let fragment = rawTarget.slice(1);
+        try {
+          fragment = decodeURIComponent(fragment);
+        } catch {
+          // Keep raw if malformed percent encoding
+        }
+        const selfAnchors = anchorsByRel.get(relFile);
+        if (!selfAnchors || !selfAnchors.has(fragment)) {
+          errors.push(`${relFile}:${lineNo} broken internal anchor -> ${rawTarget}`);
+        }
+        continue;
+      }
+
+      const hashIdx = rawTarget.indexOf("#");
+      const rawPathWithQuery = hashIdx >= 0 ? rawTarget.slice(0, hashIdx) : rawTarget;
+      let fragment = hashIdx >= 0 ? rawTarget.slice(hashIdx + 1) : "";
+      let targetPathPart = rawPathWithQuery.split("?")[0];
       if (!targetPathPart) continue;
       try {
         targetPathPart = decodeURIComponent(targetPathPart);
+        if (fragment) fragment = decodeURIComponent(fragment);
       } catch {
         // Keep raw if malformed percent encoding so check fails cleanly
       }
@@ -162,6 +222,15 @@ for (const filePath of files) {
 
       if (!existsCaseSensitive(resolved)) {
         errors.push(`${relFile}:${lineNo} broken relative link -> ${rawTarget}`);
+        continue;
+      }
+
+      if (fragment && resolved.endsWith(".md")) {
+        const targetRel = path.relative(ROOT_DIR, resolved).replace(/\\/g, "/");
+        const targetAnchors = anchorsByRel.get(targetRel);
+        if (targetAnchors && !targetAnchors.has(fragment)) {
+          errors.push(`${relFile}:${lineNo} broken relative anchor -> ${rawTarget}`);
+        }
       }
     }
   }
@@ -176,4 +245,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log("All relative links, code fences, Mermaid diagrams, and placeholders verified OK.");
+console.log("All relative links, anchors, code fences, Mermaid diagrams, and placeholders verified OK.");
