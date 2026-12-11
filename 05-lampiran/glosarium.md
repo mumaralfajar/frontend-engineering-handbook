@@ -30,7 +30,7 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## Daftar huruf
 
-[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [V](#v) · [W](#w) · [X](#x) · [Z](#z) · [Istilah domain dan regulasi Indonesia](#istilah-domain-dan-regulasi-indonesia)
+[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [V](#v) · [W](#w) · [X](#x) · [Z](#z) · [Istilah domain dan regulasi Indonesia](#istilah-domain-dan-regulasi-indonesia)
 
 ---
 
@@ -164,6 +164,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="control-value-accessor"></a>**ControlValueAccessor (CVA)** — Interface Angular yang menjembatani komponen input custom agar dapat terikat dengan Reactive Forms maupun `ngModel`.
 
+<a id="conventional-commits"></a>**Conventional Commits** — Konvensi format pesan commit `type(scope?): deskripsi` (`feat`, `fix`, `refactor`, `!` / `BREAKING CHANGE:`) agar riwayat Git mudah dibaca sekaligus mengotomatisasi kenaikan versi SemVer dan CHANGELOG di CI.
+
+- Lihat juga: [Git rebase](#git-rebase), [ADR](#adr)
+
 <a id="cors"></a>**CORS** (Cross-Origin Resource Sharing) — Mekanisme header HTTP dari server yang mengizinkan browser pada origin berbeda membaca respons API.
 
 - Lihat juga: [SOP](#sop)
@@ -219,6 +223,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Exhaustiveness checking](#exhaustiveness-checking), [FSM](#fsm)
 
+<a id="document-fragment"></a>**DocumentFragment** — Kontainer DOM virtual ringan di memori yang menampung kumpulan node DOM anak sebelum disisipkan sekaligus ke DOM utama untuk meminimalkan mutasi pohon elemen.
+
+- Lihat juga: [Layout / Reflow](#layout-reflow)
+
 <a id="dom-sanitizer"></a>**DomSanitizer** — Layanan keamanan bawaan Angular yang membersihkan HTML atau URL berpotensi berbahaya sebelum di-render di DOM.
 
 - Lihat juga: [XSS](#xss), [Trusted Types](#trusted-types)
@@ -249,6 +257,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Cache-Control](#cache-control), [Vary header](#vary-header)
 
+<a id="event-bubbling"></a>**Event bubbling** — Fase propagasi event DOM ketika event dari elemen target merambat naik melewati leluhurnya hingga `document` dan `window`, menjadi dasar pola event delegation.
+
+- Lihat juga: [Event delegation](#event-delegation)
+
+<a id="event-delegation"></a>**Event delegation** — Teknik memasang satu event listener di elemen pembungkus induk dan mengidentifikasi elemen pemicu melalui `event.target.closest(...)` agar tetap bekerja pada item dinamis serta hemat memori.
+
+- Lihat juga: [Event bubbling](#event-bubbling)
+
 <a id="event-loop"></a>**Event loop** — Mekanisme penjadwalan runtime JavaScript yang mengoordinasikan Call Stack, Web APIs, Microtask Queue, Macrotask Queue, dan Render Frame.
 
 - Lihat juga: [Call stack](#call-stack), [Microtask queue](#microtask-queue), [Macrotask](#macrotask)
@@ -256,6 +272,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="event-replay"></a>**Event replay** — Kemampuan Angular SSR Hydration merekam klik pengguna sebelum JavaScript selesai dimuat lalu memutarnya kembali setelah hydration selesai.
 
 - Lihat juga: [Hydration](#hydration), [Incremental hydration](#incremental-hydration)
+
+<a id="execution-context"></a>**Execution context** — Lingkungan eksekusi yang dibuat JavaScript saat program atau fungsi dijalankan, mencakup Creation Phase (registrasi scope, hoisting, TDZ) dan Execution Phase, lengkap dengan tautan lexical scope pembungkusnya.
+
+- Lihat juga: [Closure](#closure), [Lexical scope](#lexical-scope), [TDZ](#tdz)
 
 <a id="exhaustiveness-checking"></a>**Exhaustiveness checking** — Teknik TypeScript memakai tipe `never` untuk menjamin seluruh cabang pada Discriminated Union telah ditangani pada saat compile.
 
@@ -290,6 +310,24 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="fsm"></a>**FSM** (Finite State Machine) — Model komputasi ketika UI hanya berada pada satu status eksplisit pada satu waktu untuk mencegah kombinasi status mustahil.
 
 - Lihat juga: [Discriminated union](#discriminated-union)
+
+---
+
+<a id="g"></a>
+
+## G
+
+<a id="git-rebase"></a>**Git rebase** — Perintah Git yang memindahkan pangkal commit branch lokal ke ujung terbaru branch target agar riwayat PR bersih linear; dilarang dijalankan pada branch bersama yang sudah dipakai rekan tim.
+
+- Lihat juga: [Conventional Commits](#conventional-commits)
+
+<a id="gitattributes"></a>**Gitattributes** (`.gitattributes`) — Berkas konfigurasi repository Git untuk menstandarkan akhir baris teks (`* text=auto eol=lf` dan `*.ps1 text eol=crlf` di Windows) serta menandai berkas biner terlepas dari pengaturan lokal `core.autocrlf`.
+
+- Lihat juga: [Gitignore](#gitignore)
+
+<a id="gitignore"></a>**Gitignore** (`.gitignore`) — Daftar pola berkas dan direktori yang tidak dilacak Git (`node_modules/`, `dist/`, `.next/`, `.env`, `.env.local`), dengan aturan negasi eksplisit `!.env.example` agar template konfigurasi tetap dibagikan.
+
+- Lihat juga: [Gitattributes](#gitattributes)
 
 ---
 
@@ -351,6 +389,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [LCP](#lcp), [CLS](#cls)
 
+<a id="intersection-observer"></a>**IntersectionObserver** — Web API asinkron untuk mendeteksi kapan sebuah elemen memasuki atau meninggalkan viewport atau area scroll induk tanpa membebani main thread dengan listener `scroll`.
+
+- Lihat juga: [ResizeObserver](#resize-observer), [MutationObserver](#mutation-observer)
+
 <a id="ioc"></a>**IoC** (Inversion of Control) — Prinsip desain di mana kendali eksekusi diserahkan kepada framework atau komponen pemanggil melalui slot, callback, atau Dependency Injection.
 
 <a id="isr"></a>**ISR** (Incremental Static Regeneration) — Pola rendering di mana halaman statis di-cache dan diperbarui ulang di latar belakang berdasarkan waktu maupun invalidasi tag on-demand.
@@ -374,6 +416,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="lcp"></a>**LCP** (Largest Contentful Paint) — Metrik Core Web Vitals yang mengukur waktu elemen konten terbesar di atas lipatan layar selesai ditampilkan (target `<= 2.5 detik`).
 
 - Lihat juga: [INP](#inp), [CLS](#cls), [TTFB](#ttfb)
+
+<a id="lexical-scope"></a>**Lexical scope** — Aturan penentuan jangkauan variabel berdasarkan posisi fisik penulisan fungsi di dalam source code, bukan tempat fungsi dipanggil saat runtime.
+
+- Lihat juga: [Closure](#closure), [Execution context](#execution-context)
 
 <a id="linked-signal"></a>**LinkedSignal** — Signal writable di Angular (`linkedSignal`) yang otomatis menghitung ulang nilainya saat source signal berubah, namun tetap dapat diubah secara manual oleh komponen.
 
@@ -410,6 +456,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 - Lihat juga: [Micro-Frontends](#micro-frontends)
 
 <a id="msw"></a>**MSW** (Mock Service Worker) — Library pengujian yang mencegat request HTTP pada level jaringan (Service Worker di browser atau interceptor Node.js) agar kode aplikasi diuji dengan alur nyata.
+
+<a id="mutation-observer"></a>**MutationObserver** — Web API asinkron untuk mengamati perubahan anak node, atribut, atau konten teks DOM di luar kendali komponen secara terarah tanpa polling.
+
+- Lihat juga: [IntersectionObserver](#intersection-observer), [ResizeObserver](#resize-observer)
 
 ---
 
@@ -473,6 +523,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [CORS](#cors), [SOP](#sop)
 
+<a id="promise-combinator"></a>**Promise combinator** — Sekelompok metode statis `Promise` (`Promise.all`, `Promise.allSettled`, `Promise.race`, `Promise.any`) untuk menyatukan dan mengendalikan kontrak penyelesaian banyak operasi asinkron sekaligus.
+
+- Lihat juga: [AbortController / AbortSignal](#abort-controller), [Event loop](#event-loop)
+
+<a id="prototype-chain"></a>**Prototype chain** — Rantai tautan internal `[[Prototype]]` tempat mesin JavaScript mencari properti atau method naik secara berjenjang hingga `Object.prototype` dan `null`.
+
+- Lihat juga: [WeakMap](#weakmap)
+
 <a id="proxy-nextjs"></a>**Proxy (Next.js `proxy.ts`)** — Konvensi baru sejak Next.js 16 (menggantikan `middleware.ts`) yang mencegat request sebelum routing atau rendering untuk redirect optimistik, rewrite, dan injeksi header seperti CSP nonce tanpa menaruh logika caching di dalamnya.
 
 - Lihat juga: [App Router](#app-router), [Data Access Layer](#data-access-layer)
@@ -523,6 +581,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [CRP](#crp), [Layout / Reflow](#layout-reflow)
 
+<a id="resize-observer"></a>**ResizeObserver** — Web API asinkron untuk memantau perubahan dimensi kotak elemen spesifik secara akurat (misalnya menata ulang Canvas grafik ketika sidebar berubah lebar) tanpa memantau `window.resize`.
+
+- Lihat juga: [IntersectionObserver](#intersection-observer), [MutationObserver](#mutation-observer)
+
 <a id="rolldown"></a>**Rolldown** — Bundler JavaScript/TypeScript modern berbahasa Rust (bagian dari ekosistem VoidZero/Oxc) yang menggerakkan bundling production maupun pre-bundling pada Vite 8 menggantikan peran Rollup dan esbuild.
 
 - Lihat juga: [Vite](#vite), [esbuild](#esbuild)
@@ -566,6 +628,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 - Lihat juga: [WebSocket](#websocket), [Backpressure](#backpressure)
 
 <a id="service-worker"></a>**Service Worker** — Script latar belakang browser (berjalan di thread terpisah dari UI) yang mengintersep request jaringan untuk caching PWA dan dukungan offline-first.
+
+<a id="shallow-copy"></a>**Shallow copy** — Salinan satu tingkat properti terluar objek atau array (misalnya via spread `{ ...obj }`), di mana properti objek bersarang di dalamnya tetap berbagi referensi pointer dengan objek sumber.
+
+- Lihat juga: [Immutability](#immutability), [Structural sharing](#structural-sharing)
 
 <a id="signal"></a>**Signal** — Primitif reaktif di Angular yang menyimpan nilai dan melacak konsumennya (`computed`, `effect`, template) secara otomatis saat nilai dibaca.
 
@@ -632,6 +698,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="tanstack-query"></a>**TanStack Query** — Library manajemen server state deklaratif untuk caching, deduplikasi request, background refetch, dan optimistic rollback pada aplikasi SPA maupun hybrid.
 
+<a id="tdz"></a>**TDZ** (Temporal Dead Zone) — Rentang waktu eksekusi sejak blok/scope dimasuki hingga baris deklarasi `let`, `const`, atau `class` dijalankan; mengakses variabel di zona ini melempar `ReferenceError`.
+
+- Lihat juga: [Execution context](#execution-context), [Closure](#closure)
+
 <a id="throttle"></a>**Throttle** — Membatasi eksekusi fungsi agar terpanggil maksimal satu kali dalam setiap interval waktu tetap (seperti event scroll atau resize), berbeda dari Debounce yang menunggu jeda berhenti.
 
 - Lihat juga: [Debounce](#debounce)
@@ -679,6 +749,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="wcag"></a>**WCAG** (Web Content Accessibility Guidelines) — Standar internasional W3C untuk aksesibilitas web; materi ini menargetkan kepatuhan level AA (kontras warna, navigasi keyboard penuh, struktur semantik, dan dukungan screen reader).
 
 - Lihat juga: [ARIA](#aria), [Focus trap](#focus-trap)
+
+<a id="weakmap"></a>**WeakMap** — Koleksi pasangan kunci-nilai dengan kunci wajib objek atau fungsi serta memegang referensi lemah agar garbage collector tetap dapat membersihkan objek kunci beserta cache-nya otomatis begitu tidak terpakai lagi.
+
+- Lihat juga: [Prototype chain](#prototype-chain), [Memoization](#memoization)
+
+<a id="web-storage"></a>**Web Storage** (`localStorage` / `sessionStorage`) — API penyimpanan key-value sinkron di browser (±5–10 MB per origin); cocok untuk preferensi UI ringan yang dibungkus parser berversi, namun dilarang untuk token autentikasi karena dapat dibaca script XSS.
+
+- Lihat juga: [IndexedDB](#indexeddb), [HttpOnly cookie](#httponly-cookie), [XSS](#xss)
 
 <a id="web-worker"></a>**Web Worker** — Thread JavaScript latar belakang browser untuk menjalankan komputasi berat (seperti ekspor CSV ribuan baris atau filter lokal kompleks) tanpa memblokir main thread UI.
 

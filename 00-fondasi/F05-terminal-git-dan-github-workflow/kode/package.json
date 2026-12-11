@@ -1,0 +1,13 @@
+{
+  "name": "belajar-f05-terminal-git",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/git-sandbox.mjs",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "belajar-f06-js-closure-scope",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/demo.mjs",
+    "test": "node --test"
+  }
+}

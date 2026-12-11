@@ -7,13 +7,13 @@
 
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
-| 00 · Fondasi bersama | 16 | 4 | 0 | 12 |
+| 00 · Fondasi bersama | 16 | 9 | 0 | 7 |
 | 01 · Track React | 31 | 0 | 1 | 30 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 4 | 4 | 117 |
+| **Total** | 125 | 9 | 4 | 112 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -43,15 +43,15 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Box model (border-box), margin collapse, dan satuan responsif (rem, %, dvh, clamp) · Positioning, Stacking Context, dan jebakan z-index · Flexbox untuk layout satu dimensi dan alignment presisi · CSS Grid dua dimensi (repeat, minmax, subgrid) untuk layout halaman tanpa framework CSS
 - **[F04 · CSS arsitektur: Custom Properties, @layer & Container Query](00-fondasi/F04-css-arsitektur-custom-properties-layer-dan-container-query/README.md)** · 4 jam · Selesai
   - Specificity, inheritance, dan Cascade Layers (@layer) untuk mencegah perang !important · CSS Custom Properties untuk design tokens (warna, spacing, dark/light theme) · Container Queries (@container) dan selector :has() untuk komponen adaptif · Animasi aman 60fps berbasis transform dan opacity pada GPU compositor layer
-- **[F05 · Terminal, Git & GitHub workflow](00-fondasi/F05-terminal-git-dan-github-workflow/README.md)** · 3 jam · Belum ditulis
+- **[F05 · Terminal, Git & GitHub workflow](00-fondasi/F05-terminal-git-dan-github-workflow/README.md)** · 3 jam · Selesai
   - Navigasi PowerShell dan bash, path relatif vs absolut, environment variable · Git staging, commit, branch, merge vs rebase, dan menyelesaikan conflict · Pull request, code review, dan Conventional Commits · .gitignore, .gitattributes (LF vs CRLF di Windows) untuk project frontend
-- **[F06 · JavaScript 1: variabel, fungsi, closure & scope](00-fondasi/F06-javascript-1-variabel-fungsi-closure-dan-scope/README.md)** · 4 jam · Belum ditulis
+- **[F06 · JavaScript 1: variabel, fungsi, closure & scope](00-fondasi/F06-javascript-1-variabel-fungsi-closure-dan-scope/README.md)** · 4 jam · Selesai
   - const vs let (kenapa menghindari var), TDZ, dan primitive vs reference · Function declaration, expression, arrow function, dan perilaku lexical this · Lexical scope, execution context, closure, dan akar masalah stale closure · ES Modules (import/export, named vs default, circular dependency)
-- **[F07 · JavaScript 2: object, array, immutability & prototipe](00-fondasi/F07-javascript-2-object-array-immutability-dan-prototipe/README.md)** · 4 jam · Belum ditulis
+- **[F07 · JavaScript 2: object, array, immutability & prototipe](00-fondasi/F07-javascript-2-object-array-immutability-dan-prototipe/README.md)** · 4 jam · Selesai
   - Transformasi array non-mutating (map, filter, reduce, toSorted) dan destructuring · Map, Set, WeakMap, serta Object.groupBy untuk agregasi data UI · Immutability, structural sharing, shallow vs deep copy, dan referential equality (Object.is) · Prototype chain, class modern, serta jebakan floating-point uang dan Intl formatting Indonesia
-- **[F08 · JavaScript 3: Event Loop, Promise, async/await & fetch](00-fondasi/F08-javascript-3-event-loop-promise-async-await-dan-fetch/README.md)** · 5 jam · Belum ditulis
+- **[F08 · JavaScript 3: Event Loop, Promise, async/await & fetch](00-fondasi/F08-javascript-3-event-loop-promise-async-await-dan-fetch/README.md)** · 5 jam · Selesai
   - Call Stack, Web APIs, Microtask Queue, Macrotask Queue, dan Render Frame · Promise combinators (all, allSettled, race, any) dan pola async/await bersih · Fetch API, penanganan HTTP error (karena fetch tidak reject pada 4xx/5xx), retry dasar · AbortController untuk membatalkan request lama dan mencegah race condition di UI
-- **[F09 · DOM API, Event Delegation, Storage & Web Workers](00-fondasi/F09-dom-api-event-delegation-storage-dan-web-workers/README.md)** · 4 jam · Belum ditulis
+- **[F09 · DOM API, Event Delegation, Storage & Web Workers](00-fondasi/F09-dom-api-event-delegation-storage-dan-web-workers/README.md)** · 4 jam · Selesai
   - DOM selection, fragment update minimal, dan pencegahan layout thrashing · Event bubbling, capturing, dan event delegation untuk daftar dinamis · IntersectionObserver, ResizeObserver, dan MutationObserver · Storage browser (localStorage, sessionStorage, IndexedDB dasar) serta Web Worker untuk tugas CPU berat
 - **[F10 · TypeScript 1: tipe dasar, union, narrowing & strict tsconfig](00-fondasi/F10-typescript-1-tipe-dasar-union-narrowing-dan-strict-tsconfig/README.md)** · 4 jam · Belum ditulis
   - Konfigurasi tsconfig strict (strict: true, noUncheckedIndexedAccess, exactOptionalPropertyTypes) · Tipe dasar, literal types, as const, dan satisfies operator · Union & intersection types, unknown vs any vs never · Type narrowing (typeof, in, instanceof, custom type predicates)

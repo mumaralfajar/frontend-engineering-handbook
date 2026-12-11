@@ -1,0 +1,46 @@
+<!-- File: public/index.html -->
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab F09 · DOM API, Event Delegation, Storage &amp; Web Workers</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <h1>Lab F09 · DOM, Event Delegation, Storage &amp; Web Workers</h1>
+
+    <section class="panel" aria-labelledby="h-dom">
+      <h2 id="h-dom">1. DocumentFragment Batch &amp; Event Delegation</h2>
+      <div class="controls">
+        <button id="btn-render-batch" type="button">Render 200 Item (1 Fragment)</button>
+        <button id="btn-clear-list" type="button">Kosongkan</button>
+      </div>
+      <p id="delegation-log" role="status">Klik tombol di dalam baris mana pun untuk melihat delegasi event.</p>
+      <ul id="item-list" class="item-list"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="h-observers">
+      <h2 id="h-observers">2. ResizeObserver &amp; IntersectionObserver</h2>
+      <div id="resizable-card" class="resizable-card">
+        <span>Lebar kartu terpantau ResizeObserver: <strong id="width-readout">-</strong> px</span>
+      </div>
+      <div class="scroll-box">
+        <p>Gulir kotak ini ke bawah untuk memicu IntersectionObserver.</p>
+        <div id="lazy-sentinel" class="sentinel">Status terlihat: <strong id="visible-readout">belum</strong></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-storage-worker">
+      <h2 id="h-storage-worker">3. Safe Storage &amp; Dedicated Web Worker</h2>
+      <div class="controls">
+        <button id="btn-save-pref" type="button">Simpan Preferensi UI (localStorage)</button>
+        <button id="btn-run-worker" type="button">Hitung 200.000 Transaksi di Web Worker</button>
+      </div>
+      <pre id="worker-output" class="output">Belum ada eksekusi worker.</pre>
+    </section>
+  </main>
+</body>
+</html>
