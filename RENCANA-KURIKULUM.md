@@ -1,6 +1,6 @@
 # Rencana Kurikulum: Frontend Engineering dengan React, Next.js & Angular
 
-> **Status:** Draft Fase 0 · Menunggu review sebelum Fase 1 (11 Desember 2026) · Rencana v1.0
+> **Status:** Disetujui 11 Desember 2026 · Rencana v1.0
 
 ---
 

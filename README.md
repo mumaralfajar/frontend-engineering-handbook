@@ -118,8 +118,8 @@ Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SI
 
 | Fase | Isi | Unit ditulis | Status |
 |---|---|---|---|
-| 0 | Transisi repo, kurikulum, panduan penulisan, setup, template, generator, infra opsional, 3 track README, 3 spesifikasi capstone, glosarium awal, CI | 3 track + 3 capstone + 1 lampiran | Siap review |
-| 1 | `00-fondasi` (F01–F16) | 16 modul | Belum dimulai |
+| 0 | Transisi repo, kurikulum, panduan penulisan, setup, template, generator, infra opsional, 3 track README, 3 spesifikasi capstone, glosarium awal, CI | 3 track + 3 capstone + 1 lampiran | Selesai |
+| 1 | `00-fondasi` (F01–F16) | 16 modul | Sedang dikerjakan |
 | 2 | Bagian I × 3 track (+ Capstone M1) | 21 modul | Belum dimulai |
 | 3 | Bagian II × 3 track (+ Capstone M2) | 15 modul | Belum dimulai |
 | 4 | Bagian III × 3 track (+ Capstone M3) | 15 modul | Belum dimulai |
