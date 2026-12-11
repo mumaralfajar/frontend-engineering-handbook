@@ -1,0 +1,20 @@
+{
+  "name": "belajar-f13-testing-vitest-dom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Project contoh Modul F13: Vitest 5, Happy DOM, Testing Library, fake timers, dan HTTP boundary mocking",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@types/node": "26.6.12",
+    "happy-dom": "21.0.4",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

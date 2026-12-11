@@ -30,7 +30,7 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## Daftar huruf
 
-[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [V](#v) · [W](#w) · [X](#x) · [Z](#z) · [Istilah domain dan regulasi Indonesia](#istilah-domain-dan-regulasi-indonesia)
+[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [X](#x) · [Z](#z) · [Istilah domain dan regulasi Indonesia](#istilah-domain-dan-regulasi-indonesia)
 
 ---
 
@@ -241,6 +241,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Derived state](#derived-state)
 
+<a id="erasable-syntax-only"></a>**Erasable syntax** (`erasableSyntaxOnly`) — Aturan konfigurasi TypeScript agar kode hanya memakai sintaks tipe yang dapat dihapus langsung oleh runtime seperti Node.js 26 LTS tanpa kompilasi perantara (menolak `enum`, `namespace` runtime, dan parameter properti di constructor).
+
+- Lihat juga: [ESM](#esm)
+
 <a id="error-boundary"></a>**Error boundary** — Komponen React (class atau `react-error-boundary`) yang menangkap error JavaScript pada subtree anaknya agar aplikasi tidak mengalami crash total menjadi layar putih.
 
 - Di tiga framework: React: `<ErrorBoundary>` (`react-error-boundary`); Next.js: konvensi file `error.tsx` dan `global-error.tsx`; Angular: global `ErrorHandler` class terpusat.
@@ -289,6 +293,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="facade-pattern"></a>**Facade pattern** — Pola desain yang menyembunyikan kerumitan interaksi multi-store dan multi-API di balik satu hook atau service bersih bagi komponen UI.
 
+<a id="fake-timers"></a>**Fake timer** — Fitur pengendalian waktu virtual dalam pengujian (`vi.useFakeTimers()`) untuk mengganti `setTimeout`, `setInterval`, `Date`, dan `Temporal` sehingga debounce maupun jadwal berjalan instan dan deterministik.
+
+- Lihat juga: [Debounce](#debounce), [Vitest](#vitest)
+
 <a id="fiber"></a>**Fiber (React Fiber)** — Arsitektur internal mesin rekonsiliasi React yang memecah proses render menjadi unit kerja yang dapat dijeda, dibatalkan, dan diprioritaskan.
 
 - Lihat juga: [Concurrency](#concurrency), [Reconciliation](#reconciliation)
@@ -317,6 +325,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## G
 
+<a id="generics"></a>**Generics** — Parameter tipe pada fungsi, interface, atau class yang mengikat hubungan antara input dan output secara akurat menggunakan placeholder serta constraint `extends` dan `keyof`.
+
+- Lihat juga: [Mapped type](#mapped-type), [Utility type](#utility-types)
+
 <a id="git-rebase"></a>**Git rebase** — Perintah Git yang memindahkan pangkal commit branch lokal ke ujung terbaru branch target agar riwayat PR bersih linear; dilarang dijalankan pada branch bersama yang sudah dipakai rekan tim.
 
 - Lihat juga: [Conventional Commits](#conventional-commits)
@@ -334,6 +346,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="h"></a>
 
 ## H
+
+<a id="happy-dom"></a>**Happy DOM** — Implementasi lingkungan browser DOM dan Web API ringan yang dijalankan di Node.js untuk mempercepat pengujian komponen dan DOM di test runner seperti Vitest.
+
+- Lihat juga: [Vitest](#vitest), [Testing Library](#testing-library)
 
 <a id="headless-ui"></a>**Headless UI** — Komponen yang menyediakan logika interaksi, state, dan aksesibilitas keyboard lengkap tanpa menyertakan gaya CSS visual bawaan (seperti Radix UI atau Angular CDK).
 
@@ -435,6 +451,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Event loop](#event-loop), [Microtask queue](#microtask-queue)
 
+<a id="mapped-type"></a>**Mapped type** — Teknik TypeScript membuat tipe objek baru dengan mengiterasi properti dari tipe sumber memakai `[K in keyof T]`, modifikator `readonly`/`?`, atau remapping kunci `as`.
+
+- Lihat juga: [Generics](#generics), [Utility type](#utility-types)
+
 <a id="margin-collapse"></a>**Margin collapse** — Perilaku alur blok normal CSS ketika dua margin vertikal bertemu dan bergabung menjadi satu nilai jarak (mengambil nilai maksimum jika sama-sama positif), namun tidak terjadi di dalam Flex, Grid, atau `flow-root`.
 
 - Lihat juga: [Box model](#box-model), [Flexbox](#flexbox), [CSS Grid](#css-grid)
@@ -496,6 +516,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="optimistic-update"></a>**Optimistic update** — Memperbarui UI seketika saat pengguna melakukan aksi sebelum respons server kembali, disertai mekanisme rollback otomatis bila server menolak.
 
 - Di tiga framework: React: `useOptimistic` atau opsi `onMutate` di TanStack Query; Next.js: `useOptimistic` bersama Server Actions; Angular: pembaruan signal sementara di SignalStore dengan rollback pada error `HttpClient`.
+
+<a id="oxc"></a>**Oxc** (Oxidation Compiler) — Sekumpulan tooling parser, transpiler, linter, dan minifier JavaScript/TypeScript berbahasa Rust yang dipadukan bersama Rolldown pada bundler modern Vite 8.
+
+- Lihat juga: [Rolldown](#rolldown), [Vite](#vite)
 
 ---
 
@@ -611,6 +635,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [CORS](#cors)
 
+<a id="satisfies-operator"></a>**Satisfies operator** (`satisfies`) — Operator TypeScript yang memvalidasi kesesuaian nilai objek terhadap suatu kontrak tipe tanpa melebarkan atau menghapus tipe literal kunci serta nilai aslinya.
+
+- Lihat juga: [Structural typing](#structural-typing), [Type narrowing](#type-narrowing)
+
 <a id="semantic-html"></a>**Semantic HTML** — Praktik memilih tag HTML berdasarkan makna serta peran aksesibilitasnya (`<button>`, `<a href>`, `<fieldset>`, `<label>`) alih-alih menyalahgunakan `<div>` atau `<span>` generik untuk kontrol interaktif.
 
 - Lihat juga: [Landmark HTML](#landmark-html), [WCAG](#wcag)
@@ -682,6 +710,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Immutability](#immutability), [Referential equality](#referential-equality)
 
+<a id="structural-typing"></a>**Structural typing** — Sistem pemeriksaan tipe pada TypeScript yang menentukan kecocokan dua tipe berdasarkan struktur bentuk propertinya, bukan dari nama deklarasi class atau interface.
+
+- Lihat juga: [Branded type](#branded-type)
+
 <a id="subgrid"></a>**Subgrid** — Nilai `grid-template-rows: subgrid` atau `grid-template-columns: subgrid` agar item grid bersarang mewarisi garis lintasan grid induknya sehingga judul maupun footer beberapa kartu sejajar lurus.
 
 - Lihat juga: [CSS Grid](#css-grid)
@@ -701,6 +733,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="tdz"></a>**TDZ** (Temporal Dead Zone) — Rentang waktu eksekusi sejak blok/scope dimasuki hingga baris deklarasi `let`, `const`, atau `class` dijalankan; mengakses variabel di zona ini melempar `ReferenceError`.
 
 - Lihat juga: [Execution context](#execution-context), [Closure](#closure)
+
+<a id="testing-library"></a>**Testing Library** — Sekumpulan utilitas pengujian UI (`@testing-library/dom`, React/Angular) yang mencari elemen lewat peran ARIA, label form, dan teks yang dilihat pengguna alih-alih selector class CSS internal.
+
+- Lihat juga: [Happy DOM](#happy-dom), [Testing Trophy](#testing-trophy), [ARIA](#aria)
+
+<a id="testing-trophy"></a>**Testing Trophy** — Filosofi piramida pengujian frontend berpusat pada integration test komponen dan DOM, ditopang analisis statis (TypeScript/linter), unit test logika murni, dan end-to-end test terfokus.
+
+- Lihat juga: [Vitest](#vitest), [Testing Library](#testing-library), [Playwright](#playwright)
 
 <a id="throttle"></a>**Throttle** — Membatasi eksekusi fungsi agar terpanggil maksimal satu kali dalam setiap interval waktu tetap (seperti event scroll atau resize), berbeda dari Debounce yang menunggu jeda berhenti.
 
@@ -722,6 +762,28 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [LCP](#lcp)
 
+<a id="type-narrowing"></a>**Type narrowing** — Proses mempersempit union atau tipe umum (`unknown`) menjadi tipe lebih spesifik melalui pengecekan runtime (`typeof`, `in`, `instanceof`, atau type predicate).
+
+- Lihat juga: [Type predicate](#type-predicate), [Unknown type](#unknown-type)
+
+<a id="type-predicate"></a>**Type predicate** — Anotasi kembalian fungsi boolean khusus (`value is T`) yang membimbing compiler TypeScript menyempitkan tipe variabel ketika fungsi mengembalikan `true`.
+
+- Lihat juga: [Type narrowing](#type-narrowing)
+
+---
+
+<a id="u"></a>
+
+## U
+
+<a id="unknown-type"></a>**Unknown type** (`unknown`) — Tipe puncak yang aman pada TypeScript untuk merepresentasikan nilai dari luar sistem yang bentuknya belum diketahui; wajib dipersempit dulu sebelum propertinya diakses.
+
+- Lihat juga: [Type narrowing](#type-narrowing)
+
+<a id="utility-types"></a>**Utility type** — Sekumpulan tipe transformasi bawaan TypeScript (`Pick`, `Omit`, `Partial`, `Required`, `Readonly`, `Record`, `ReturnType`, `Awaited`, `NonNullable`) untuk menurunkan kontrak DTO secara konsisten.
+
+- Lihat juga: [Generics](#generics), [Mapped type](#mapped-type)
+
 ---
 
 <a id="v"></a>
@@ -739,6 +801,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="vite"></a>**Vite** — Build tool frontend modern berbasis native ES Modules untuk development server HMR cepat dan bundler production berbasis Rolldown (sejak Vite 8) untuk aplikasi SPA seperti React.
 
 - Lihat juga: [Rolldown](#rolldown), [esbuild](#esbuild), [ESM](#esm)
+
+<a id="vitest"></a>**Vitest** — Test runner modern berkecepatan tinggi berbasis graf modul Vite dengan dukungan TypeScript bawaan, fake timer, mocking API, dan lingkungan Happy DOM maupun browser.
+
+- Lihat juga: [Vite](#vite), [Fake timers](#fake-timers), [Testing Trophy](#testing-trophy)
 
 ---
 

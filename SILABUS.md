@@ -7,13 +7,13 @@
 
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
-| 00 · Fondasi bersama | 16 | 9 | 0 | 7 |
+| 00 · Fondasi bersama | 16 | 13 | 0 | 3 |
 | 01 · Track React | 31 | 0 | 1 | 30 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 9 | 4 | 112 |
+| **Total** | 125 | 13 | 4 | 108 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -53,13 +53,13 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Call Stack, Web APIs, Microtask Queue, Macrotask Queue, dan Render Frame · Promise combinators (all, allSettled, race, any) dan pola async/await bersih · Fetch API, penanganan HTTP error (karena fetch tidak reject pada 4xx/5xx), retry dasar · AbortController untuk membatalkan request lama dan mencegah race condition di UI
 - **[F09 · DOM API, Event Delegation, Storage & Web Workers](00-fondasi/F09-dom-api-event-delegation-storage-dan-web-workers/README.md)** · 4 jam · Selesai
   - DOM selection, fragment update minimal, dan pencegahan layout thrashing · Event bubbling, capturing, dan event delegation untuk daftar dinamis · IntersectionObserver, ResizeObserver, dan MutationObserver · Storage browser (localStorage, sessionStorage, IndexedDB dasar) serta Web Worker untuk tugas CPU berat
-- **[F10 · TypeScript 1: tipe dasar, union, narrowing & strict tsconfig](00-fondasi/F10-typescript-1-tipe-dasar-union-narrowing-dan-strict-tsconfig/README.md)** · 4 jam · Belum ditulis
+- **[F10 · TypeScript 1: tipe dasar, union, narrowing & strict tsconfig](00-fondasi/F10-typescript-1-tipe-dasar-union-narrowing-dan-strict-tsconfig/README.md)** · 4 jam · Selesai
   - Konfigurasi tsconfig strict (strict: true, noUncheckedIndexedAccess, exactOptionalPropertyTypes) · Tipe dasar, literal types, as const, dan satisfies operator · Union & intersection types, unknown vs any vs never · Type narrowing (typeof, in, instanceof, custom type predicates)
-- **[F11 · TypeScript 2: generics, utility/mapped types & discriminated union](00-fondasi/F11-typescript-2-generics-utility-mapped-types-dan-discriminated-union/README.md)** · 5 jam · Belum ditulis
+- **[F11 · TypeScript 2: generics, utility/mapped types & discriminated union](00-fondasi/F11-typescript-2-generics-utility-mapped-types-dan-discriminated-union/README.md)** · 5 jam · Selesai
   - Generic function, interface, dan constraints (extends, keyof) · Discriminated union untuk memodelkan state mesin UI + exhaustiveness check (never) · Utility types (Pick, Omit, Partial, Required, Record, ReturnType, Awaited) · Mapped & conditional types dasar serta Branded Types untuk ID domain yang aman
-- **[F12 · Tooling modern: Node.js, pnpm, bundler, Vite & linter](00-fondasi/F12-tooling-modern-nodejs-pnpm-bundler-vite-dan-linter/README.md)** · 4 jam · Belum ditulis
+- **[F12 · Tooling modern: Node.js, pnpm, bundler, Vite & linter](00-fondasi/F12-tooling-modern-nodejs-pnpm-bundler-vite-dan-linter/README.md)** · 4 jam · Selesai
   - Runtime Node.js 26 LTS, npm scripts, dan pnpm lockfile (bebas phantom dependency) · Cara kerja dev server berbasis native ESM vs bundler production (Vite, Rollup/Rolldown, esbuild) · Tree-shaking, code splitting, environment variables saat build vs runtime · Code quality otomatis dengan Biome dan ESLint/Prettier + pre-commit checks
-- **[F13 · Dasar testing web: Vitest & DOM testing](00-fondasi/F13-dasar-testing-web-vitest-dan-dom-testing/README.md)** · 4 jam · Belum ditulis
+- **[F13 · Dasar testing web: Vitest & DOM testing](00-fondasi/F13-dasar-testing-web-vitest-dan-dom-testing/README.md)** · 4 jam · Selesai
   - Filosofi Testing Trophy di frontend: unit, integration komponen, dan E2E · Menulis test dengan Vitest 5: describe/it/expect, spy, fake timers untuk waktu/debounce · Menguji manipulasi DOM dan interaksi event tanpa bergantung pada detail CSS internal · Menguji kode asinkron dan HTTP boundary dengan fetch mock yang bersih
 - **[F14 · Kontrak API web: REST, RFC 9457, OpenAPI & CORS](00-fondasi/F14-kontrak-api-web-rest-rfc-9457-openapi-dan-cors/README.md)** · 4 jam · Belum ditulis
   - Konvensi REST (status code, idempotency key pada POST/checkout, pagination cursor vs offset) · Mem-parse format error standar Problem Details (RFC 9457) di client · Menghasilkan tipe TypeScript otomatis dari OpenAPI spec untuk frontend · Anti-Corruption Layer (mapper DTO API → model domain UI) dan timezone UTC → WIB/WITA/WIT

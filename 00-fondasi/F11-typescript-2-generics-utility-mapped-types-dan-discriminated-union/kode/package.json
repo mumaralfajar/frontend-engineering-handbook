@@ -1,0 +1,16 @@
+{
+  "name": "belajar-f11-typescript-advanced",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Project contoh Modul F11: Generics, discriminated union, utility/mapped types, dan branded types",
+  "scripts": {
+    "start": "node src/demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}

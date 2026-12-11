@@ -1,0 +1,21 @@
+{
+  "name": "belajar-f12-tooling-vite-biome",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Project contoh Modul F12: Node.js 26, pnpm 10, Vite 8 (Rolldown + Oxc), TypeScript 7, dan Biome 2",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}
