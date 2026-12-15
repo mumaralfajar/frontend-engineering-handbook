@@ -652,6 +652,11 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [App Router](#app-router), [BFF](#bff)
 
+<a id="roving-tabindex"></a>**Roving tabindex** — Pola navigasi keyboard WCAG 2.2 AA untuk kelompok kontrol (`radiogroup`, `toolbar`, `tablist`) yang menjaga hanya satu item aktif ber-`tabIndex={0}` sementara item lain ber-`tabIndex={-1}`, lalu memindahkan fokus memakai tombol panah, `Home`, dan `End`.
+
+- Di tiga framework: React (`tabIndex` dinamis + `useRef` array atau komponen primitif Radix UI), Next.js (di Client Component interaktif), Angular (Angular CDK `FocusKeyManager` / `ActiveDescendantKeyManager`).
+- Lihat juga: [Tabindex](#tabindex), [WCAG](#wcag), [Focus trap](#focus-trap)
+
 <a id="rsc"></a>**RSC** (React Server Components) — Arsitektur komponen React yang dieksekusi hanya di server dan mengirimkan representasi pohon UI ter-serialisasi tanpa mengirimkan kode JavaScript komponen tersebut ke browser.
 
 - Lihat juga: [Server Component](#server-component), [Client component](#client-component), [App Router](#app-router)
@@ -827,6 +832,11 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Di tiga framework: React (`use(promise)` + `<Suspense>` + `ErrorBoundary`), Next.js (`use(promise)` di Client Component untuk membuka Promise yang dialirkan dari Server Component), Angular (`async` pipe atau `resource()`/`httpResource()` berbasis Signals).
 - Lihat juga: [Streaming SSR / Suspense](#streaming-ssr), [Concurrency / Concurrent rendering](#concurrency)
+
+<a id="use-optimistic"></a>**useOptimistic** — Hook React 19 untuk menampilkan state optimistis seketika selama transisi asinkron (`startTransition` atau Form Action) dan otomatis kembali ke state sumber kebenaran bila mutasi selesai atau ditolak.
+
+- Di tiga framework: React (`useOptimistic` + `startTransition`), Next.js (`useOptimistic` bersama Server Actions), Angular (optimistic Signal update atau `rxMethod` + rollback manual di `catchError`).
+- Lihat juga: [Optimistic update](#optimistic-update), [Form Actions](#form-actions)
 
 <a id="utility-types"></a>**Utility type** — Sekumpulan tipe transformasi bawaan TypeScript (`Pick`, `Omit`, `Partial`, `Required`, `Readonly`, `Record`, `ReturnType`, `Awaited`, `NonNullable`) untuk menurunkan kontrak DTO secara konsisten.
 
