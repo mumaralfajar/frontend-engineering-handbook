@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 5 | 1 | 25 |
+| 01 · Track React | 31 | 8 | 0 | 23 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 21 | 4 | 100 |
+| **Total** | 125 | 24 | 3 | 98 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -86,9 +86,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Ekstraksi logika berulang menjadi Custom Hooks yang teruji dan terpisah dari DOM · React Context API (React 19 <Context value={...}> langsung), pemisahan state vs dispatch untuk cegah re-render massal · Pola Compound Components dan Headless UI hooks untuk design system · Legacy Bridge: Context.Provider verbose dan Higher-Order Components (HOC) di kode lama
 - **[05 · Routing & navigasi](01-react/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Selesai
   - URL sebagai Single Source of Truth (filter, halaman, urutan di search params) · React Router v8 (import dari react-router & react-router/dom): nested routes, Outlet, loaders/actions, dan splitRouteModules · Route-based lazy loading dan pembanding cepat dengan TanStack Router type-safe · Legacy Bridge: migrasi paket react-router-dom v6 ke react-router v8
-- **[06 · Forms & validasi kompleks](01-react/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Belum ditulis
+- **[06 · Forms & validasi kompleks](01-react/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Selesai
   - Controlled vs Uncontrolled form, aksesibilitas error & focus management saat submit gagal · React 19 Form Actions (useActionState, useFormStatus, action prop pada <form>) · React Hook Form + Zod 4 untuk multi-step wizard, dynamic field arrays, dan cross-field validation · Legacy Bridge: Formik / Redux Form dan uncontrolled refs manual lama
-- **[07 · Asynchronous UI & concurrent patterns](01-react/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/README.md)** · 4 jam · Belum ditulis
+- **[07 · Asynchronous UI & concurrent patterns](01-react/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/README.md)** · 4 jam · Selesai
   - React Concurrent rendering: useTransition, useDeferredValue, dan pembatalan fetch dengan AbortController · <Suspense> boundaries untuk data/code splitting dan React 19 use() API · Mencegah race condition saat user mengetik pencarian cepat atau berpindah tab · Legacy Bridge: flag boolean manual isCancelled pada useEffect lama
 
 ### Bagian II · [State, data & UI](01-react/bagian-2-state-data-dan-ui/README.md) · Fase 3 · ±24 jam
@@ -152,7 +152,7 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 - **[30 · Headless UI architecture & publishing design system](01-react/bagian-6-integrasi-dan-topik-khusus/30-headless-ui-architecture-dan-publishing-design-system/README.md)** · 4 jam · Belum ditulis
   - Merancang API komponen headless yang fleksibel: controlled vs uncontrolled state (useControllableState) · Polimorfisme asChild / Slot pattern, state attributes (data-state), dan keyboard ARIA lengkap · Mengemas & mempublikasikan paket design system ESM/TS siap tree-shaking (tsdown/Vite library mode) · Legacy Bridge: design system kaku berbasis props boolean bertumpuk dan as-prop rentan type error
 
-### Capstone · [SaaS Booking Console (AntreRapi)](01-react/capstone-saas-booking-console/README.md) · Draft
+### Capstone · [SaaS Booking Console (AntreRapi)](01-react/capstone-saas-booking-console/README.md) · Selesai
 
 | Milestone | Dikerjakan setelah | Fase | Estimasi | Isi |
 |---|---|---|---|---|

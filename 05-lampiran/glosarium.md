@@ -162,6 +162,11 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="content-projection"></a>**Content projection** — Mekanisme Angular (`<ng-content>`) untuk menyisipkan markup HTML dari komponen parent ke slot di dalam komponen child.
 
+<a id="controlled-vs-uncontrolled"></a>**Controlled vs Uncontrolled component** — Perbedaan cara mengelola nilai elemen form: controlled memakai state framework (`value` + `onChange`) untuk validasi/reaksi tiap ketikan, sedangkan uncontrolled menyerahkan nilai ke DOM dan membacanya saat submit via `FormData` atau ref.
+
+- Di tiga framework: React (`value`/`onChange` vs `defaultValue`/`FormData`), Next.js (Client Components controlled/RHF atau `<form action>` uncontrolled), Angular (Reactive Forms `FormControl` vs template-driven `ngModel`).
+- Lihat juga: [Form Actions](#form-actions), [Zod](#zod)
+
 <a id="control-value-accessor"></a>**ControlValueAccessor (CVA)** — Interface Angular yang menjembatani komponen input custom agar dapat terikat dengan Reactive Forms maupun `ngModel`.
 
 <a id="conventional-commits"></a>**Conventional Commits** — Konvensi format pesan commit `type(scope?): deskripsi` (`feat`, `fix`, `refactor`, `!` / `BREAKING CHANGE:`) agar riwayat Git mudah dibaca sekaligus mengotomatisasi kenaikan versi SemVer dan CHANGELOG di CI.
@@ -320,6 +325,11 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="focus-trap"></a>**Focus trap** — Mekanisme aksesibilitas yang menahan fokus keyboard `Tab` tetap berputar di dalam modal dialog yang terbuka sampai dialog ditutup.
 
 - Lihat juga: [ARIA](#aria), [WCAG](#wcag)
+
+<a id="form-actions"></a>**Form Actions** — Fitur React 19 yang memungkinkan fungsi sinkron atau asinkron dipasang langsung ke prop `action` pada `<form>` bersama hook `useActionState` dan `useFormStatus` untuk melacak status pending dan hasil mutasi secara otomatis.
+
+- Di tiga framework: React (`<form action>`, `useActionState`, `useFormStatus`), Next.js (Server Actions di `<form action>`), Angular (event `(ngSubmit)` dengan `FormGroup` atau Signal Forms).
+- Lihat juga: [Server Actions](#server-actions), [Idempotency key](#idempotency-key)
 
 <a id="fsd"></a>**FSD** (Feature-Sliced Design) — Metodologi arsitektur folder frontend berlapis (`app → pages → widgets → features → entities → shared`) dengan arah ketergantungan searah yang dapat diawasi linter.
 
@@ -807,6 +817,11 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="unknown-type"></a>**Unknown type** (`unknown`) — Tipe puncak yang aman pada TypeScript untuk merepresentasikan nilai dari luar sistem yang bentuknya belum diketahui; wajib dipersempit dulu sebelum propertinya diakses.
 
 - Lihat juga: [Type narrowing](#type-narrowing)
+
+<a id="use-api"></a>**use() API** — API React 19 untuk membaca nilai `Promise` atau `Context` langsung di dalam render (termasuk di dalam blok kondisional); saat menerima Promise berstatus pending, `use()` menunda render ke batas `<Suspense>` terdekat.
+
+- Di tiga framework: React (`use(promise)` + `<Suspense>` + `ErrorBoundary`), Next.js (`use(promise)` di Client Component untuk membuka Promise yang dialirkan dari Server Component), Angular (`async` pipe atau `resource()`/`httpResource()` berbasis Signals).
+- Lihat juga: [Streaming SSR / Suspense](#streaming-ssr), [Concurrency / Concurrent rendering](#concurrency)
 
 <a id="utility-types"></a>**Utility type** — Sekumpulan tipe transformasi bawaan TypeScript (`Pick`, `Omit`, `Partial`, `Required`, `Readonly`, `Record`, `ReturnType`, `Awaited`, `NonNullable`) untuk menurunkan kontrak DTO secara konsisten.
 

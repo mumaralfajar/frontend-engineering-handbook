@@ -1,4 +1,3 @@
-<!-- status:draft -->
 # Capstone · SaaS Booking Console (AntreRapi)
 
 > Track React (TypeScript 7 · Vite 8) · Spesifikasi produk dan teknis · Dibangun bertahap dalam 5 milestone (±60 jam)
@@ -14,7 +13,15 @@ Dokumen ini adalah spesifikasi capstone track React SPA. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | i18n ID/EN & zona waktu WIB/WITA/WIT, asisten AI jadwal streaming, React Compiler & publishing UI |
 
 > [!NOTE]
-> Spesifikasi ini berstatus draft. Versi persis package dikunci saat kode M1 ditulis di Fase 2. Aturan bisnis dan acceptance criteria di bawah menjadi kontrak stabil lintas fase.
+> Milestone **M1** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
+
+## Menjalankan dan menguji Milestone M1
+
+```powershell
+cd 01-react/capstone-saas-booking-console/kode
+pnpm install --frozen-lockfile
+pwsh -NoProfile -File .\uji.ps1
+```
 
 ---
 
@@ -55,9 +62,9 @@ Masalah UI yang harus diselesaikan **AntreRapi Console**:
 ## 4. Acceptance criteria bertahap (M1–M5)
 
 ### M1 · Fondasi & alur booking inti (setelah Bagian I)
-- [ ] Shell konsol AntreRapi di Vite 8 + React 19.3 dengan routing React Router v8 dan filter status/staf tersimpan di URL search params.
-- [ ] Form buat/reschedule booking multi-step dengan validasi Zod 4 dan error summary aksesibel (fokus pindah ke error pertama).
-- [ ] Pencegahan race condition pada pencarian pelanggan/slot memakai `AbortController` dan `<Suspense>` / `useTransition`.
+- [x] Shell konsol AntreRapi di Vite 8 + React 19.3 dengan routing React Router v8 dan filter status/staf tersimpan di URL search params.
+- [x] Form buat/reschedule booking multi-step dengan validasi Zod 4 dan error summary aksesibel (fokus pindah ke error pertama).
+- [x] Pencegahan race condition pada pencarian pelanggan/slot memakai `AbortController` dan `<Suspense>` / `useTransition`.
 
 ### M2 · Query sync, kalender & SSE live (setelah Bagian II)
 - [ ] TanStack Query v5 dengan query key factory terisolasi per tenant (`['tenant', slug, ...]`) + optimistic update & rollback check-in.
