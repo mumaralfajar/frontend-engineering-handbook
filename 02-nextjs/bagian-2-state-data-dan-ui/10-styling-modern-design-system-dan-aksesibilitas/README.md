@@ -12,7 +12,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 
 1. Mengonfigurasi [Tailwind CSS](../../../05-lampiran/glosarium.md#tailwind-css) v4.3 (`@tailwindcss/postcss`, `@theme`) dan primitif komponen `cva` + `tailwind-merge` tanpa memaksa seluruh design system menjadi Client Component.
 2. Mengoptimalkan tipografi bebas pergeseran tata letak ([CLS](../../../05-lampiran/glosarium.md#cls)) memakai `next/font/google` dan `next/font/local`.
-3. Menerapkan tema gelap bebas *flash-of-unstyled-content* (FOUC) dengan `suppressHydrationWarning` serta menjaga [aksesibilitas WCAG 2.2 AA](../../../05-lampiran/glosarium.md#wcag) ([ARIA](../../../05-lampiran/glosarium.md#aria)) pada streaming SSR.
+3. Menerapkan tema gelap bebas flash-of-unstyled-content (FOUC) dengan `suppressHydrationWarning` serta menjaga [aksesibilitas WCAG 2.2 AA](../../../05-lampiran/glosarium.md#wcag) ([ARIA](../../../05-lampiran/glosarium.md#aria)) pada streaming SSR.
 4. Membaca dan memigrasi pola `_document.tsx` serta CSS-in-JS SSR registry dari Pages Router lama.
 
 ---
@@ -36,9 +36,9 @@ Hanya komponen yang memakai event handler atau DOM API — seperti [`kode/src/co
 
 ## 2. Optimasi Font Bebas CLS (`next/font`)
 
-Font eksternal lewat `<link href="https://fonts.googleapis.com/...">` sering menyebabkan *layout shift* saat font selesai diunduh dan memicu request tambahan ke server pihak ketiga.
+Font eksternal lewat `<link href="https://fonts.googleapis.com/...">` sering menyebabkan layout shift saat font selesai diunduh dan memicu request tambahan ke server pihak ketiga.
 
-Di [`kode/src/app/layout.tsx`](kode/src/app/layout.tsx), kita memakai `Plus_Jakarta_Sans` dari `next/font/google` dengan `display: 'swap'` dan `variable: '--font-sans'`. Next.js otomatis mengunduh aset font saat *build time*, men-serve dari origin aplikasi (`self-hosted`), dan menghasilkan CSS *size-adjust* fallback agar [CLS](../../../05-lampiran/glosarium.md#cls) tetap mendekati nol.
+Di [`kode/src/app/layout.tsx`](kode/src/app/layout.tsx), kita memakai `Plus_Jakarta_Sans` dari `next/font/google` dengan `display: 'swap'` dan `variable: '--font-jakarta'`. Next.js otomatis mengunduh aset font saat build time, men-serve dari origin aplikasi (`self-hosted`), dan menghasilkan CSS size-adjust fallback agar [CLS](../../../05-lampiran/glosarium.md#cls) tetap mendekati nol.
 
 > [!IMPORTANT]
 > **Di production:** Untuk font korporat internal atau lingkungan build yang terisolasi tanpa akses internet publik ke Google Fonts, gunakan `next/font/local` dengan berkas `.woff2` lokal di repository agar build Docker/CI tetap deterministik.
@@ -51,7 +51,7 @@ Jika tema gelap baru dibaca di dalam `useEffect`, layar sempat berkedip terang s
 
 Untuk aksesibilitas [WCAG 2.2 AA](../../../05-lampiran/glosarium.md#wcag) pada pulau Client dan streaming SSR:
 
-- Sediakan tautan *skip-to-content* (`#main-content`) di awal `<body>`.
+- Sediakan tautan skip-to-content (`#main-content`) di awal `<body>`.
 - Gunakan `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, serta penutupan tombol `Escape` dengan pengembalian fokus pada dialog promo.
 - Tandai pengumuman status dinamis (seperti pembaruan keranjang atau streaming hasil) dengan `aria-live="polite"`.
 
@@ -85,7 +85,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Optimasi tipografi bebas CLS memakai `next/font/google` (`Plus_Jakarta_Sans`), struktur semantik aksesibel, serta layout responsif diterapkan pada [Capstone NusaMarket Milestone M2](../../capstone-nusamarket/README.md).
+- [x] Optimasi tipografi bebas CLS memakai `next/font/google` (`Plus_Jakarta_Sans`), struktur semantik aksesibel, serta layout responsif diterapkan pada [Capstone NusaMarket Milestone M2](../../capstone-nusamarket/README.md).
 
 ---
 

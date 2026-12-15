@@ -14,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track Next.js 16 App Router. Setiap modu
 | M5 | Bagian VI | 25–30 | 12 jam | `next-intl` `[locale]`, Technical SEO & dynamic OpenGraph, PostgreSQL full-stack checkout, asisten belanja AI |
 
 > [!NOTE]
-> Milestone **M1** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `server-only@0.0.1`, `zod@4.6.7`, `vitest@5.1.2`). Milestone M2–M5 masih berstatus draft bertahap.
+> Milestone **M1–M2** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `zustand@5.1.0`, `server-only@0.0.1`, `zod@4.6.7`, `vitest@5.1.2`). Milestone M3–M5 masih berstatus draft bertahap.
 
 ---
 
@@ -60,9 +60,9 @@ Kebutuhan teknis yang menjadikan **Next.js 16 App Router** tepat untuk domain in
 - [x] Pemisahan tegas modul sensitif dengan `"server-only"`.
 
 ### M2 · Cache Components, media & checkout QRIS real-time (setelah Bagian II)
-- [ ] Cache Components (`cacheComponents: true`, `"use cache"`, `cacheTag`) memisahkan shell produk ter-cache dari stok/keranjang dinamis.
-- [ ] Optimasi gambar katalog & hero memakai `next/image` (priority LCP, `sizes` akurat, zero CLS) serta `next/font`.
-- [ ] Status pembayaran QRIS sandbox diperbarui live melalui SSE Route Handler (`ReadableStream`) tanpa polling agresif.
+- [x] Cache Components (`cacheComponents: true`, `"use cache"`, `cacheTag`) memisahkan shell produk ter-cache dari stok/keranjang dinamis.
+- [x] Optimasi gambar katalog & hero memakai `next/image` (priority LCP, `sizes` akurat, zero CLS) serta `next/font`.
+- [x] Status pembayaran QRIS sandbox diperbarui live melalui SSE Route Handler (`ReadableStream`) tanpa polling agresif.
 
 ### M3 · Proxy, BFF Auth, Playwright & Observability (setelah Bagian III)
 - [ ] `proxy.ts` mengelola redirect optimistik sesi dan header keamanan CSP cryptographic nonce; setiap DAL & Server Action wajib memvalidasi sesi ulang.

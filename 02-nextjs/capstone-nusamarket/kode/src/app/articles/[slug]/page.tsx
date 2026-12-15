@@ -2,6 +2,10 @@
 import { notFound } from 'next/navigation';
 import { getArticleBySlug } from '../../../server/catalog-dal';
 
+export async function generateStaticParams() {
+  return [{ slug: 'jejak-kopi-gayo' }];
+}
+
 export default async function EditorialArticlePage({
   params,
 }: {

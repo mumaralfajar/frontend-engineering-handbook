@@ -34,7 +34,7 @@ Perbedaan dua primitif invalidasi tag di `next/cache` Next.js 16:
 | Primitif | Kapan Dipakai | Perilaku |
 |---|---|---|
 | `updateTag(tag)` | Di dalam Server Action setelah mutasi | Read-your-own-writes seketika untuk pengguna yang baru saja mengubah data |
-| `revalidateTag(tag, 'max')` | Di Route Handler webhook atau background revalidation | Memicu *stale-while-revalidate* secara aman dengan profil `cacheLife` kedua |
+| `revalidateTag(tag, 'max')` | Di Route Handler webhook atau background revalidation | Memicu stale-while-revalidate secara aman dengan profil `cacheLife` kedua |
 
 > [!WARNING]
 > **Jebakan:** Di Next.js 16.5+, `revalidateTag(tag, profile)` **wajib menerima 2 argumen** (misalnya `revalidateTag('nusamarket-catalog', 'max')`). Memanggilnya dengan 1 argumen akan memicu galat tipe TypeScript. Gunakan `updateTag(tag)` (1 argumen) bila ingin invalidasi seketika dari dalam Server Action.
@@ -58,7 +58,7 @@ Di [`kode/src/server/upstream-acl.ts`](kode/src/server/upstream-acl.ts):
 
 ## 3. Memadukan Server Cache & TanStack Query di Client Island
 
-Kapan kita masih membutuhkan TanStack Query di proyek Next.js 16? Ketika ada pulau interaktif (seperti tombol *Muat Ulang Stok* atau *infinite scroll* katalog) yang perlu refetch di browser tanpa me-reload halaman penuh.
+Kapan kita masih membutuhkan TanStack Query di proyek Next.js 16? Ketika ada pulau interaktif (seperti tombol Muat Ulang Stok atau infinite scroll katalog) yang perlu refetch di browser tanpa me-reload halaman penuh.
 
 Pola terbaiknya di [`kode/src/components/query-catalog-island.tsx`](kode/src/components/query-catalog-island.tsx):
 
@@ -92,7 +92,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Cache Components (`cacheComponents: true`, `"use cache"`, `cacheTag`, `updateTag`) memisahkan shell katalog ter-cache dari stok/keranjang dinamis serta menjaga DTO publik bebas `supplierCostIdr` (`BR-04`) pada [Capstone NusaMarket Milestone M2](../../capstone-nusamarket/README.md).
+- [x] Cache Components (`cacheComponents: true`, `"use cache"`, `cacheTag`, `updateTag`) memisahkan shell katalog ter-cache dari stok/keranjang dinamis serta menjaga DTO publik bebas `supplierCostIdr` (`BR-04`) pada [Capstone NusaMarket Milestone M2](../../capstone-nusamarket/README.md).
 
 ---
 

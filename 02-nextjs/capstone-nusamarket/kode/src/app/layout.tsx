@@ -1,21 +1,29 @@
 // File: src/app/layout.tsx
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-sans',
+});
+
 export const metadata: Metadata = {
-  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1)',
+  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1–M2)',
   description: 'Katalog produk lokal kurasi dan artikel editorial nusamarket.test',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" className={plusJakarta.variable}>
       <body>
         <header>
           <nav aria-label="Navigasi NusaMarket">
             <Link href="/">Beranda</Link> | <Link href="/products">Katalog Produk</Link> |{' '}
-            <Link href="/articles/jejak-kopi-gayo">Editorial</Link>
+            <Link href="/articles/jejak-kopi-gayo">Editorial</Link> |{' '}
+            <Link href="/checkout">Checkout QRIS</Link>
           </nav>
         </header>
         {children}

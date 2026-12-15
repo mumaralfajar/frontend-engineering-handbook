@@ -4,13 +4,15 @@ import { AddToCartForm } from '../../components/add-to-cart-form';
 import { formatIdrInteger, listPublicProducts } from '../../server/catalog-dal';
 
 async function ProductCatalogList({
-  category,
-  q,
+  searchParams,
 }: {
-  category?: string | undefined;
-  q?: string | undefined;
+  searchParams: Promise<{ category?: string; q?: string }>;
 }) {
-  const products = await listPublicProducts({ category, q });
+  const resolved = await searchParams;
+  const products = await listPublicProducts({
+    category: resolved.category,
+    q: resolved.q,
+  });
 
   return (
     <>
@@ -26,18 +28,16 @@ async function ProductCatalogList({
   );
 }
 
-export default async function ProductsPage({
+export default function ProductsPage({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string; q?: string }>;
 }) {
-  const resolved = await searchParams;
-
   return (
     <main>
       <h1>Katalog NusaMarket</h1>
       <Suspense fallback={<p>Menyiapkan daftar produk...</p>}>
-        <ProductCatalogList category={resolved.category} q={resolved.q} />
+        <ProductCatalogList searchParams={searchParams} />
       </Suspense>
     </main>
   );

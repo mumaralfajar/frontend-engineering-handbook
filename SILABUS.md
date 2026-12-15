@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 10 | 1 | 20 |
+| 02 · Track Next.js | 31 | 12 | 1 | 18 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 57 | 3 | 65 |
+| **Total** | 125 | 59 | 3 | 63 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -193,9 +193,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Data Access Layer (DAL) di server, fetch caching & Cache Components ("use cache", cacheTag, revalidateTag, updateTag) · Route Handlers (route.ts) sebagai BFF tipis untuk webhook/third-party REST & normalisasi RFC 9457 · Kapan memadukan TanStack Query di Client island (infinite scroll interaktif) dengan data awal dari Server · Legacy Bridge: fetch cache implisit App Router v13–14 dan getStaticProps revalidate
 - **[10 · Styling modern, design system & aksesibilitas](02-nextjs/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/README.md)** · 4 jam · Selesai
   - Tailwind CSS 4.3 + shadcn/ui di App Router tanpa mem-bundle seluruh design system ke Client · Optimasi font tanpa CLS via next/font/google & next/font/local · Dark mode bebas flash-of-unstyled-content dan audit aksesibilitas pada streaming SSR · Legacy Bridge: _document.tsx custom style injection dan CSS-in-JS SSR registry lama
-- **[11 · Real-time UI: SSE, WebSocket & backpressure](02-nextjs/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/README.md)** · 5 jam · Belum ditulis
+- **[11 · Real-time UI: SSE, WebSocket & backpressure](02-nextjs/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/README.md)** · 5 jam · Selesai
   - Membangun SSE streaming endpoint langsung di App Router Route Handler (ReadableStream) · Menghubungkan Client island ke WebSocket eksternal/BFF NestJS dengan cleanup & auth token aman · Menyelaraskan update real-time di browser dengan Cache Components (router.refresh / revalidate) · Legacy Bridge: mengemas server Node custom di luar Next.js hanya untuk SSE sederhana
-- **[12 · Performa rendering & pengalaman pengguna](02-nextjs/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/README.md)** · 5 jam · Belum ditulis
+- **[12 · Performa rendering & pengalaman pengguna](02-nextjs/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/README.md)** · 5 jam · Selesai
   - Streaming Suspense, Partial Prerendering (PPR), dan optimasi gambar LCP memakai next/image (priority/sizes) · Mendeteksi "use client" terlalu tinggi yang membengkakkan Client bundle memakai bundle analyzer · Script pihak ketiga aman performa dengan next/script dan menjaga INP/CLS tetap hijau · Legacy Bridge: tag <img> mentah dan pemuatan sinkron semua komponen halaman di Pages Router
 
 ### Bagian III · [Production-ready](02-nextjs/bagian-3-production-ready/README.md) · Fase 4 · ±24 jam

@@ -154,6 +154,8 @@ jobs:
           - 02-nextjs/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/kode
           - 02-nextjs/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/kode
           - 02-nextjs/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/kode
+          - 02-nextjs/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/kode
+          - 02-nextjs/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/kode
           - 02-nextjs/capstone-nusamarket/kode
     steps:
       - name: Checkout repository

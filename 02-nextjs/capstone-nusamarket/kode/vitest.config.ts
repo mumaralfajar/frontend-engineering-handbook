@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       'server-only': fileURLToPath(new URL('./test/server-only-mock.ts', import.meta.url)),
+      'next/cache': fileURLToPath(new URL('./test/next-cache-mock.ts', import.meta.url)),
     },
   },
   test: {

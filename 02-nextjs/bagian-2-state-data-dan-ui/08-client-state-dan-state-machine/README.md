@@ -102,7 +102,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Alur checkout bertahap memakai Zustand 5 per-tree Store Context Provider dan Finite State Machine (`cart` -> `qris_pending` -> `paid`) bebas hydration mismatch disiapkan pada [Capstone NusaMarket Milestone M2](../../capstone-nusamarket/README.md).
+- [x] Alur checkout bertahap memakai Zustand 5 per-tree Store Context Provider dan Finite State Machine (`cart` -> `qris_pending` -> `paid`) bebas hydration mismatch disiapkan pada [Capstone NusaMarket Milestone M2](../../capstone-nusamarket/README.md).
 
 ---
 
