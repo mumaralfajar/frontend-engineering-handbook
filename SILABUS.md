@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 21 | 1 | 9 |
+| 02 · Track Next.js | 31 | 24 | 1 | 6 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 68 | 3 | 54 |
+| **Total** | 125 | 71 | 3 | 51 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -224,11 +224,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian V · [DevOps & operasi](02-nextjs/bagian-5-devops-dan-operasi/README.md) · Fase 6 · ±13 jam
 
-- **[22 · Containerization, multi-stage Docker & runtime config](02-nextjs/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/README.md)** · 4 jam · Belum ditulis
+- **[22 · Containerization, multi-stage Docker & runtime config](02-nextjs/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/README.md)** · 4 jam · Selesai
   - Multi-stage Dockerfile optimal dengan output: "standalone" di next.config.ts (ukuran image minimal, non-root user) · Membedakan environment variable runtime server (tanpa rebuild) vs NEXT_PUBLIC_* build-time · Menjalankan Next.js di container replika horizontal: catatan cache handler (Redis) & sticky session/statelessness · Legacy Bridge: menjalankan next start dengan seluruh devDependencies di image produksi 1GB+
-- **[23 · CI/CD, supply chain security & feature flags](02-nextjs/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/README.md)** · 4 jam · Belum ditulis
+- **[23 · CI/CD, supply chain security & feature flags](02-nextjs/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/README.md)** · 4 jam · Selesai
   - CI/CD Next.js di GitHub Actions: preview environment, audit kebocoran secret ke client chunks, & route bundle checks · Supply chain security & pinned dependencies untuk runtime server Next.js · Feature flags evaluasi server-side tanpa layout flicker memakai OpenFeature + middleware/proxy context · Legacy Bridge: branch long-lived per fitur dan toggle client-only yang menyebabkan flash UI sebelum redirect
-- **[24 · Hosting, CDN caching & PWA / offline-first](02-nextjs/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/README.md)** · 5 jam · Belum ditulis
+- **[24 · Hosting, CDN caching & PWA / offline-first](02-nextjs/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/README.md)** · 5 jam · Selesai
   - Arsitektur CDN & Reverse Proxy di depan Next.js: Cache-Control s-maxage, stale-while-revalidate, ISR, & Cache Components · Opsi hosting: Vercel vs Node standalone container (Cloud Run / VPS) dan implikasi Next.js Image Optimization & cache persistence · PWA di Next.js App Router menggunakan Serwist (penerus modern next-pwa) dengan cache halaman offline aman auth · Legacy Bridge: next-pwa lama yang tidak kompatibel dengan App Router
 
 ### Bagian VI · [Integrasi & topik khusus](02-nextjs/bagian-6-integrasi-dan-topik-khusus/README.md) · Fase 7 · ±27 jam

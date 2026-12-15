@@ -165,6 +165,9 @@ jobs:
           - 02-nextjs/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/kode
           - 02-nextjs/bagian-4-arsitektur-skala-besar/20-monorepo-shared-design-system-dan-tooling/kode
           - 02-nextjs/bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/kode
+          - 02-nextjs/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/kode
+          - 02-nextjs/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/kode
+          - 02-nextjs/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/kode
           - 02-nextjs/capstone-nusamarket/kode
     steps:
       - name: Checkout repository
