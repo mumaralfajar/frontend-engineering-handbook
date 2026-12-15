@@ -74,7 +74,7 @@ Pada proyek Next.js generasi lama, pengembang menulis `pages/_app.tsx` dan `getS
 
 ## Checkpoint capstone
 
-- [ ] Struktur App Router Server-First dan halaman katalog SSR awal disiapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
+- [x] Struktur App Router Server-First dan halaman katalog SSR awal disiapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
 
 ---
 

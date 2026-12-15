@@ -64,7 +64,7 @@ Daripada meneruskan `initialProducts` melewati 5 lapis komponen seperti pola Pag
 
 ## Checkpoint capstone
 
-- [ ] Isolasi Data Access Layer dengan `"server-only"` dan penyaringan DTO publik (`BR-04`) disiapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
+- [x] Isolasi Data Access Layer dengan `"server-only"` dan penyaringan DTO publik (`BR-04`) disiapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
 
 ---
 

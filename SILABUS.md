@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 5 | 1 | 25 |
+| 02 · Track Next.js | 31 | 7 | 1 | 23 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 52 | 3 | 70 |
+| **Total** | 125 | 54 | 3 | 68 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -180,9 +180,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Mengisolasi modul dengan "server-only" dan "client-only" agar kredensial tidak bocor ke client bundle · Deduplikasi request per HTTP request di Server Components dengan React cache() · Menempatkan Context Providers hanya di Client boundary subtree tanpa memblokir SSR halaman · Legacy Bridge: prop drilling di getServerSideProps lama vs Data Access Layer modern
 - **[05 · Routing & navigasi](02-nextjs/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Selesai
   - File-based routing di App Router: page.tsx, layout.tsx, template.tsx, loading.tsx, error.tsx, not-found.tsx · Dynamic segments ([slug], [...catchAll]), route groups (marketing), serta async params/searchParams di Next.js 16 · Parallel routes (@modal) dan intercepting routes ((.)photo) untuk modal ber-URL · Legacy Bridge: pages/ directory dan useRouter dari next/router vs next/navigation
-- **[06 · Forms & validasi kompleks](02-nextjs/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Belum ditulis
+- **[06 · Forms & validasi kompleks](02-nextjs/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Selesai
   - Server Actions ("use server") sebagai mutation endpoint ber-POST untuk form Next.js · Validasi skema Zod di client (UX cepat) dan wajib ulang di server (keamanan mutlak) · useActionState untuk pending state, error per-field, serta progressive enhancement tanpa JS penuh · Legacy Bridge: submit form via API routes manual pages/api/... + fetch
-- **[07 · Asynchronous UI & concurrent patterns](02-nextjs/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/README.md)** · 4 jam · Belum ditulis
+- **[07 · Asynchronous UI & concurrent patterns](02-nextjs/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/README.md)** · 4 jam · Selesai
   - Streaming SSR bertahap dengan nested <Suspense> agar shell & bagian cepat langsung tampil · Parallel data fetching (Promise.all) vs mencegah request waterfall berantai · Pola modern meneruskan Promise dari Server Component ke Client Component lalu membaca via use() · Legacy Bridge: blocking getServerSideProps yang menunggu semua query selesai sebelum kirim 1 byte HTML
 
 ### Bagian II · [State, data & UI](02-nextjs/bagian-2-state-data-dan-ui/README.md) · Fase 3 · ±24 jam

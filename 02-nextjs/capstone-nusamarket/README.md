@@ -14,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track Next.js 16 App Router. Setiap modu
 | M5 | Bagian VI | 25–30 | 12 jam | `next-intl` `[locale]`, Technical SEO & dynamic OpenGraph, PostgreSQL full-stack checkout, asisten belanja AI |
 
 > [!NOTE]
-> Spesifikasi ini berstatus draft. Detail implementasi dikunci saat M1 ditulis di Fase 2, sementara aturan bisnis dan acceptance criteria berikut bersifat stabil.
+> Milestone **M1** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `server-only@0.0.1`, `zod@4.6.7`, `vitest@5.1.2`). Milestone M2–M5 masih berstatus draft bertahap.
 
 ---
 
@@ -55,9 +55,9 @@ Kebutuhan teknis yang menjadikan **Next.js 16 App Router** tepat untuk domain in
 ## 4. Acceptance criteria bertahap (M1–M5)
 
 ### M1 · Katalog SSR, URL filter & Server Action keranjang (setelah Bagian I)
-- [ ] Halaman katalog (`/products`) dan editorial (`/articles/[slug]`) di-render di Server Component dengan filter kategori & pencarian di `searchParams` dan fallback `loading.tsx` / `<Suspense>`.
-- [ ] Penambahan item ke keranjang memakai Server Action + `useActionState` tervalidasi Zod 4 di server tanpa menghilangkan progressive enhancement.
-- [ ] Pemisahan tegas modul sensitif dengan `"server-only"`.
+- [x] Halaman katalog (`/products`) dan editorial (`/articles/[slug]`) di-render di Server Component dengan filter kategori & pencarian di `searchParams` dan fallback `loading.tsx` / `<Suspense>`.
+- [x] Penambahan item ke keranjang memakai Server Action + `useActionState` tervalidasi Zod 4 di server tanpa menghilangkan progressive enhancement.
+- [x] Pemisahan tegas modul sensitif dengan `"server-only"`.
 
 ### M2 · Cache Components, media & checkout QRIS real-time (setelah Bagian II)
 - [ ] Cache Components (`cacheComponents: true`, `"use cache"`, `cacheTag`) memisahkan shell produk ter-cache dari stok/keranjang dinamis.

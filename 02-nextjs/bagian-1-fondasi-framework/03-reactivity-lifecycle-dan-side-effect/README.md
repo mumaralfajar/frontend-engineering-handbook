@@ -64,7 +64,7 @@ Saat memigrasikan komponen SPA lama, pindahkan pemanggilan API awal keluar dari 
 
 ## Checkpoint capstone
 
-- [ ] Filter kategori & pencarian katalog memakai `searchParams` di Server Component tanpa `useEffect` fetch awal pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
+- [x] Filter kategori & pencarian katalog memakai `searchParams` di Server Component tanpa `useEffect` fetch awal pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
 
 ---
 

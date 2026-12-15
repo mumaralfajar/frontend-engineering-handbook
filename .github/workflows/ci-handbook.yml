@@ -149,6 +149,9 @@ jobs:
           - 02-nextjs/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/kode
           - 02-nextjs/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/kode
           - 02-nextjs/bagian-1-fondasi-framework/05-routing-dan-navigasi/kode
+          - 02-nextjs/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/kode
+          - 02-nextjs/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/kode
+          - 02-nextjs/capstone-nusamarket/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

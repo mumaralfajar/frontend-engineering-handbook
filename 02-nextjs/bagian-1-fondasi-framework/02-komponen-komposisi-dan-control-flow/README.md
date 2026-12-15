@@ -62,7 +62,7 @@ Saat memigrasikan halaman SPA lama, tim sering menaruh `'use client'` di paling 
 
 ## Checkpoint capstone
 
-- [ ] Komposisi slot Server Component ke pulau Client dan daftar produk ber-key stabil diterapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
+- [x] Komposisi slot Server Component ke pulau Client dan daftar produk ber-key stabil diterapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
 
 ---
 

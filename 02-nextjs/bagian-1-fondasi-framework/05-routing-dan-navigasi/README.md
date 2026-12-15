@@ -69,7 +69,7 @@ Ketika memigrasikan komponen navigasi dari `pages/`:
 
 ## Checkpoint capstone
 
-- [ ] Dynamic routes `/products`, `/articles/[slug]`, serta canonical URL bebas parameter duplikat (`BR-05`) disiapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
+- [x] Dynamic routes `/products`, `/articles/[slug]`, serta canonical URL bebas parameter duplikat (`BR-05`) disiapkan pada [Capstone NusaMarket Milestone M1](../../capstone-nusamarket/README.md).
 
 ---
 
