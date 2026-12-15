@@ -100,7 +100,9 @@ export function sanitizeCustomerNoteHtml(dirtyHtml: string): string {
 }
 
 export function sanitizeCustomerNoteForDom(dirtyHtml: string): string | TrustedHTML {
-  if (typeof globalThis.trustedTypes !== 'undefined') {
+  const hasTrustedTypes =
+    typeof (globalThis as { trustedTypes?: unknown }).trustedTypes !== 'undefined';
+  if (hasTrustedTypes) {
     return DOMPurify.sanitize(dirtyHtml, {
       ...SANITIZE_OPTIONS,
       RETURN_TRUSTED_TYPE: true,

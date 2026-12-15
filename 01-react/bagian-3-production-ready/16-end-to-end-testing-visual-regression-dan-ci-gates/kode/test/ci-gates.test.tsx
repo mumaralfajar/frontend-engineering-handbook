@@ -1,7 +1,7 @@
 // File: test/ci-gates.test.tsx
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app.tsx';
 import {
   buildPlaywrightStorageState,
@@ -9,7 +9,17 @@ import {
   evaluateBundleBudget,
 } from '../src/domain/ci-gates.ts';
 
+beforeEach(() => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    new Response(JSON.stringify({ items: [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  );
+});
+
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
 });
 
