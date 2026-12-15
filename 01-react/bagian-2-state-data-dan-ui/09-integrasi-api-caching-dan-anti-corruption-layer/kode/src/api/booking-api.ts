@@ -9,6 +9,14 @@ import type { TenantSlug } from './booking-query-keys.ts';
 
 export const API_BASE_URL = 'https://api.antrerapi.test/v1';
 
+async function safeReadJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
 export class BookingApiError extends Error {
   readonly problem: ApiProblemError;
 
@@ -37,7 +45,7 @@ export async function fetchBookingsPage({
     ...(signal ? { signal } : {}),
   });
 
-  const payload: unknown = await response.json();
+  const payload = await safeReadJson(response);
   if (!response.ok) {
     throw new BookingApiError(parseProblemDetails(payload, response.status));
   }
@@ -64,7 +72,7 @@ export async function postBookingCheckin({
     body: JSON.stringify({ action: 'checkin' }),
   });
 
-  const payload: unknown = await response.json();
+  const payload = await safeReadJson(response);
   if (!response.ok) {
     throw new BookingApiError(parseProblemDetails(payload, response.status));
   }

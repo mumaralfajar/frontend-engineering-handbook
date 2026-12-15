@@ -13,12 +13,14 @@ const queryClient = new QueryClient({
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <main className="app-shell">
+      <div className="app-shell">
         <header>
           <h1>AntreRapi Console · Modul 09 TanStack Query 5 &amp; ACL</h1>
         </header>
-        <BookingsQueryBoard />
-      </main>
+        <main>
+          <BookingsQueryBoard />
+        </main>
+      </div>
     </QueryClientProvider>
   );
 }

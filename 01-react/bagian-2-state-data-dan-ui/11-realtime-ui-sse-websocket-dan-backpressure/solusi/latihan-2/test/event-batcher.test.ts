@@ -20,5 +20,11 @@ describe('Latihan 2 · createEventBatcher', () => {
     vi.advanceTimersByTime(150);
     expect(batches).toHaveLength(1);
     expect(batches[0]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+    // dispose() membatalkan flush terjadwal berikutnya
+    batcher.enqueue(99);
+    batcher.dispose();
+    vi.advanceTimersByTime(200);
+    expect(batches).toHaveLength(1);
   });
 });

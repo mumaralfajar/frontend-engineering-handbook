@@ -10,6 +10,9 @@ export function BookingPageList() {
     staleTime: 30_000,
     queryFn: async ({ signal }) => {
       const res = await fetch(`https://api.antrerapi.test/demo?page=${page}`, { signal });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
       return (await res.json()) as { items: string[] };
     },
   });

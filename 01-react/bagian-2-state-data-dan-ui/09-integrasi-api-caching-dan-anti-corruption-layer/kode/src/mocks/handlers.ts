@@ -2,7 +2,7 @@
 import { http, HttpResponse } from 'msw';
 import type { BookingDto } from '../contracts/openapi-booking-dto.ts';
 
-const MOCK_DB: BookingDto[] = [
+const INITIAL_MOCK_DB: readonly BookingDto[] = [
   {
     booking_id: 'AR-101',
     tenant_slug: 'salon-melati.antrerapi.test',
@@ -38,6 +38,12 @@ const MOCK_DB: BookingDto[] = [
   },
 ];
 
+let mockDb: BookingDto[] = INITIAL_MOCK_DB.map((row) => ({ ...row }));
+
+export function resetMockDb(): void {
+  mockDb = INITIAL_MOCK_DB.map((row) => ({ ...row }));
+}
+
 export const handlers = [
   http.options('https://api.antrerapi.test/*', () =>
     new HttpResponse(null, {
@@ -55,7 +61,7 @@ export const handlers = [
     const page = Number(url.searchParams.get('page') ?? '1');
     const tenantSlug = request.headers.get('X-Tenant-Slug') ?? 'salon-melati.antrerapi.test';
 
-    const tenantRows = MOCK_DB.filter((row) => row.tenant_slug === tenantSlug);
+    const tenantRows = mockDb.filter((row) => row.tenant_slug === tenantSlug);
     const pageSize = 1;
     const totalPages = Math.max(1, Math.ceil(tenantRows.length / pageSize));
     const start = (page - 1) * pageSize;
@@ -84,6 +90,10 @@ export const handlers = [
       );
     }
 
+    const target = mockDb.find((row) => row.booking_id === id);
+    if (target) {
+      target.status_code = 'CHECKED_IN';
+    }
     return HttpResponse.json({ booking_id: id, status_code: 'CHECKED_IN' });
   }),
 ];

@@ -38,6 +38,11 @@ export function runCsvExport(
       reject(new Error(error.message || 'Ekspor CSV di Web Worker gagal.'));
     };
 
-    worker.postMessage(rows);
+    try {
+      worker.postMessage(rows);
+    } catch (err) {
+      worker.terminate();
+      reject(err instanceof Error ? err : new Error('Gagal mengirim data ke Web Worker.'));
+    }
   });
 }

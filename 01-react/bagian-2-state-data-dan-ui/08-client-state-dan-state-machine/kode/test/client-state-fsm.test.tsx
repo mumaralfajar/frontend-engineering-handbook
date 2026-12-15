@@ -1,5 +1,5 @@
 // File: test/client-state-fsm.test.tsx
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CheckinFsmPanel } from '../src/components/checkin-fsm-panel.tsx';
@@ -72,6 +72,24 @@ describe('Modul 08 · Client state & state machine', () => {
     expect(screen.getByTestId('fsm-status').textContent).toBe('confirmed');
   });
 
+  it('memulihkan FSM ke error saat submitter melempar rejection jaringan', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <CheckinFsmPanel
+        submitter={async () => {
+          throw new Error('Koneksi terputus');
+        }}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Mulai konfirmasi check-in AR-101' }));
+    await user.click(screen.getByRole('button', { name: 'Kirim konfirmasi' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Koneksi terputus');
+    expect(screen.getByTestId('fsm-status').textContent).toBe('failed');
+  });
+
   it('mengisolasi render dengan useShallow, menyimpan persist ke localStorage, dan mereset filter saat switchTenant', async () => {
     const user = userEvent.setup();
     let renderCount = 0;
@@ -80,8 +98,10 @@ describe('Modul 08 · Client state & state machine', () => {
     expect(renderCount).toBe(1);
 
     // Ubah slice lain (drawerOpen / selectedStaffFilter): ConsolePreferencesBar tidak re-render
-    useConsoleUiStore.getState().setDrawerOpen(true);
-    useConsoleUiStore.getState().setStaffFilter('Rani');
+    act(() => {
+      useConsoleUiStore.getState().setDrawerOpen(true);
+      useConsoleUiStore.getState().setStaffFilter('Rani');
+    });
     expect(renderCount).toBe(1);
 
     await user.click(screen.getByRole('button', { name: /Mode tampilan:/ }));

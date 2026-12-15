@@ -3,6 +3,8 @@
 
 Menunjukkan validasi DTO backend memakai Zod 4 dan normalisasi payload error RFC 9457 (`ProblemDetails`).
 
+
+Mengapa pola ini dipakai: memvalidasi DTO dan `ProblemDetails` di satu titik batas ACL mencegah perubahan nama field backend mematahkan komponen UI.
 ```powershell
 pnpm install --frozen-lockfile
 pnpm run typecheck

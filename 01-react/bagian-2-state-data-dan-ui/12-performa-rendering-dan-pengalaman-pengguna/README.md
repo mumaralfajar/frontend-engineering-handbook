@@ -119,18 +119,25 @@ export function VirtualBookingTable({ rows }: { rows: readonly BookingReportRow[
 
 ### Langkah 2 · Web Worker & Pembungkus `runCsvExport`
 
-```ts
+```typescript
 // File: src/workers/csv-export.worker.ts
 import { buildBookingsCsv, type BookingReportRow } from '../domain/booking-report.ts';
 
-self.onmessage = (event: MessageEvent<readonly BookingReportRow[]>) => {
+interface WorkerScopeLike {
+  onmessage: ((event: MessageEvent<readonly BookingReportRow[]>) => void) | null;
+  postMessage: (message: { csv: string; rowCount: number }) => void;
+}
+
+const workerScope = self as unknown as WorkerScopeLike;
+
+workerScope.onmessage = (event: MessageEvent<readonly BookingReportRow[]>) => {
   const rows = event.data;
   const csv = buildBookingsCsv(rows);
-  self.postMessage({ csv, rowCount: rows.length });
+  workerScope.postMessage({ csv, rowCount: rows.length });
 };
 ```
 
-```ts
+```typescript
 // File: src/lib/run-csv-export.ts
 // ...
 export function runCsvExport(
@@ -150,14 +157,19 @@ export function runCsvExport(
       reject(new Error(error.message || 'Ekspor CSV di Web Worker gagal.'));
     };
 
-    worker.postMessage(rows);
+    try {
+      worker.postMessage(rows);
+    } catch (err) {
+      worker.terminate();
+      reject(err instanceof Error ? err : new Error('Gagal mengirim data ke Web Worker.'));
+    }
   });
 }
 ```
 
 ### Langkah 3 · Evaluator Core Web Vitals
 
-```ts
+```typescript
 // File: src/domain/booking-report.ts
 // ...
 export function evaluateWebVitals(sample: WebVitalsSample): {
@@ -217,16 +229,33 @@ SEMUA LULUS (7/7 pemeriksaan Modul 12 React).
 <tbody>{rows.map((r) => <tr key={r.id}>...</tr>)}</tbody> // 5.000 baris = puluhan ribu node DOM!
 ```
 
-**Akibatnya:** Browser membeku saat mount maupun saat scroll dan `INP` melonjak jauh di atas `200ms`. **Perbaikannya:** Gunakan `useVirtualizer` dari `@tanstack/react-virtual` agar hanya baris di viewport + `overscan` yang di-render.
+**Akibatnya:** Browser membeku saat mount maupun saat scroll dan `INP` melonjak jauh di atas `200ms`. **Perbaikannya:**
 
-### 2. Lupa mem-memoize callback yang dikirim ke komponen `memo`
+```tsx
+// Kode benar: hanya baris di viewport + overscan yang di-render
+{virtualizer.getVirtualItems().map((vRow) => (
+  <div key={rows[vRow.index]!.id} style={{ transform: `translateY(${vRow.start}px)` }}>
+    {rows[vRow.index]!.customerName}
+  </div>
+))}
+```
+
+### 2. Lupa me-memoize callback yang dikirim ke komponen `memo`
 
 ```tsx
 // Pseudo-code, tidak untuk dijalankan
 <RevenueSummaryCard rows={rows} onExport={() => exportNow()} /> // Referensi onExport selalu baru!
 ```
 
-**Akibatnya:** `RevenueSummaryCard` tetap ikut re-render setiap kali `operatorNote` diketik. **Perbaikannya:** Bungkus `handleExport` dengan `useCallback` (atau aktifkan React Compiler).
+**Akibatnya:** `RevenueSummaryCard` tetap ikut re-render setiap kali `operatorNote` diketik. **Perbaikannya:**
+
+```tsx
+// Kode benar: stabilkan referensi callback dengan useCallback
+const handleExport = useCallback(() => {
+  void runCsvExport(rows);
+}, [rows]);
+<RevenueSummaryCard rows={rows} onExport={handleExport} />
+```
 
 ---
 
@@ -254,8 +283,9 @@ Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 ## Ringkasan
 
 - Ukur dengan **React DevTools Profiler** sebelum mengoptimasi agar tepat sasaran antara re-render vs DOM/komputasi berat.
-- Gunakan **`@tanstack/react-virtual`** untuk menjaga jumlah node DOM tetap kecil pada daftar ribuan item.
-- Pindahkan tugas berat seperti pembuatan CSV ribuan baris ke **Web Worker** dengan pembersihan `worker.terminate()`.
+- Gunakan **`@tanstack/react-virtual`** (dibungkus `memo` serta `role="region"` pada kontainer gulir) untuk menjaga jumlah node DOM tetap kecil pada daftar ribuan item.
+- Pindahkan tugas berat seperti pembuatan CSV ribuan baris ke **Web Worker** dengan pembersihan `worker.terminate()` baik saat sukses, error, maupun exception sinkron.
+- Pantau anggaran **Core Web Vitals** (`LCP <= 2500 ms`, `INP <= 200 ms`, `CLS <= 0.1`) sebagai gerbang kualitas pengalaman pengguna.
 
 ---
 

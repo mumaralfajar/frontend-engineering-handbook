@@ -1,6 +1,7 @@
 # Modul 09 · Integrasi API, caching & anti-corruption layer
 
 > **Track:** React (TypeScript 7 · Vite 8) · **Bagian II:** State, data & UI · **Level:** Menengah · **Estimasi:** ±5 jam
+>
 > **Prasyarat:** [Modul 08 · Client state & state machine](../08-client-state-dan-state-machine/README.md), Node.js `>= 26`, dan pnpm `>= 10`
 
 Mengambil data dari backend **AntreRapi** (`PT Antre Rapi Nusantara`) bukan sekadar memanggil `fetch()` di `useEffect`. Jika komponen UI langsung membaca field `snake_case` milik DTO backend (`booking_id`, `total_idr`, `status_code`), perubahan kecil di API eksternal akan memecahkan puluhan komponen sekaligus. Selain itu, perpindahan tenant di konsol multi-tenant (`salon-melati.antrerapi.test` → `klinik-sehat.antrerapi.test`) wajib mengosongkan cache tenant sebelumnya (`BR-01`) agar data tidak bocor antar-tenant.
@@ -13,7 +14,7 @@ Modul ini membahas **TanStack Query 5** ([Query key factory](../../../05-lampira
 
 Setelah menyelesaikan modul ini, Anda dapat:
 
-1. Merancang **Query Key Factory** terisolasi per tenant (`bookingKeys.tenant(slug)`) serta memahami perbedaan `staleTime` vs `gcTime`, deduplikasi, dan paginasi di **TanStack Query 5**.
+1. Merancang **Query Key Factory** terisolasi per tenant (`bookingKeys.tenant(slug)`) serta menjelaskan perbedaan `staleTime` vs `gcTime`, deduplikasi, dan paginasi di **TanStack Query 5**.
 2. Mengimplementasikan `useMutation` dengan **optimistic update**, **rollback** otomatis saat error `409 Conflict`, dan invalidation terarah.
 3. Membangun **Anti-Corruption Layer (ACL)** dengan Zod 4 untuk memvalidasi DTO OpenAPI `snake_case` menjadi model domain `camelCase` serta menormalisasi `ProblemDetails` RFC 9457.
 4. Menguji integrasi HTTP secara deterministik memakai **MSW 3** (`setupServer` dengan opsi `onUnhandledFrame: 'error'`) tanpa server backend nyata.
@@ -51,13 +52,13 @@ Pada mutasi cepat seperti tombol check-in antrean, **optimistic update** memperb
 
 ### 3. Anti-Corruption Layer (ACL) & Kontrak OpenAPI
 
-Backend sering memakai konvensi `snake_case` (`booking_id`, `total_idr`, `status_code`: `'WAITING' | 'CHECKED_IN'`). **Anti-Corruption Layer** memvalidasi payload mentah dengan Zod 4 di satu titik batas sistem (`mapBookingPageDtoToDomain`), memetakan field ke `camelCase` domain AntreRapi (`id`, `totalRupiah`, `status`: `'MENUNGGU' | 'CHECKIN'`), dan me-masking nomor telepon pelanggan (`BR-05`). Pada pengujian Vitest, **MSW 3** memakai `server.listen({ onUnhandledFrame: 'error' })` (menggantikan `onUnhandledRequest` pada MSW 2) untuk memastikan tidak ada request liar yang lolos dari mock handler.
+Backend sering memakai konvensi `snake_case` (`booking_id`, `total_idr`, `status_code`: `'WAITING' | 'CHECKED_IN'`). **Anti-Corruption Layer** memvalidasi payload mentah dengan Zod 4 di satu titik batas sistem (`mapBookingPageDtoToDomain`), memetakan field ke `camelCase` domain AntreRapi (`id`, `totalRupiah`, `status`: `'MENUNGGU' | 'CHECKIN'`), dan me-mask nomor telepon pelanggan (`BR-05`). Kontrak DTO ini dapat dihasilkan otomatis dari spesifikasi OpenAPI (`kode/openapi/bookings-v1.yaml` via `npx openapi-typescript openapi/bookings-v1.yaml -o src/contracts/openapi-booking-dto.ts`). Pada pengujian Vitest, **MSW 3** memakai `server.listen({ onUnhandledFrame: 'error' })` (menggantikan `onUnhandledRequest` pada MSW 2) untuk memastikan tidak ada request liar yang lolos dari mock handler.
 
 ### Legacy Bridge Note
 
 Aplikasi React 2017–2022 umumnya menaruh logika API di dalam `useEffect` manual atau **Redux thunk**:
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 useEffect(() => {
   setLoading(true);
@@ -75,7 +76,7 @@ Proyek pendamping di direktori [`kode/`](kode/README.md) (`antrerapi-m09-tanstac
 
 ### Langkah 1 · Anti-Corruption Layer (Zod 4 Mapper & RFC 9457)
 
-```ts
+```typescript
 // File: src/acl/booking-acl.ts
 // ...
 export function mapBookingPageDtoToDomain(rawPayload: unknown): PaginatedBookingsPage {
@@ -100,7 +101,7 @@ export function mapBookingPageDtoToDomain(rawPayload: unknown): PaginatedBooking
 
 ### Langkah 2 · Query Key Factory & API Client
 
-```ts
+```typescript
 // File: src/api/booking-query-keys.ts
 export type TenantSlug = 'salon-melati.antrerapi.test' | 'klinik-sehat.antrerapi.test';
 
@@ -151,8 +152,10 @@ export const bookingKeys = {
         setProblemBanner(error.problem);
       }
     },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: bookingKeys.lists(tenantSlug) });
+    onSettled: (_data, _error, _vars, context) => {
+      if (context?.targetTenant === tenantSlug) {
+        void queryClient.invalidateQueries({ queryKey: bookingKeys.lists(tenantSlug) });
+      }
     },
   });
 
@@ -195,25 +198,25 @@ SEMUA LULUS (7/7 pemeriksaan Modul 09 React).
 ## Kesalahan umum (anti-pattern)
 
 > [!WARNING]
-> **Jebakan:** Melakukan optimistic update di `onMutate` tanpa memanggil `await queryClient.cancelQueries({ queryKey })` sebelumnya membuat background refetch yang kebetulan sedang terbang menimpa balik cache optimistik dengan data lama.
+> **Jebakan:** Melakukan optimistic update di `onMutate` tanpa memanggil `await queryClient.cancelQueries({ queryKey })` sebelumnya membuat background refetch yang kebetulan sedang terbang menimpa balik cache optimistis dengan data lama.
 
 ### 1. Memakai `queryKey` datar tanpa prefix `tenantSlug`
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 useQuery({ queryKey: ['bookings', page], queryFn: () => fetchBookings(tenantSlug, page) });
 ```
 
 **Akibatnya:** Saat user berpindah dari Salon Melati ke Klinik Sehat pada halaman 1, TanStack Query menyangka key `['bookings', 1]` masih sama dan menampilkan daftar Salon Melati ke resepsionis Klinik Sehat! **Perbaikannya:** Selalu sertakan `tenantSlug` melalui factory `bookingKeys.list(tenantSlug, page)`:
 
-```ts
-// Pseudo-code, tidak untuk dijalankan
+```typescript
+// Kode benar: sertakan tenantSlug melalui query key factory
 useQuery({ queryKey: bookingKeys.list(tenantSlug, page), queryFn: () => fetchBookings(tenantSlug, page) });
 ```
 
 ### 2. Lupa melakukan rollback di `onError` saat optimistic update gagal
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 useMutation({
   onMutate: () => queryClient.setQueryData(key, optimisticData),
@@ -223,8 +226,8 @@ useMutation({
 
 **Akibatnya:** UI menampilkan status `CHECKIN` seolah berhasil padahal backend membalas `409 Conflict`. **Perbaikannya:** Kembalikan `context.previousPage` di `onError` bila masih di tenant yang sama dan tampilkan pesan `ProblemDetails`:
 
-```ts
-// Pseudo-code, tidak untuk dijalankan
+```typescript
+// Kode benar: rollback snapshot cache bila tenant masih aktif
 onError: (_err, _vars, ctx) => {
   if (ctx?.previousPage && ctx.targetTenant === tenantSlug) {
     queryClient.setQueryData(ctx.targetQueryKey, ctx.previousPage);
@@ -259,7 +262,8 @@ Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 
 - Gunakan **Query Key Factory** terstruktur per `tenantSlug` (`bookingKeys.tenant(slug)`) agar cache mudah di-invalidate dan dibersihkan total saat perpindahan tenant (`BR-01`).
 - Pasangkan **`useMutation`** dengan `cancelQueries` + snapshot di `onMutate` dan rollback aman di `onError` agar optimistic update tetap terjaga saat server menolak (`409 Conflict`).
-- Gunakan **Anti-Corruption Layer** berbasis **Zod 4** untuk memvalidasi DTO `snake_case` serta mem-parse error RFC 9457 (`ProblemDetails`), lalu uji seluruh alur HTTP memakai **MSW 3**.
+- Gunakan **Anti-Corruption Layer** berbasis **Zod 4** (diselaraskan dengan kontrak **OpenAPI** di `openapi/bookings-v1.yaml`) untuk memvalidasi DTO `snake_case`, menampilkan jam outlet (`BR-03`), serta mem-parse error RFC 9457 (`ProblemDetails`) secara aman terhadap respons non-JSON.
+- Uji seluruh alur HTTP secara deterministik memakai **MSW 3** (`setupServer` + `onUnhandledFrame: 'error'`) tanpa memerlukan backend aktif.
 
 ---
 

@@ -7,7 +7,7 @@ export function App() {
   const [selectedSlot, setSelectedSlot] = useState(SLOT_CHOICES[0]!);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="mx-auto max-w-4xl space-y-6 p-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-bold text-slate-900">
           AntreRapi Console · Modul 10 Design System &amp; WCAG 2.2 AA
@@ -17,11 +17,13 @@ export function App() {
         </p>
       </header>
 
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Pilih slot (Navigasi panah / Home / End)</h2>
-        <SlotRovingToolbar selectedId={selectedSlot.id} onSelect={setSelectedSlot} />
-        <ConfirmBookingDialog selectedSlot={selectedSlot} />
-      </section>
-    </main>
+      <main>
+        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="text-base font-semibold">Pilih slot (Navigasi panah / Home / End)</h2>
+          <SlotRovingToolbar selectedId={selectedSlot.id} onSelect={setSelectedSlot} />
+          <ConfirmBookingDialog selectedSlot={selectedSlot} />
+        </section>
+      </main>
+    </div>
   );
 }

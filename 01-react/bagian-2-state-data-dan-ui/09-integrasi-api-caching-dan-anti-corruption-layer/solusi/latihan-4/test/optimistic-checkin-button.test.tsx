@@ -1,6 +1,6 @@
 // File: test/optimistic-checkin-button.test.tsx
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -21,9 +21,6 @@ const server = setupServer(
   http.get('https://api.antrerapi.test/slot/AR-102', () =>
     HttpResponse.json({ status: 'MENUNGGU' }),
   ),
-  http.post('https://api.antrerapi.test/slot/AR-102/checkin', () =>
-    HttpResponse.json({ detail: '409 Slot sudah terisi' }, { status: 409 }),
-  ),
 );
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -34,7 +31,17 @@ afterEach(() => {
 afterAll(() => server.close());
 
 describe('Latihan 4 · OptimisticCheckinButton', () => {
-  it('melakukan rollback status ke MENUNGGU saat server membalas 409', async () => {
+  it('menampilkan status optimistis CHECKIN & tombol nonaktif saat pending, lalu rollback saat 409', async () => {
+    let release!: () => void;
+    server.use(
+      http.post('https://api.antrerapi.test/slot/AR-102/checkin', async () => {
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        return HttpResponse.json({ detail: '409 Slot sudah terisi' }, { status: 409 });
+      }),
+    );
+
     const user = userEvent.setup();
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -47,9 +54,20 @@ describe('Latihan 4 · OptimisticCheckinButton', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('slot-status').textContent).toBe('MENUNGGU'));
-    await user.click(screen.getByRole('button', { name: 'Check-in' }));
+    const btn = screen.getByRole('button', { name: 'Check-in' }) as HTMLButtonElement;
+    await user.click(btn);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('slot-status').textContent).toBe('CHECKIN');
+      expect(btn.disabled).toBe(true);
+    });
+
+    await act(async () => {
+      release();
+    });
 
     expect((await screen.findByRole('alert')).textContent).toContain('409 Slot sudah terisi');
     expect(screen.getByTestId('slot-status').textContent).toBe('MENUNGGU');
+    expect(btn.disabled).toBe(false);
   });
 });

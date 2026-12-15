@@ -21,8 +21,8 @@ export function computeBackoffMs(
   jitterFactor = 0,
 ): number {
   const safeAttempt = Math.max(0, Math.floor(attempt));
-  const raw = Math.min(maxMs, baseMs * 2 ** safeAttempt);
-  return Math.round(raw * (1 + jitterFactor));
+  const cappedBase = Math.min(maxMs, baseMs * 2 ** safeAttempt);
+  return Math.min(maxMs, Math.round(cappedBase * (1 + Math.max(0, jitterFactor))));
 }
 
 export function createBatchFlusher<T>(

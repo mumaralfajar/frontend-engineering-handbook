@@ -52,13 +52,15 @@ describe('Modul 10 · Design System & WCAG 2.2 AA', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'Konfirmasi slot 09:00' }));
+    const trigger = screen.getByRole('button', { name: 'Konfirmasi slot 09:00' });
+    await user.click(trigger);
     expect(await screen.findByRole('dialog')).toBeTruthy();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
 
-    await user.click(screen.getByRole('button', { name: 'Konfirmasi slot 09:00' }));
+    await user.click(trigger);
     await user.click(await screen.findByRole('button', { name: 'Ya, konfirmasi' }));
 
     const status = await screen.findByRole('status');

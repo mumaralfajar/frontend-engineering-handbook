@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCsv } from '../src/csv-builder.ts';
 
 describe('Latihan 2 · buildCsv', () => {
-  it('meng-escape koma/kutip dan me-masking telepon sesuai BR-05', () => {
+  it('meng-escape koma/kutip dan me-mask telepon sesuai BR-05', () => {
     const csv = buildCsv([
       {
         id: 'AR-1',

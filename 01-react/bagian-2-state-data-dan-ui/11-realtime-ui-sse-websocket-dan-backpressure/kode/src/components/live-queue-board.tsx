@@ -53,6 +53,7 @@ export function LiveQueueBoard({
       INITIAL_TICKETS.filter((item) => item.tenantSlug === tenantSlug),
     initialData: () =>
       INITIAL_TICKETS.filter((item) => item.tenantSlug === tenantSlug),
+    staleTime: Infinity,
   });
 
   const [optimisticTickets, applyOptimisticCheckin] = useOptimistic(
@@ -67,19 +68,23 @@ export function LiveQueueBoard({
     setErrorMessage(null);
     startTransition(async () => {
       applyOptimisticCheckin(ticket.id);
-      const res = await onCheckinTicket(ticket.id);
-      if (!res.ok) {
-        setErrorMessage(res.message);
-        return;
+      try {
+        const res = await onCheckinTicket(ticket.id);
+        if (!res.ok) {
+          setErrorMessage(res.message);
+          return;
+        }
+        queryClient.setQueryData<readonly QueueTicket[]>(queueQueryKey(tenantSlug), (prev = []) =>
+          mergeQueueTickets(prev, [
+            {
+              type: 'ticket_updated',
+              ticket: { ...ticket, status: 'CHECKIN' },
+            },
+          ]),
+        );
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : 'Check-in gagal.');
       }
-      queryClient.setQueryData<readonly QueueTicket[]>(queueQueryKey(tenantSlug), (prev = []) =>
-        mergeQueueTickets(prev, [
-          {
-            type: 'ticket_updated',
-            ticket: { ...ticket, status: 'CHECKIN' },
-          },
-        ]),
-      );
     });
   }
 

@@ -1,17 +1,23 @@
 // File: test/query-acl.test.tsx
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { BookingApiError, fetchBookingsPage } from '../src/api/booking-api.ts';
 import { bookingKeys } from '../src/api/booking-query-keys.ts';
 import { BookingsQueryBoard } from '../src/components/bookings-query-board.tsx';
-import { handlers } from '../src/mocks/handlers.ts';
+import { handlers, resetMockDb } from '../src/mocks/handlers.ts';
 
 const server = setupServer(...handlers);
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
+});
+
+beforeEach(() => {
+  resetMockDb();
 });
 
 afterEach(() => {
@@ -50,7 +56,25 @@ describe('Modul 09 · TanStack Query 5, MSW 3 & ACL', () => {
     expect(await screen.findByText(/Budi Santoso/)).toBeTruthy();
   });
 
-  it('melakukan optimistic rollback dan menampilkan banner 409 Conflict saat check-in ditolak', async () => {
+  it('melakukan optimistic update, menonaktifkan tombol saat pending, lalu rollback saat 409 Conflict', async () => {
+    let releaseConflict!: () => void;
+    server.use(
+      http.post('https://api.antrerapi.test/v1/bookings/AR-102/checkin', async () => {
+        await new Promise<void>((resolve) => {
+          releaseConflict = resolve;
+        });
+        return HttpResponse.json(
+          {
+            type: 'https://antrerapi.test/errors/slot-conflict',
+            title: 'Slot sudah terisi',
+            status: 409,
+            detail: 'Check-in AR-102 ditolak karena kursi Dimas baru saja dipakai.',
+          },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        );
+      }),
+    );
+
     const user = userEvent.setup();
     const client = createTestClient();
 
@@ -65,6 +89,15 @@ describe('Modul 09 · TanStack Query 5, MSW 3 & ACL', () => {
     await screen.findByText(/Budi Santoso/);
 
     await user.click(screen.getByRole('button', { name: 'Check-in AR-102' }));
+
+    // Selama request pending: status sementara menjadi CHECKIN optimistis
+    await waitFor(() => {
+      expect(screen.getByTestId('status-AR-102').textContent).toBe('CHECKIN');
+    });
+
+    await act(async () => {
+      releaseConflict();
+    });
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('409 Slot sudah terisi');
@@ -93,5 +126,20 @@ describe('Modul 09 · TanStack Query 5, MSW 3 & ACL', () => {
 
     expect(await screen.findByText(/Citra Wijaya/)).toBeTruthy();
     expect(client.getQueryData(bookingKeys.list('salon-melati.antrerapi.test', 1))).toBeUndefined();
+  });
+
+  it('memetakan respons error non-JSON 502 HTML menjadi BookingApiError tanpa SyntaxError', async () => {
+    server.use(
+      http.get('https://api.antrerapi.test/v1/bookings', () =>
+        new HttpResponse('<html>502 Bad Gateway</html>', {
+          status: 502,
+          headers: { 'Content-Type': 'text/html' },
+        }),
+      ),
+    );
+
+    await expect(
+      fetchBookingsPage({ tenantSlug: 'salon-melati.antrerapi.test', page: 1 }),
+    ).rejects.toBeInstanceOf(BookingApiError);
   });
 });

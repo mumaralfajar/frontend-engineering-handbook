@@ -61,8 +61,10 @@ export function BookingsQueryBoard() {
         setProblemBanner(error.problem);
       }
     },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: bookingKeys.lists(tenantSlug) });
+    onSettled: (_data, _error, _vars, context) => {
+      if (context?.targetTenant === tenantSlug) {
+        void queryClient.invalidateQueries({ queryKey: bookingKeys.lists(tenantSlug) });
+      }
     },
   });
 
@@ -119,30 +121,50 @@ export function BookingsQueryBoard() {
         </div>
       ) : null}
 
+      {bookingsQuery.isError ? (
+        <div className="error-banner" role="alert">
+          <strong>Gagal memuat antrean</strong>
+          <p>
+            {bookingsQuery.error instanceof BookingApiError
+              ? `${bookingsQuery.error.problem.status} ${bookingsQuery.error.problem.title}: ${bookingsQuery.error.problem.detail}`
+              : 'Terjadi gangguan saat mengambil data antrean.'}
+          </p>
+        </div>
+      ) : null}
+
       {bookingsQuery.isPending ? <p role="status">Memuat antrean...</p> : null}
 
       <ul>
-        {bookingsQuery.data?.items.map((item) => (
-          <li key={item.id}>
-            <strong>{item.id}</strong> — {item.customerName} ({item.maskedPhone}) ·{' '}
-            {item.serviceName} · {formatRupiah(item.totalRupiah)} · Status:{' '}
-            <strong data-testid={`status-${item.id}`}>{item.status}</strong>{' '}
-            {item.status === 'MENUNGGU' ? (
-              <button
-                type="button"
-                disabled={checkinMutation.isPending}
-                onClick={() =>
-                  checkinMutation.mutate({
-                    bookingId: item.id,
-                    idempotencyKey: crypto.randomUUID(),
-                  })
-                }
-              >
-                Check-in {item.id}
-              </button>
-            ) : null}
-          </li>
-        ))}
+        {bookingsQuery.data?.items.map((item) => {
+          const outletTime = new Intl.DateTimeFormat('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: tenantSlug.startsWith('klinik') ? 'Asia/Makassar' : 'Asia/Jakarta',
+            hour12: false,
+          }).format(new Date(item.startIsoUtc));
+
+          return (
+            <li key={item.id}>
+              <strong>{item.id}</strong> — {item.customerName} ({item.maskedPhone}) ·{' '}
+              {item.serviceName} · {outletTime} · {formatRupiah(item.totalRupiah)} · Status:{' '}
+              <strong data-testid={`status-${item.id}`}>{item.status}</strong>{' '}
+              {item.status === 'MENUNGGU' ? (
+                <button
+                  type="button"
+                  disabled={checkinMutation.isPending}
+                  onClick={() =>
+                    checkinMutation.mutate({
+                      bookingId: item.id,
+                      idempotencyKey: crypto.randomUUID(),
+                    })
+                  }
+                >
+                  Check-in {item.id}
+                </button>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

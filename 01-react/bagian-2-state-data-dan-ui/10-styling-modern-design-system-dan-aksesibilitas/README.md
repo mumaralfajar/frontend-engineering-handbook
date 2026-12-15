@@ -6,7 +6,7 @@
 
 Membangun konsol operasional **AntreRapi** (`PT Antre Rapi Nusantara`) yang cepat dan dapat diakses oleh semua resepsionis membutuhkan lebih dari sekadar menempelkan class utility di JSX. Tanpa design token terpusat dan penyelesai konflik class, tampilan tombol cepat melenceng saat dikustomisasi. Di sisi aksesibilitas, modal dialog atau toolbar slot tanpa [focus trap](../../../05-lampiran/glosarium.md#focus-trap) dan [roving tabindex](../../../05-lampiran/glosarium.md#roving-tabindex) akan memutus navigasi pengguna keyboard.
 
-Modul ini membahas **Tailwind CSS 4.3** berbasis CSS-first (`@theme` tokens), penggabungan class bebas konflik (`clsx` + `tailwind-merge` + `class-variance-authority`), komponen [Headless UI](../../../05-lampiran/glosarium.md#headless-ui) **Radix UI** dengan pola kepemilikan kode ala shadcn/ui, praktik **WCAG 2.2 AA** nyata, serta perbandingan **CSS-in-JS runtime** pada codebase legacy.
+Modul ini membahas **Tailwind CSS 4.3** berbasis CSS-first (token `@theme`), penggabungan class bebas konflik (`clsx` + `tailwind-merge` + `class-variance-authority`), komponen [Headless UI](../../../05-lampiran/glosarium.md#headless-ui) **Radix UI** dengan pola kepemilikan kode ala shadcn/ui, praktik **WCAG 2.2 AA** nyata, serta perbandingan **CSS-in-JS runtime** pada codebase legacy.
 
 ---
 
@@ -65,7 +65,7 @@ const PrimaryBtn = styled.button`
 `;
 ```
 
-Library tersebut menyuntikkan tag `<style>` secara dinamis di browser saat render berjalan, menambah ukuran bundle JavaScript, serta tidak kompatibel mulus dengan React Server Components maupun Concurrent rendering tanpa konfigurasi ekstra. Tailwind CSS 4.3 memindahkan seluruh resolusi class dan design token ke waktu build sehingga runtime CSS-in-JS menjadi nol kilobita.
+Library tersebut menyuntikkan tag `<style>` secara dinamis di browser saat render berjalan, menambah ukuran bundle JavaScript, serta tidak kompatibel mulus dengan React Server Components maupun Concurrent rendering tanpa konfigurasi ekstra. Tailwind CSS 4.3 memindahkan seluruh resolusi class dan design token ke waktu build sehingga runtime CSS-in-JS menjadi nol kilobyte.
 
 ---
 
@@ -207,7 +207,12 @@ SEMUA LULUS (7/7 pemeriksaan Modul 10 React).
 <button className={`px-4 py-2 ${props.className}`} /> // px-2 di props bisa kalah oleh urutan CSS!
 ```
 
-**Akibatnya:** Kustomisasi spacing atau warna dari pemanggil gagal bekerja secara acak. **Perbaikannya:** Gunakan `cn('px-4 py-2', props.className)` berbasis `tailwind-merge`.
+**Akibatnya:** Kustomisasi spacing atau warna dari pemanggil gagal bekerja secara acak. **Perbaikannya:**
+
+```tsx
+// Kode benar: twMerge menyelesaikan konflik class deterministik
+<button className={cn('px-4 py-2', props.className)} />
+```
 
 ### 2. Membuat `<div>` klik tanpa semantik tombol maupun roving tabindex
 
@@ -216,7 +221,14 @@ SEMUA LULUS (7/7 pemeriksaan Modul 10 React).
 <div onClick={() => selectSlot(slot)}>{slot.label}</div>
 ```
 
-**Akibatnya:** Tidak dapat dijangkau tombol `Tab` maupun panah keyboard dan tidak terbaca sebagai kontrol pilihan oleh screen reader. **Perbaikannya:** Gunakan `<button role="radio" aria-checked={...} tabIndex={...}>` di dalam `role="radiogroup"`.
+**Akibatnya:** Tidak dapat dijangkau tombol `Tab` maupun panah keyboard dan tidak terbaca sebagai kontrol pilihan oleh screen reader. **Perbaikannya:**
+
+```tsx
+// Kode benar: button semantik di dalam radiogroup dengan roving tabindex
+<button type="button" role="radio" aria-checked={isSelected} tabIndex={isSelected ? 0 : -1}>
+  {slot.label}
+</button>
+```
 
 ---
 
@@ -244,8 +256,9 @@ Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 ## Ringkasan
 
 - Gunakan **Tailwind CSS 4.3** (`@theme`) bersama **`cn()` (`clsx` + `twMerge`)** dan **`cva`** untuk design system bebas konflik class.
-- Gunakan komponen headless **Radix UI** (`@radix-ui/react-dialog`) agar modal memenuhi focus trap, penutupan `Escape`, dan relasi ARIA WCAG 2.2 AA.
-- Terapkan **roving tabindex** pada toolbar atau kelompok slot agar navigasi keyboard cepat dan intuitif.
+- Gunakan komponen headless **Radix UI** (`@radix-ui/react-dialog`) agar modal memenuhi focus trap, penutupan `Escape`, pengembalian fokus ke pemicu, dan relasi ARIA WCAG 2.2 AA.
+- Terapkan **roving tabindex** (`ArrowRight`/`ArrowLeft`/`ArrowUp`/`ArrowDown`/`Home`/`End`) pada toolbar atau kelompok slot agar navigasi keyboard cepat dan intuitif.
+- Pastikan seluruh kontrol interaktif memiliki indikator `:focus-visible` yang jelas serta rasio kontras teks normal minimal `4.5:1`.
 
 ---
 

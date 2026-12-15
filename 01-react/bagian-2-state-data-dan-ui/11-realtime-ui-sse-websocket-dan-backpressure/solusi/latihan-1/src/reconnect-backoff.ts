@@ -6,5 +6,5 @@ export function computeReconnectDelayMs(
   jitterRatio = 0,
 ): number {
   const exp = Math.min(maxMs, baseMs * 2 ** Math.max(0, Math.floor(attempt)));
-  return Math.round(exp * (1 + Math.max(0, jitterRatio)));
+  return Math.min(maxMs, Math.round(exp * (1 + Math.max(0, jitterRatio))));
 }

@@ -77,16 +77,20 @@ function Get-ScopedFiles {
     return $results
 }
 
-$codeFiles = Get-ScopedFiles -Root $modulDir -Extensions @('.ts', '.tsx', '.css', '.html')
+$codeFiles = Get-ScopedFiles -Root $modulDir -Extensions @('.ts', '.tsx', '.css', '.html', '.js', '.mjs')
 $missingHeader = @()
 foreach ($f in $codeFiles) {
-    $firstLine = Get-Content -Path $f.FullName -TotalCount 1
-    if ($firstLine -notmatch '^(//|/\*|<!--)\s*File:\s*\S+') {
+    $firstLine = (Get-Content -Path $f.FullName -TotalCount 1 -Encoding UTF8).TrimEnd()
+    $relFromModul = $f.FullName.Substring($modulDir.Length).TrimStart('\', '/') -replace '\\', '/'
+    $expectedRel = $relFromModul -replace '^(kode|solusi/latihan-[1-4])/', ''
+    if ($firstLine -notmatch '^(//|/\*|<!--)\s*File:\s*(\S+)') {
         $missingHeader += $f.FullName
+    } elseif ($Matches[2] -ne $expectedRel) {
+        $missingHeader += "$($f.FullName) (header '$($Matches[2])' != '$expectedRel')"
     }
 }
 if ($missingHeader.Count -gt 0) {
-    throw "Berkas tanpa header File:: $($missingHeader -join ', ')"
+    throw "Berkas tanpa header File: valid: $($missingHeader -join ', ')"
 }
 Write-Host 'LULUS  [4/7] Header File: di semua berkas kode dan solusi'
 
@@ -110,7 +114,11 @@ $requiredPaths = @(
     (Join-Path $modulDir 'solusi\latihan-1\pnpm-lock.yaml'),
     (Join-Path $modulDir 'solusi\latihan-2\pnpm-lock.yaml'),
     (Join-Path $modulDir 'solusi\latihan-3\pnpm-lock.yaml'),
-    (Join-Path $modulDir 'solusi\latihan-4\pnpm-lock.yaml')
+    (Join-Path $modulDir 'solusi\latihan-4\pnpm-lock.yaml'),
+    (Join-Path $modulDir 'solusi\latihan-1\README.md'),
+    (Join-Path $modulDir 'solusi\latihan-2\README.md'),
+    (Join-Path $modulDir 'solusi\latihan-3\README.md'),
+    (Join-Path $modulDir 'solusi\latihan-4\README.md')
 )
 foreach ($p in $requiredPaths) {
     if (-not (Test-Path $p)) {

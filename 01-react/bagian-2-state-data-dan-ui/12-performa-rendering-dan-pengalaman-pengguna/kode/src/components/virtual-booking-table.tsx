@@ -36,7 +36,11 @@ export const RevenueSummaryCard = memo(function RevenueSummaryCard({
   );
 });
 
-export function VirtualBookingTable({ rows }: { rows: readonly BookingReportRow[] }) {
+export const VirtualBookingTable = memo(function VirtualBookingTable({
+  rows,
+}: {
+  rows: readonly BookingReportRow[];
+}) {
   const parentRef = useRef<HTMLDivElement>(null);
 
   const virtualizer = useVirtualizer({
@@ -75,7 +79,13 @@ export function VirtualBookingTable({ rows }: { rows: readonly BookingReportRow[
   return (
     <section className="panel" aria-labelledby="virtual-list-heading">
       <h2 id="virtual-list-heading">Daftar booking tervirtualisasi ({rows.length} baris)</h2>
-      <div ref={parentRef} className="scroll-viewport" tabIndex={0} aria-label="Daftar booking">
+      <div
+        ref={parentRef}
+        role="region"
+        className="scroll-viewport"
+        tabIndex={0}
+        aria-label="Daftar booking"
+      >
         <div
           style={{
             height: `${virtualizer.getTotalSize()}px`,
@@ -114,4 +124,4 @@ export function VirtualBookingTable({ rows }: { rows: readonly BookingReportRow[
       </div>
     </section>
   );
-}
+});

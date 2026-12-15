@@ -189,6 +189,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Trusted Types](#trusted-types), [XSS](#xss)
 
+<a id="css-in-js"></a>**CSS-in-JS** — Pendekatan styling (seperti `styled-components` atau Emotion) yang menulis CSS di dalam kode JavaScript dan sering menyuntikkan tag `<style>` saat runtime, sehingga menambah ukuran bundle dan overhead render dibanding utilitas build-time seperti Tailwind CSS 4.
+
+- Lihat juga: [Tailwind CSS](#tailwind-css), [Design tokens](#design-tokens)
+
 <a id="csr"></a>**CSR** (Client-Side Rendering) — Pola rendering di mana server mengirim shell HTML minimal dan seluruh UI dibangun oleh JavaScript di browser (pola bawaan React + Vite SPA).
 
 - Lihat juga: [SSR](#ssr), [Hydration](#hydration)
@@ -206,6 +210,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="cursor-pagination"></a>**Cursor pagination** — Teknik paginasi berbasis penanda buram (`base64url` dari ID atau pasangan waktu+ID item terakhir) sehingga sisipan baris baru di awal daftar tidak pernah menggeser atau menduplikasi item pada halaman berikutnya.
 
 - Lihat juga: [Idempotency key](#idempotency-key), [ACL](#acl)
+
+<a id="cva"></a>**Class Variance Authority (`cva`)** — Library ringan untuk mendefinisikan varian komponen UI terketik TypeScript (`variant`, `size`, `defaultVariants`) yang menghasilkan string class Tailwind secara deklaratif dan dipadukan dengan `tailwind-merge`.
+
+- Lihat juga: [Tailwind CSS](#tailwind-css), [Headless UI](#headless-ui)
 
 ---
 
@@ -297,6 +305,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="exhaustiveness-checking"></a>**Exhaustiveness checking** — Teknik TypeScript memakai tipe `never` untuk menjamin seluruh cabang pada Discriminated Union telah ditangani pada saat compile.
 
 - Lihat juga: [Discriminated union](#discriminated-union)
+
+<a id="exponential-backoff"></a>**Exponential backoff & Jitter** — Strategi menyambung ulang koneksi (SSE/WebSocket) dengan jeda yang berlipat ganda (`baseMs * 2^attempt`) hingga batas `maxMs`, ditambah variasi acak (**jitter**) agar ribuan klien tidak membanjiri server secara bersamaan.
+
+- Lihat juga: [Thundering herd](#thundering-herd), [Page Visibility API](#page-visibility-api)
 
 ---
 
@@ -553,6 +565,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## P
 
+<a id="page-visibility-api"></a>**Page Visibility API** — Web API (`document.visibilityState` dan event `visibilitychange`) untuk mendeteksi kapan tab browser disembunyikan atau kembali terlihat sehingga aplikasi dapat menjeda stream SSE/WebSocket atau polling di latar belakang.
+
+- Lihat juga: [Exponential backoff & Jitter](#exponential-backoff)
+
 <a id="ppr"></a>**Partial Prerendering (PPR)** — Strategi rendering Next.js yang menggabungkan shell HTML statis cepat dari CDN dengan bagian dinamis yang dialirkan melalui `<Suspense>` dalam satu HTTP response.
 
 - Lihat juga: [Streaming SSR / Suspense](#streaming-ssr), [Cache Components](#cache-components)
@@ -624,6 +640,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Memoization](#memoization)
 
+<a id="react-devtools-profiler"></a>**React DevTools Profiler** — Alat inspeksi resmi React untuk merekam flamegraph commit render, durasi tiap komponen, dan penyebab re-render sebelum melakukan optimasi performa.
+
+- Lihat juga: [React Compiler](#react-compiler), [Core Web Vitals](#core-web-vitals)
+
 <a id="reconciliation"></a>**Reconciliation** — Proses React membandingkan pohon elemen baru dengan pohon sebelumnya (Fiber) untuk menghitung perubahan DOM minimal.
 
 - Lihat juga: [Fiber](#fiber)
@@ -674,6 +694,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="sop"></a>**Same-Origin Policy (SOP)** — Kebijakan keamanan dasar browser yang membatasi akses dokumen atau script antar-origin (kombinasi scheme, host, dan port) berbeda.
 
 - Lihat juga: [CORS](#cors)
+
+<a id="staletime-gctime"></a>**`staleTime` & `gcTime`** — Dua konfigurasi cache utama TanStack Query 5: `staleTime` menentukan durasi data dianggap segar tanpa background refetch, sedangkan `gcTime` menentukan berapa lama cache yang tidak lagi dipakai oleh komponen tetap disimpan di memori sebelum dibersihkan.
+
+- Lihat juga: [TanStack Query](#tanstack-query), [Query key factory](#query-key-factory)
 
 <a id="samesite-cookie"></a>**SameSite cookie** — Atribut cookie (`Strict`, `Lax`, atau `None; Secure`) yang mengatur apakah browser melampirkan cookie sesi pada permintaan lintas situs guna meredam serangan [CSRF](#csrf).
 
@@ -776,6 +800,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Skip link](#skip-link), [Focus trap](#focus-trap)
 
+<a id="tailwind-css"></a>**Tailwind CSS** — Framework CSS utility-first; sejak versi 4 berbasis CSS-first (`@import "tailwindcss";` dan `@theme`) yang menghasilkan CSS statis tanpa runtime overhead.
+
+- Lihat juga: [Class Variance Authority (`cva`)](#cva), [CSS-in-JS](#css-in-js)
+
 <a id="tanstack-query"></a>**TanStack Query** — Library manajemen server state deklaratif untuk caching, deduplikasi request, background refetch, dan optimistic rollback pada aplikasi SPA maupun hybrid.
 
 <a id="tdz"></a>**TDZ** (Temporal Dead Zone) — Rentang waktu eksekusi sejak blok/scope dimasuki hingga baris deklarasi `let`, `const`, atau `class` dijalankan; mengakses variabel di zona ini melempar `ReferenceError`.
@@ -793,6 +821,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="throttle"></a>**Throttle** — Membatasi eksekusi fungsi agar terpanggil maksimal satu kali dalam setiap interval waktu tetap (seperti event scroll atau resize), berbeda dari Debounce yang menunggu jeda berhenti.
 
 - Lihat juga: [Debounce](#debounce)
+
+<a id="thundering-herd"></a>**Thundering herd** — Lonjakan beban serentak ke server ketika ribuan klien terputus bersama-sama lalu mencoba menyambung ulang pada detik yang persis sama karena tidak memakai exponential backoff dan jitter.
+
+- Lihat juga: [Exponential backoff & Jitter](#exponential-backoff)
 
 <a id="transfer-state"></a>**TransferState** — Mekanisme Angular SSR (`TransferState` / `withHttpTransferCacheOptions`) untuk menyematkan respons HTTP hasil render server ke dalam HTML agar browser tidak menembak API yang sama dua kali saat hydration.
 

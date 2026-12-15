@@ -1,0 +1,109 @@
+# File: openapi/bookings-v1.yaml
+openapi: 3.1.0
+info:
+  title: AntreRapi Bookings API
+  version: 1.0.0
+paths:
+  /v1/bookings:
+    get:
+      summary: Ambil daftar booking terpaginasi per tenant
+      parameters:
+        - name: X-Tenant-Slug
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Daftar booking DTO
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingsDto'
+  /v1/bookings/{bookingId}/checkin:
+    post:
+      summary: Tandai check-in pelanggan dengan Idempotency-Key
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Check-in berhasil
+        '409':
+          description: Konflik slot (RFC 9457)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+components:
+  schemas:
+    BookingDto:
+      type: object
+      required:
+        - booking_id
+        - tenant_slug
+        - customer_name
+        - customer_phone
+        - service_title
+        - staff_name
+        - total_idr
+        - start_iso_utc
+        - status_code
+      properties:
+        booking_id:
+          type: string
+        tenant_slug:
+          type: string
+        customer_name:
+          type: string
+        customer_phone:
+          type: string
+        service_title:
+          type: string
+        staff_name:
+          type: string
+        total_idr:
+          type: integer
+        start_iso_utc:
+          type: string
+          format: date-time
+        status_code:
+          type: string
+          enum: [WAITING, CHECKED_IN]
+    PaginatedBookingsDto:
+      type: object
+      required: [items, page, total_pages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingDto'
+        page:
+          type: integer
+        total_pages:
+          type: integer
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

@@ -62,11 +62,13 @@ export function useQueueSse({
   tenantSlug,
   flushIntervalMs = 200,
   baseBackoffMs = 500,
+  jitterFactor = 0,
   createEventSource = defaultEventSourceFactory,
 }: {
   tenantSlug: TenantSlug;
   flushIntervalMs?: number;
   baseBackoffMs?: number;
+  jitterFactor?: number;
   createEventSource?: EventSourceFactory;
 }): ConnectionState {
   const queryClient = useQueryClient();
@@ -128,7 +130,7 @@ export function useQueueSse({
         }
         source.close();
         setConnectionState('reconnecting');
-        const delayMs = computeBackoffMs(attempt, baseBackoffMs);
+        const delayMs = computeBackoffMs(attempt, baseBackoffMs, 15000, jitterFactor);
         attempt += 1;
         reconnectTimer = setTimeout(connect, delayMs);
       };
@@ -137,6 +139,7 @@ export function useQueueSse({
     function handleVisibilityChange() {
       if (document.visibilityState === 'hidden') {
         clearReconnectTimer();
+        flusher.dispose();
         activeSource?.close();
         activeSource = null;
         setConnectionState('paused');
@@ -155,7 +158,7 @@ export function useQueueSse({
       flusher.dispose();
       activeSource?.close();
     };
-  }, [tenantSlug, flushIntervalMs, baseBackoffMs, createEventSource, queryClient]);
+  }, [tenantSlug, flushIntervalMs, baseBackoffMs, jitterFactor, createEventSource, queryClient]);
 
   return connectionState;
 }

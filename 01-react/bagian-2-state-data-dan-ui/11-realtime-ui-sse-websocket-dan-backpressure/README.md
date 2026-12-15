@@ -63,7 +63,7 @@ Hook **`useOptimistic(baseState, updater)`** memungkinkan UI menampilkan status 
 
 Kode pemantau antrean lama biasanya memakai `setInterval` kasar di dalam `useEffect`:
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 useEffect(() => {
   const id = setInterval(() => fetch('/api/queue').then((r) => r.json()).then(setTickets), 3000);
@@ -81,7 +81,7 @@ Proyek pendamping di direktori [`kode/`](kode/README.md) (`antrerapi-m11-realtim
 
 ### Langkah 1 · Backoff & Batch Flusher Penahan Backpressure
 
-```ts
+```typescript
 // File: src/domain/realtime-queue.ts
 // ...
 export function computeBackoffMs(
@@ -119,12 +119,13 @@ export function createBatchFlusher<T>(
 
 ### Langkah 2 · Hook `useQueueSse` dengan Page Visibility & Sinkronisasi TanStack Query
 
-```ts
+```typescript
 // File: src/hooks/use-queue-sse.ts
 // ...
     function handleVisibilityChange() {
       if (document.visibilityState === 'hidden') {
         clearReconnectTimer();
+        flusher.dispose();
         activeSource?.close();
         activeSource = null;
         setConnectionState('paused');
@@ -143,6 +144,28 @@ export function createBatchFlusher<T>(
       flusher.dispose();
       activeSource?.close();
     };
+```
+
+```typescript
+// File: src/hooks/use-queue-websocket.ts
+// ...
+  const sendCheckin = useCallback(
+    (ticketId: string): boolean => {
+      const socket = socketRef.current;
+      if (!socket || connectionState !== 'connected') {
+        return false;
+      }
+      socket.send(
+        JSON.stringify({
+          type: 'checkin_request',
+          tenantSlug,
+          ticketId,
+        }),
+      );
+      return true;
+    },
+    [connectionState, tenantSlug],
+  );
 ```
 
 ### Langkah 3 · React 19 `useOptimistic` di `LiveQueueBoard`
@@ -213,21 +236,34 @@ SEMUA LULUS (7/7 pemeriksaan Modul 11 React).
 
 ### 1. Memanggil `setQueryData` langsung untuk setiap pesan masuk
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 source.onmessage = (e) => queryClient.setQueryData(key, (prev) => [...prev, JSON.parse(e.data)]);
 ```
 
-**Akibatnya:** Saat 50 event masuk dalam 100ms, React melakukan 50 siklus render beruntun dan membuat UI patah-patah. **Perbaikannya:** Kumpulkan pesan ke `createBatchFlusher` lalu perbarui cache sekali per interval.
+**Akibatnya:** Saat 50 event masuk dalam 100ms, React melakukan 50 siklus render beruntun dan membuat UI patah-patah. **Perbaikannya:**
+
+```typescript
+// Kode benar: kumpulkan pesan ke batch flusher sebelum menulis cache
+source.onmessage = (e) => flusher.push(JSON.parse(e.data));
+```
 
 ### 2. Lupa menutup `EventSource` saat `useEffect` cleanup atau saat error
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 source.onerror = () => setTimeout(connect, 1000); // source lama dibiarkan terbuka!
 ```
 
-**Akibatnya:** Browser menumpuk koneksi paralel setiap kali jaringan goyah hingga kehabisan batas 6 koneksi HTTP/1.1 per domain. **Perbaikannya:** Panggil `source.close()` sebelum menjadwalkan reconnect maupun di fungsi cleanup.
+**Akibatnya:** Browser menumpuk koneksi paralel setiap kali jaringan goyah hingga kehabisan batas 6 koneksi HTTP/1.1 per domain. **Perbaikannya:**
+
+```typescript
+// Kode benar: tutup koneksi lama sebelum menjadwalkan reconnect backoff
+source.onerror = () => {
+  source.close();
+  reconnectTimer = setTimeout(connect, computeBackoffMs(attempt, baseBackoffMs, 15000, jitterFactor));
+};
+```
 
 ---
 
@@ -254,8 +290,9 @@ Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 
 ## Ringkasan
 
-- Pilih **SSE** untuk pembaruan satu arah dari server ke browser seperti papan antrean AntreRapi.
-- Lindungi UI dari lonjakan pesan (**backpressure**) dengan **batch flusher**, dan lindungi server dengan **exponential backoff** + **Page Visibility API**.
+- Pilih **SSE** (`EventSource`) untuk pembaruan satu arah dari server ke browser seperti papan antrean AntreRapi, dan pilih **WebSocket** (`useQueueWebSocket`) ketika membutuhkan komunikasi dua arah berlatensi rendah.
+- Lindungi UI dari lonjakan pesan (**backpressure**) dengan **batch flusher** (`createBatchFlusher`), lalu bersihkan buffer saat tab disembunyikan.
+- Lindungi server dari badai reconnect memakai **exponential backoff** dengan batas `maxMs` (tetap ter-cap meski memakai jitter) dan **Page Visibility API**.
 - Gunakan **React 19 `useOptimistic`** di dalam `startTransition` untuk respons klik instan dengan rollback otomatis saat mutasi ditolak.
 
 ---

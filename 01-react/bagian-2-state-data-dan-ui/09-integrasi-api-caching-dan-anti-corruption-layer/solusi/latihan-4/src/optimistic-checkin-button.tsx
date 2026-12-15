@@ -12,6 +12,9 @@ export function OptimisticCheckinButton() {
     queryKey: KEY,
     queryFn: async () => {
       const res = await fetch('https://api.antrerapi.test/slot/AR-102');
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
       return (await res.json()) as { status: string };
     },
   });

@@ -24,3 +24,31 @@ export function mapBookingDto(raw: unknown): DomainBooking {
     status: dto.status_code === 'WAITING' ? 'MENUNGGU' : 'CHECKIN',
   };
 }
+
+const problemSchema = z.object({
+  title: z.string().optional(),
+  status: z.number().int().optional(),
+  detail: z.string().optional(),
+});
+
+export interface ProblemDetails {
+  title: string;
+  status: number;
+  detail: string;
+}
+
+export function normalizeProblemDetails(payload: unknown, fallbackStatus: number): ProblemDetails {
+  const parsed = problemSchema.safeParse(payload);
+  if (!parsed.success) {
+    return {
+      title: 'Gangguan layanan',
+      status: fallbackStatus,
+      detail: `Permintaan gagal dengan status HTTP ${fallbackStatus}.`,
+    };
+  }
+  return {
+    title: parsed.data.title ?? 'Gangguan layanan',
+    status: parsed.data.status ?? fallbackStatus,
+    detail: parsed.data.detail ?? `Permintaan gagal dengan status HTTP ${fallbackStatus}.`,
+  };
+}

@@ -5,10 +5,20 @@ function channelLuminance(channel255: number): number {
 }
 
 export function relativeLuminance(hexColor: string): number {
-  const clean = hexColor.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
+  const trimmed = hexColor.trim().replace(/^#/, '');
+  let normalized = trimmed;
+  if (/^[0-9a-fA-F]{3}$/.test(trimmed)) {
+    normalized = trimmed
+      .split('')
+      .map((ch) => ch + ch)
+      .join('');
+  }
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
+    throw new Error(`Format hex warna tidak valid: "${hexColor}". Gunakan #RGB atau #RRGGBB.`);
+  }
+  const r = parseInt(normalized.slice(0, 2), 16);
+  const g = parseInt(normalized.slice(2, 4), 16);
+  const b = parseInt(normalized.slice(4, 6), 16);
   return (
     0.2126 * channelLuminance(r) +
     0.7152 * channelLuminance(g) +

@@ -32,6 +32,14 @@ function paymentReducer(state: PaymentState, event: PaymentEvent): PaymentState 
   }
 }
 
+function formatRupiah(amountRupiah: number): string {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amountRupiah);
+}
+
 export function DpPaymentMachine({
   onPay,
 }: {
@@ -48,12 +56,19 @@ export function DpPaymentMachine({
     }
     const amount = state.amountRupiah;
     dispatch({ type: 'PAY' });
-    const res = await onPay(amount);
-    if (res.ok) {
-      dispatch({ type: 'PAY_SUCCESS', receiptNo: res.receiptNo });
-      return;
+    try {
+      const res = await onPay(amount);
+      if (res.ok) {
+        dispatch({ type: 'PAY_SUCCESS', receiptNo: res.receiptNo });
+        return;
+      }
+      dispatch({ type: 'PAY_FAIL', message: res.message });
+    } catch (err) {
+      dispatch({
+        type: 'PAY_FAIL',
+        message: err instanceof Error ? err.message : 'Gagal memproses pembayaran.',
+      });
     }
-    dispatch({ type: 'PAY_FAIL', message: res.message });
   }
 
   return (
@@ -68,7 +83,7 @@ export function DpPaymentMachine({
             disabled={state.status === 'paying'}
             onClick={() => void submitPayment()}
           >
-            {state.status === 'paying' ? 'Memproses...' : 'Bayar DP Rp75.000'}
+            {state.status === 'paying' ? 'Memproses...' : `Bayar DP ${formatRupiah(state.amountRupiah)}`}
           </button>
         </>
       )}

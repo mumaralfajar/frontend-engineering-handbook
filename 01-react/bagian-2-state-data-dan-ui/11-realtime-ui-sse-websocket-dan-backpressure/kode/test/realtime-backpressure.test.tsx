@@ -3,9 +3,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../src/app.tsx';
 import { LiveQueueBoard } from '../src/components/live-queue-board.tsx';
 import { computeBackoffMs } from '../src/domain/realtime-queue.ts';
 import type { EventSourceLike } from '../src/hooks/use-queue-sse.ts';
+import { useQueueWebSocket, type WebSocketLike } from '../src/hooks/use-queue-websocket.ts';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -47,6 +49,7 @@ describe('Modul 11 · Real-time SSE, Backpressure & useOptimistic', () => {
     vi.useFakeTimers();
     const { instances, factory } = createFakeEventSourceHarness();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const setQueryDataSpy = vi.spyOn(client, 'setQueryData');
 
     render(
       <QueryClientProvider client={client}>
@@ -100,6 +103,7 @@ describe('Modul 11 · Real-time SSE, Backpressure & useOptimistic', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(205);
     });
+    expect(setQueryDataSpy).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Pelanggan Q-10/)).toBeTruthy();
     expect(screen.queryByText(/Tenant Bocor/)).toBeNull();
 
@@ -172,4 +176,100 @@ describe('Modul 11 · Real-time SSE, Backpressure & useOptimistic', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('409 Slot sedang dipakai.');
     expect(screen.getByTestId('ticket-status-Q-01').textContent).toBe('MENUNGGU');
   });
+
+  it('mendukung WebSocket dua arah dengan batching dan reconnect backoff', async () => {
+    vi.useFakeTimers();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const sent: string[] = [];
+    const sockets: Array<WebSocketLike & { closed: boolean }> = [];
+
+    function WsHarness() {
+      const { connectionState, sendCheckin } = useQueueWebSocket({
+        tenantSlug: 'salon-melati.antrerapi.test',
+        flushIntervalMs: 150,
+        baseBackoffMs: 400,
+        createWebSocket: () => {
+          const ws: WebSocketLike & { closed: boolean } = {
+            onopen: null,
+            onmessage: null,
+            onerror: null,
+            onclose: null,
+            closed: false,
+            send: (payload) => sent.push(payload),
+            close: () => {
+              ws.closed = true;
+            },
+          };
+          sockets.push(ws);
+          return ws;
+        },
+      });
+      return (
+        <div>
+          <span data-testid="ws-state">{connectionState}</span>
+          <button type="button" onClick={() => sendCheckin('Q-01')}>
+            WS Check-in
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <QueryClientProvider client={client}>
+        <WsHarness />
+      </QueryClientProvider>,
+    );
+
+    await act(async () => {
+      sockets[0]!.onopen?.();
+    });
+    expect(screen.getByTestId('ws-state').textContent).toBe('connected');
+
+    fireEventClick(screen.getByRole('button', { name: 'WS Check-in' }));
+    expect(sent).toHaveLength(1);
+    expect(JSON.parse(sent[0]!)).toEqual({
+      type: 'checkin_request',
+      tenantSlug: 'salon-melati.antrerapi.test',
+      ticketId: 'Q-01',
+    });
+
+    await act(async () => {
+      sockets[0]!.onmessage?.({
+        data: JSON.stringify({
+          type: 'ticket_updated',
+          ticket: {
+            id: 'Q-77',
+            tenantSlug: 'salon-melati.antrerapi.test',
+            customerName: 'Nadia WS',
+            status: 'CHECKIN',
+            updatedAtIso: '2026-12-16T03:00:00.000Z',
+          },
+        }),
+      });
+      await vi.advanceTimersByTimeAsync(160);
+    });
+    expect(client.getQueryData(['antrerapi', 'tenant', 'salon-melati.antrerapi.test', 'live-queue'])).toBeDefined();
+
+    await act(async () => {
+      sockets[0]!.onclose?.();
+    });
+    expect(screen.getByTestId('ws-state').textContent).toBe('reconnecting');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(410);
+    });
+    expect(sockets).toHaveLength(2);
+  });
+
+  it('membersihkan cache tenant lama saat switch tenant di App (BR-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByText(/Ayu Lestari/)).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText('Pilih tenant'), 'klinik-sehat.antrerapi.test');
+    expect(screen.queryByText(/Ayu Lestari/)).toBeNull();
+  });
 });
+
+function fireEventClick(element: HTMLElement) {
+  element.click();
+}

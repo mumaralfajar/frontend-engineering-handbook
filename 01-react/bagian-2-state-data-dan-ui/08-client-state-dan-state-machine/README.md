@@ -1,11 +1,12 @@
 # Modul 08 · Client state & state machine
 
 > **Track:** React (TypeScript 7 · Vite 8) · **Bagian II:** State, data & UI · **Level:** Menengah · **Estimasi:** ±5 jam
+>
 > **Prasyarat:** [Modul 07 · Asynchronous UI & concurrent patterns](../../bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/README.md), [FSM](../../../05-lampiran/glosarium.md#fsm), Node.js `>= 26`, dan pnpm `>= 10`
 
 Mengelola state di konsol operasional **AntreRapi** (`PT Antre Rapi Nusantara`) menuntut pemisahan batas yang jelas. Ketika tim memasukkan respons server mentah, filter URL, serta status dialog konfirmasi ke dalam satu global store, UI cepat dipenuhi bug state usang dan kondisi mustahil (**impossible state**) seperti `isLoading: true` sekaligus `isSuccess: true`.
 
-Modul ini membahas taksonomi empat kategori state di aplikasi React, merancang **Finite State Machine (FSM)** berbasis Discriminated Union dengan `useReducer`, memakai **Zustand 5** (`useShallow` dan middleware `persist`) untuk client state bersama yang terisolasi, serta memahami cara membaca codebase **Redux klasik**.
+Modul ini membahas taksonomi empat kategori state di aplikasi React, merancang **Finite State Machine (FSM)** berbasis Discriminated Union dengan `useReducer`, memakai **Zustand 5** (`useShallow` dan middleware `persist`) untuk client state bersama yang terisolasi, serta cara membaca dan memigrasi codebase **Redux klasik**.
 
 ---
 
@@ -16,7 +17,7 @@ Setelah menyelesaikan modul ini, Anda dapat:
 1. Membedakan **local UI state**, **URL state**, **shared client state**, dan **server state** agar tidak menaruh data API mentah di global client store.
 2. Memodelkan alur mutasi berstatus eksplisit memakai **Discriminated Union** dan `useReducer` sehingga **impossible state** dan double-submit tercegah oleh compiler TypeScript.
 3. Mengimplementasikan **Zustand 5** dengan selector atomik (`useShallow`), middleware `persist` (`localStorage`), dan pembersihan slice saat perpindahan tenant (`BR-01`).
-4. Memahami cara membaca dan memigrasi kode **Redux klasik** (`action type`, `reducer`, `connect` / `useSelector`) ke pola Zustand 5 dan `useReducer`.
+4. Membaca dan memigrasi kode **Redux klasik** (`action type`, `reducer`, `connect` / `useSelector`) ke pola Zustand 5 dan `useReducer`.
 
 ---
 
@@ -63,7 +64,7 @@ Gunakan selector atomik (`useConsoleUiStore((s) => s.drawerOpen)`) atau **`useSh
 
 Pada aplikasi React lama (2016–2021), shared client state hampir selalu memakai **Redux klasik**:
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 const SET_FILTER = 'ui/SET_FILTER';
 function uiReducer(state = { staffFilter: 'SEMUA' }, action: { type: string; payload?: string }) {
@@ -86,7 +87,7 @@ Proyek pendamping di direktori [`kode/`](kode/README.md) (`antrerapi-m08-client-
 
 ### Langkah 1 · Discriminated Union FSM untuk Check-in AntreRapi
 
-```ts
+```typescript
 // File: src/domain/checkin-fsm.ts
 // ...
     case 'submitting': {
@@ -122,7 +123,7 @@ Proyek pendamping di direktori [`kode/`](kode/README.md) (`antrerapi-m08-client-
 
 ### Langkah 2 · Zustand 5 Store dengan `persist` & Reset Tenant (`BR-01`)
 
-```ts
+```typescript
 // File: src/stores/console-ui-store.ts
 // ...
 export const useConsoleUiStore = create<ConsoleUiState>()(
@@ -211,16 +212,35 @@ const { activeTenantSlug, compactDensity } = useConsoleUiStore((s) => ({
 }));
 ```
 
-**Akibatnya:** `Object.is` membandingkan objek literal baru setiap state berubah dan memaksa komponen re-render terus-menerus. **Perbaikannya:** Bungkus selector objek dengan `useShallow((s) => ({ ... }))` dari `'zustand/react/shallow'`.
+**Akibatnya:** `Object.is` membandingkan objek literal baru setiap state berubah dan memaksa komponen re-render terus-menerus. **Perbaikannya:**
+
+```tsx
+// Kode benar: selector objek dibungkus useShallow
+const { activeTenantSlug, compactDensity } = useConsoleUiStore(
+  useShallow((s) => ({
+    activeTenantSlug: s.activeTenantSlug,
+    compactDensity: s.compactDensity,
+  })),
+);
+```
 
 ### 2. Memakai boolean terpisah alih-alih Discriminated Union FSM
 
-```ts
+```typescript
 // Pseudo-code, tidak untuk dijalankan
 interface BadState { isLoading: boolean; isSuccess: boolean; isError: boolean; }
 ```
 
-**Akibatnya:** Kondisi mustahil seperti `isLoading: true` dan `isSuccess: true` bisa terjadi bersamaan saat lupa me-reset salah satu flag. **Perbaikannya:** Gunakan union bertanda `status: 'idle' | 'confirming' | 'submitting' | 'confirmed' | 'conflict' | 'failed'` seperti pada `CheckinFsmState`.
+**Akibatnya:** Kondisi mustahil seperti `isLoading: true` dan `isSuccess: true` bisa terjadi bersamaan saat lupa me-reset salah satu flag. **Perbaikannya:**
+
+```typescript
+// Kode benar: Discriminated Union FSM mencegah impossible state
+type CheckinState =
+  | { status: 'idle' }
+  | { status: 'submitting'; bookingCode: string }
+  | { status: 'confirmed'; receiptId: string }
+  | { status: 'error'; errorMessage: string };
+```
 
 ---
 
@@ -248,8 +268,9 @@ Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 ## Ringkasan
 
 - Pisahkan **local UI**, **URL state**, **shared client state**, dan **server state** sejak awal desain.
-- Gunakan **`useReducer` + Discriminated Union** untuk membentuk Finite State Machine yang bebas impossible state.
+- Gunakan **`useReducer` + Discriminated Union** untuk membentuk Finite State Machine yang bebas impossible state dan menangani kegagalan jaringan di `try/catch`.
 - Gunakan **Zustand 5** dengan **`useShallow`** untuk isolasi render, **`persist` + `partialize`** untuk preferensi aman, dan action `switchTenant` untuk isolasi tenant (`BR-01`).
+- Kenali pola **Redux klasik** (`action type`, `switch` reducer, `useSelector`) agar mudah membaca maupun memigrasikan codebase lama secara bertahap.
 
 ---
 

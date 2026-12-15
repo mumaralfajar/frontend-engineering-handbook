@@ -13,10 +13,10 @@ export function RovingSlotGroup() {
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (e.key === 'ArrowRight') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
       moveFocus((index + 1) % SLOTS.length);
-    } else if (e.key === 'ArrowLeft') {
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       e.preventDefault();
       moveFocus((index - 1 + SLOTS.length) % SLOTS.length);
     } else if (e.key === 'Home') {

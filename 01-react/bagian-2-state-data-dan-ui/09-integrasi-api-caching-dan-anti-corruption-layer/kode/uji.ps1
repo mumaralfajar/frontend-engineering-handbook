@@ -51,22 +51,50 @@ foreach ($lat in 'latihan-1', 'latihan-2', 'latihan-3', 'latihan-4') {
 }
 Write-Host 'LULUS  [3/7] solusi/latihan-1..4 (tsc --noEmit & vitest run)'
 
-$codeFiles = Get-ChildItem -Path $modulDir -Recurse -File -Include *.ts,*.tsx,*.css,*.html |
-    Where-Object { $_.FullName -notmatch '\\(node_modules|dist|\.vite)\\' }
+function Get-ScopedFiles {
+    param(
+        [string]$Root,
+        [string[]]$Extensions = @()
+    )
+    $skipDirs = @('node_modules', 'dist', '.vite', 'coverage')
+    $stack = New-Object 'System.Collections.Generic.Stack[string]'
+    $stack.Push($Root)
+    $results = @()
+    while ($stack.Count -gt 0) {
+        $dir = $stack.Pop()
+        foreach ($sub in [System.IO.Directory]::GetDirectories($dir)) {
+            $name = [System.IO.Path]::GetFileName($sub)
+            if ($skipDirs -notcontains $name) {
+                $stack.Push($sub)
+            }
+        }
+        foreach ($filePath in [System.IO.Directory]::GetFiles($dir)) {
+            if ($Extensions.Count -eq 0 -or ($Extensions -contains [System.IO.Path]::GetExtension($filePath))) {
+                $results += Get-Item -LiteralPath $filePath
+            }
+        }
+    }
+    return $results
+}
+
+$codeFiles = Get-ScopedFiles -Root $modulDir -Extensions @('.ts', '.tsx', '.css', '.html', '.js', '.mjs')
 $missingHeader = @()
 foreach ($f in $codeFiles) {
-    $firstLine = Get-Content -Path $f.FullName -TotalCount 1
-    if ($firstLine -notmatch '^(//|/\*|<!--)\s*File:\s*\S+') {
+    $firstLine = (Get-Content -Path $f.FullName -TotalCount 1 -Encoding UTF8).TrimEnd()
+    $relFromModul = $f.FullName.Substring($modulDir.Length).TrimStart('\', '/') -replace '\\', '/'
+    $expectedRel = $relFromModul -replace '^(kode|solusi/latihan-[1-4])/', ''
+    if ($firstLine -notmatch '^(//|/\*|<!--)\s*File:\s*(\S+)') {
         $missingHeader += $f.FullName
+    } elseif ($Matches[2] -ne $expectedRel) {
+        $missingHeader += "$($f.FullName) (header '$($Matches[2])' != '$expectedRel')"
     }
 }
 if ($missingHeader.Count -gt 0) {
-    throw "Berkas tanpa header File:: $($missingHeader -join ', ')"
+    throw "Berkas tanpa header File: valid: $($missingHeader -join ', ')"
 }
 Write-Host 'LULUS  [4/7] Header File: di semua berkas kode dan solusi'
 
-$allFiles = Get-ChildItem -Path $modulDir -Recurse -File |
-    Where-Object { $_.FullName -notmatch '\\(node_modules|dist|\.vite)\\' }
+$allFiles = Get-ScopedFiles -Root $modulDir
 foreach ($f in $allFiles) {
     $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
     if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
@@ -86,7 +114,11 @@ $requiredPaths = @(
     (Join-Path $modulDir 'solusi\latihan-1\pnpm-lock.yaml'),
     (Join-Path $modulDir 'solusi\latihan-2\pnpm-lock.yaml'),
     (Join-Path $modulDir 'solusi\latihan-3\pnpm-lock.yaml'),
-    (Join-Path $modulDir 'solusi\latihan-4\pnpm-lock.yaml')
+    (Join-Path $modulDir 'solusi\latihan-4\pnpm-lock.yaml'),
+    (Join-Path $modulDir 'solusi\latihan-1\README.md'),
+    (Join-Path $modulDir 'solusi\latihan-2\README.md'),
+    (Join-Path $modulDir 'solusi\latihan-3\README.md'),
+    (Join-Path $modulDir 'solusi\latihan-4\README.md')
 )
 foreach ($p in $requiredPaths) {
     if (-not (Test-Path $p)) {

@@ -55,16 +55,16 @@ export function ConfirmBookingDialog({ selectedSlot }: { selectedSlot: SlotChoic
         </Dialog.Portal>
       </Dialog.Root>
 
-      <div aria-live="polite">
-        {confirmedNote ? (
-          <p
-            role="status"
-            className="rounded-md border border-green-700 bg-green-50 px-3 py-2 text-sm text-green-900"
-          >
-            {confirmedNote}
-          </p>
-        ) : null}
-      </div>
+      <p
+        role="status"
+        className={
+          confirmedNote
+            ? 'rounded-md border border-green-700 bg-green-50 px-3 py-2 text-sm text-green-900'
+            : 'sr-only'
+        }
+      >
+        {confirmedNote ?? ''}
+      </p>
     </div>
   );
 }

@@ -37,20 +37,27 @@ export function CheckinFsmPanel({
     const { bookingCode, idempotencyKey } = state;
     dispatch({ type: 'SUBMIT' });
 
-    const res = await submitter({ bookingCode, idempotencyKey });
-    if (res.ok) {
-      dispatch({ type: 'SUBMIT_SUCCESS', receiptId: res.receiptId });
-      return;
-    }
-    if (res.status === 409) {
+    try {
+      const res = await submitter({ bookingCode, idempotencyKey });
+      if (res.ok) {
+        dispatch({ type: 'SUBMIT_SUCCESS', receiptId: res.receiptId });
+        return;
+      }
+      if (res.status === 409) {
+        dispatch({
+          type: 'SUBMIT_CONFLICT',
+          detail: res.detail,
+          alternativeSlots: res.alternativeSlots,
+        });
+        return;
+      }
+      dispatch({ type: 'SUBMIT_FAIL', errorMessage: res.errorMessage });
+    } catch (err) {
       dispatch({
-        type: 'SUBMIT_CONFLICT',
-        detail: res.detail,
-        alternativeSlots: res.alternativeSlots,
+        type: 'SUBMIT_FAIL',
+        errorMessage: err instanceof Error ? err.message : 'Gagal menghubungi server.',
       });
-      return;
     }
-    dispatch({ type: 'SUBMIT_FAIL', errorMessage: res.errorMessage });
   }
 
   return (

@@ -10,32 +10,34 @@ export function App() {
   const setStaffFilter = useConsoleUiStore((s) => s.setStaffFilter);
 
   return (
-    <main className="app-shell">
+    <div className="app-shell">
       <header>
         <h1>AntreRapi Console · Modul 08 Client State &amp; State Machine</h1>
       </header>
 
-      <ConsolePreferencesBar />
+      <main>
+        <ConsolePreferencesBar />
 
-      <section className="panel" aria-label="Kontrol drawer dan filter staf">
-        <div className="toolbar">
-          <button type="button" onClick={() => setDrawerOpen(!drawerOpen)}>
-            {drawerOpen ? 'Tutup drawer' : 'Buka drawer'}
-          </button>
-          <label htmlFor="m08-staff">Filter staf:</label>
-          <select
-            id="m08-staff"
-            value={selectedStaffFilter}
-            onChange={(e) => setStaffFilter(e.target.value)}
-          >
-            <option value="SEMUA">SEMUA</option>
-            <option value="Rani">Rani</option>
-            <option value="Dimas">Dimas</option>
-          </select>
-        </div>
-      </section>
+        <section className="panel" aria-label="Kontrol drawer dan filter staf">
+          <div className="toolbar">
+            <button type="button" onClick={() => setDrawerOpen(!drawerOpen)}>
+              {drawerOpen ? 'Tutup drawer' : 'Buka drawer'}
+            </button>
+            <label htmlFor="m08-staff">Filter staf:</label>
+            <select
+              id="m08-staff"
+              value={selectedStaffFilter}
+              onChange={(e) => setStaffFilter(e.target.value)}
+            >
+              <option value="SEMUA">SEMUA</option>
+              <option value="Rani">Rani</option>
+              <option value="Dimas">Dimas</option>
+            </select>
+          </div>
+        </section>
 
-      <CheckinFsmPanel />
-    </main>
+        <CheckinFsmPanel />
+      </main>
+    </div>
   );
 }
