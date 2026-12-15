@@ -1,4 +1,5 @@
 // File: test/capstone-m1.test.tsx
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -15,7 +16,14 @@ import { createConsoleRoutes } from '../src/router.tsx';
 import { BookingWizardPage } from '../src/routes/booking-wizard-page.tsx';
 import { SlotSearchPage } from '../src/routes/slot-search-page.tsx';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+function createTestQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
+}
 
 afterEach(() => {
   cleanup();
@@ -24,15 +32,18 @@ afterEach(() => {
 describe('Capstone AntreRapi Milestone M1', () => {
   it('menjalankan routing React Router v8, filter URL search params, masking BR-05, dan reset tenant BR-01', async () => {
     const user = userEvent.setup();
+    const queryClient = createTestQueryClient();
     const router = createMemoryRouter(createConsoleRoutes(), {
       initialEntries: ['/?status=MENUNGGU&staff=Rani'],
     });
 
     await act(async () => {
       render(
-        <TenantProvider>
-          <RouterProvider router={router} />
-        </TenantProvider>,
+        <QueryClientProvider client={queryClient}>
+          <TenantProvider>
+            <RouterProvider router={router} />
+          </TenantProvider>
+        </QueryClientProvider>,
       );
     });
 

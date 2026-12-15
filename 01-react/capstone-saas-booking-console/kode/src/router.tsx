@@ -32,6 +32,13 @@ export function createConsoleRoutes(): RouteObject[] {
             return { Component: mod.SlotSearchPage };
           },
         },
+        {
+          path: 'jadwal-live',
+          lazy: async () => {
+            const mod = await import('./routes/live-scheduler-page.tsx');
+            return { Component: mod.LiveSchedulerPage };
+          },
+        },
       ],
     },
   ];

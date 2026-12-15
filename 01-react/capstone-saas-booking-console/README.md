@@ -13,9 +13,9 @@ Dokumen ini adalah spesifikasi capstone track React SPA. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | i18n ID/EN & zona waktu WIB/WITA/WIT, asisten AI jadwal streaming, React Compiler & publishing UI |
 
 > [!NOTE]
-> Milestone **M1** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
+> Milestone **M1–M2** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `@radix-ui/react-dialog@1.3.4`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
 
-## Menjalankan dan menguji Milestone M1
+## Menjalankan dan menguji Milestone M1–M2
 
 ```powershell
 cd 01-react/capstone-saas-booking-console/kode
@@ -67,9 +67,9 @@ Masalah UI yang harus diselesaikan **AntreRapi Console**:
 - [x] Pencegahan race condition pada pencarian pelanggan/slot memakai `AbortController` dan `<Suspense>` / `useTransition`.
 
 ### M2 · Query sync, kalender & SSE live (setelah Bagian II)
-- [ ] TanStack Query v5 dengan query key factory terisolasi per tenant (`['tenant', slug, ...]`) + optimistic update & rollback check-in.
-- [ ] Kalender/scheduler & modal konfirmasi lulus audit WCAG 2.2 AA (navigasi panah/Tab, focus trap dialog, `aria-live` pengumuman antrean).
-- [ ] Koneksi `EventSource` SSE memperbarui papan antrean hari ini secara real-time dengan throttling update.
+- [x] TanStack Query v5 dengan query key factory terisolasi per tenant (`['tenant', slug, ...]`) + optimistic update & rollback check-in.
+- [x] Kalender/scheduler & modal konfirmasi lulus audit WCAG 2.2 AA (navigasi panah/Tab, focus trap dialog, `aria-live` pengumuman antrean).
+- [x] Koneksi `EventSource` SSE memperbarui papan antrean hari ini secara real-time dengan throttling update.
 
 ### M3 · Security, testing & observability (setelah Bagian III)
 - [ ] Login OIDC PKCE dengan Keycloak (`infra/` profile `auth` atau mock server), silent refresh single-flight queue tanpa race condition, serta pembersihan state saat logout.

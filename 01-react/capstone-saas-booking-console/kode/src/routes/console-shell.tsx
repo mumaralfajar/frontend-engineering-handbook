@@ -1,5 +1,7 @@
 // File: src/routes/console-shell.tsx
+import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router';
+import { capstoneKeys } from '../api/capstone-query-keys.ts';
 import { useTenantActions, useTenantState } from '../context/tenant-context.tsx';
 import {
   clearBookingDetailCache,
@@ -7,15 +9,19 @@ import {
   type TenantRole,
   type TenantSlug,
 } from '../domain/antrerapi-data.ts';
+import { useUiPrefsStore } from '../stores/ui-prefs-store.ts';
 
 export function ConsoleShell() {
+  const queryClient = useQueryClient();
   const { tenantSlug, tenant, role } = useTenantState();
   const { setTenantSlug, setRole } = useTenantActions();
   const navigate = useNavigate();
 
   function handleSwitchTenant(nextSlug: TenantSlug) {
-    // BR-01: Bersihkan cache dan reset parameter URL saat berpindah tenant.
+    // BR-01: Bersihkan cache TanStack Query, cache promise, store UI, dan reset URL saat ganti tenant.
+    queryClient.removeQueries({ queryKey: capstoneKeys.tenant(tenantSlug) });
     clearBookingDetailCache();
+    useUiPrefsStore.getState().resetForTenant();
     setTenantSlug(nextSlug);
     void navigate({ pathname: '/', search: '' }, { replace: true });
   }
@@ -33,6 +39,7 @@ export function ConsoleShell() {
           </NavLink>
           <NavLink to="/booking-baru">Buat Booking</NavLink>
           <NavLink to="/cari-slot">Cari Slot</NavLink>
+          <NavLink to="/jadwal-live">Jadwal Live</NavLink>
         </nav>
 
         <div className="toolbar" style={{ marginBottom: 0 }}>

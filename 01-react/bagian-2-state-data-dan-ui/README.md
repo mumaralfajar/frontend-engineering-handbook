@@ -11,6 +11,6 @@ Manajemen state client vs server, integrasi API dengan anti-corruption layer, st
 | 09 | [Integrasi API, caching & anti-corruption layer](09-integrasi-api-caching-dan-anti-corruption-layer/README.md) | 5 jam | Selesai |
 | 10 | [Styling modern, design system & aksesibilitas](10-styling-modern-design-system-dan-aksesibilitas/README.md) | 4 jam | Selesai |
 | 11 | [Real-time UI: SSE, WebSocket & backpressure](11-realtime-ui-sse-websocket-dan-backpressure/README.md) | 5 jam | Selesai |
-| 12 | [Performa rendering & pengalaman pengguna](12-performa-rendering-dan-pengalaman-pengguna/README.md) | 5 jam | Belum ditulis |
+| 12 | [Performa rendering & pengalaman pengguna](12-performa-rendering-dan-pengalaman-pengguna/README.md) | 5 jam | Selesai |
 
 ← [Track React](../README.md) · [Silabus](../../SILABUS.md)

@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 12 | 0 | 19 |
+| 01 · Track React | 31 | 13 | 0 | 18 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 28 | 3 | 94 |
+| **Total** | 125 | 29 | 3 | 93 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -101,7 +101,7 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Tailwind CSS 4.3 (@theme tokens, CSS-first config) dan pencegahan konflik class (tailwind-merge/cva) · Komponen headless Radix UI & pola kepemilikan komponen ala shadcn/ui · Aksesibilitas WCAG 2.2 AA nyata: modal focus trap, keyboard roving tabindex, dialog/menu ARIA, dan kontras · Legacy Bridge: CSS-in-JS runtime (styled-components/Emotion) dan kenapa berat di React modern
 - **[11 · Real-time UI: SSE, WebSocket & backpressure](01-react/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/README.md)** · 5 jam · Selesai
   - Memilih polling vs Server-Sent Events (SSE) vs WebSocket sesuai frekuensi pembaruan antrean · Mengonsumsi SSE dan Socket.IO/WebSocket di custom hook dengan reconnect backoff & sinkronisasi TanStack Query · Menahan lonjakan pesan UI (throttling/batching) dan optimistic update via React 19 useOptimistic · Legacy Bridge: timer setInterval kasar tanpa visibilitas tab (Page Visibility API)
-- **[12 · Performa rendering & pengalaman pengguna](01-react/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/README.md)** · 5 jam · Belum ditulis
+- **[12 · Performa rendering & pengalaman pengguna](01-react/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/README.md)** · 5 jam · Selesai
   - Mengukur bottleneck via React DevTools Profiler: membedakan masalah re-render vs layout berat · Kapan memoization manual (useMemo/useCallback/memo) masih diperlukan vs peran React Compiler · List virtualization untuk ribuan baris, Web Worker untuk komputasi/export CSV, serta audit LCP/INP/CLS SPA · Legacy Bridge: PureComponent & shouldComponentUpdate di codebase lama
 
 ### Bagian III · [Production-ready](01-react/bagian-3-production-ready/README.md) · Fase 4 · ±24 jam
