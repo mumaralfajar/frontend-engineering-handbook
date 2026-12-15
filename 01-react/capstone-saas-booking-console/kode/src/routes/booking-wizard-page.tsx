@@ -1,13 +1,16 @@
 // File: src/routes/booking-wizard-page.tsx
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
+import { capstoneKeys } from '../api/capstone-query-keys.ts';
 import { useTenantState } from '../context/tenant-context.tsx';
 import {
   defaultCreateBookingSubmitter,
   formatCustomerPhone,
   formatRupiah,
   SERVICE_CATALOG,
+  type BookingItem,
   type CreateBookingSubmitter,
   type ProblemDetails,
 } from '../domain/antrerapi-data.ts';
@@ -24,6 +27,7 @@ interface BookingWizardPageProps {
 export function BookingWizardPage({
   submitter = defaultCreateBookingSubmitter,
 }: BookingWizardPageProps) {
+  const queryClient = useQueryClient();
   const { tenantSlug, tenant, role } = useTenantState();
   const [step, setStep] = useState<1 | 2>(1);
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
@@ -82,6 +86,9 @@ export function BookingWizardPage({
   if (errors.customerPhone?.message) {
     errorList.push({ name: 'customerPhone', message: errors.customerPhone.message });
   }
+  if (errors.slotLabel?.message) {
+    errorList.push({ name: 'slotLabel', message: errors.slotLabel.message });
+  }
 
   useEffect(() => {
     if (focusSummaryNonce > 0 && errorList.length > 0) {
@@ -118,6 +125,24 @@ export function BookingWizardPage({
         setConflictProblem(res.problem);
         return;
       }
+
+      const newBooking: BookingItem = {
+        id: res.bookingCode,
+        tenantSlug,
+        customerName: values.customerName,
+        customerPhone: values.customerPhone,
+        serviceName:
+          SERVICE_CATALOG.find((svc) => svc.id === values.serviceId)?.name ?? 'Layanan',
+        staffName: tenant.staffList[0] ?? 'Staf',
+        status: 'MENUNGGU',
+        totalRupiah: total,
+        dpRupiah: values.dpRupiah,
+        startIsoUtc: new Date().toISOString(),
+      };
+      queryClient.setQueryData<readonly BookingItem[]>(
+        capstoneKeys.bookings(tenantSlug),
+        (prev = []) => [...prev, newBooking],
+      );
 
       setCreatedMessage(
         `Booking ${res.bookingCode} untuk ${values.customerName} (${formatCustomerPhone(

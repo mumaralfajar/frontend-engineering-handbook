@@ -1,10 +1,45 @@
 /* File: src/styles.css */
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #0f172a;
+  --color-brand-surface: #f8fafc;
+  --color-danger: #b91c1c;
+  --color-success: #15803d;
+}
+
 :root {
   color-scheme: light;
   font-family: system-ui, -apple-system, sans-serif;
   line-height: 1.5;
-  color: #0f172a;
-  background-color: #f8fafc;
+  color: var(--color-brand-primary);
+  background-color: var(--color-brand-surface);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  position: static;
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  background: var(--color-brand-primary);
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.console-shell.compact .panel {
+  padding: 0.75rem;
 }
 
 * {

@@ -1,6 +1,6 @@
 // File: src/hooks/use-capstone-sse.ts
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { capstoneKeys } from '../api/capstone-query-keys.ts';
 import type { BookingItem, TenantSlug } from '../domain/antrerapi-data.ts';
 
@@ -14,32 +14,58 @@ export interface CapstoneSseSource {
 export type CapstoneSseFactory = (url: string) => CapstoneSseSource;
 
 function defaultSseFactory(): CapstoneSseSource {
-  return { onopen: null, onmessage: null, onerror: null, close: () => {} };
+  const source: CapstoneSseSource = {
+    onopen: null,
+    onmessage: null,
+    onerror: null,
+    close: () => {},
+  };
+  queueMicrotask(() => {
+    source.onopen?.();
+  });
+  return source;
 }
 
 export function useCapstoneSse({
   tenantSlug,
   throttleMs = 200,
+  baseBackoffMs = 500,
   createEventSource = defaultSseFactory,
 }: {
   tenantSlug: TenantSlug;
   throttleMs?: number;
+  baseBackoffMs?: number;
   createEventSource?: CapstoneSseFactory;
 }): 'connected' | 'reconnecting' | 'paused' {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<'connected' | 'reconnecting' | 'paused'>('reconnecting');
+  const createEventSourceRef = useRef(createEventSource);
+  createEventSourceRef.current = createEventSource;
 
   useEffect(() => {
     let source: CapstoneSseSource | null = null;
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let buffer: BookingItem[] = [];
+    let attempt = 0;
     let disposed = false;
 
-    function flush() {
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
+    function clearFlushTimer() {
+      if (flushTimer !== null) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
       }
+    }
+
+    function clearReconnectTimer() {
+      if (reconnectTimer !== null) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    }
+
+    function flush() {
+      clearFlushTimer();
       if (buffer.length === 0) {
         return;
       }
@@ -64,32 +90,43 @@ export function useCapstoneSse({
         setStatus('paused');
         return;
       }
+      clearReconnectTimer();
       source?.close();
-      source = createEventSource(
+      const current = createEventSourceRef.current(
         `https://api.antrerapi.test/v1/tenants/${tenantSlug}/queue/stream`,
       );
-      source.onopen = () => {
+      source = current;
+
+      current.onopen = () => {
         if (!disposed) {
+          attempt = 0;
           setStatus('connected');
         }
       };
-      source.onmessage = (event) => {
+
+      current.onmessage = (event) => {
         try {
           const item = JSON.parse(event.data) as BookingItem;
           if (item.tenantSlug === tenantSlug) {
             buffer.push(item);
-            if (timer === null) {
-              timer = setTimeout(flush, throttleMs);
+            if (flushTimer === null) {
+              flushTimer = setTimeout(flush, throttleMs);
             }
           }
         } catch {
           // Abaikan event malformed.
         }
       };
-      source.onerror = () => {
-        if (!disposed) {
-          setStatus('reconnecting');
+
+      current.onerror = () => {
+        if (disposed) {
+          return;
         }
+        current.close();
+        setStatus('reconnecting');
+        const delayMs = Math.min(15000, Math.round(baseBackoffMs * 2 ** attempt));
+        attempt += 1;
+        reconnectTimer = setTimeout(connect, delayMs);
       };
     }
 
@@ -98,6 +135,9 @@ export function useCapstoneSse({
         return;
       }
       if (document.visibilityState === 'hidden') {
+        clearReconnectTimer();
+        clearFlushTimer();
+        buffer = [];
         source?.close();
         source = null;
         setStatus('paused');
@@ -111,12 +151,12 @@ export function useCapstoneSse({
     return () => {
       disposed = true;
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      if (timer !== null) {
-        clearTimeout(timer);
-      }
+      clearReconnectTimer();
+      clearFlushTimer();
+      buffer = [];
       source?.close();
     };
-  }, [tenantSlug, throttleMs, createEventSource, queryClient]);
+  }, [tenantSlug, throttleMs, baseBackoffMs, queryClient]);
 
   return status;
 }

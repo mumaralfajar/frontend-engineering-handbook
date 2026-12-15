@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 13 | 0 | 18 |
+| 01 · Track React | 31 | 12 | 1 | 18 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 29 | 3 | 93 |
+| **Total** | 125 | 28 | 4 | 93 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -152,7 +152,7 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 - **[30 · Headless UI architecture & publishing design system](01-react/bagian-6-integrasi-dan-topik-khusus/30-headless-ui-architecture-dan-publishing-design-system/README.md)** · 4 jam · Belum ditulis
   - Merancang API komponen headless yang fleksibel: controlled vs uncontrolled state (useControllableState) · Polimorfisme asChild / Slot pattern, state attributes (data-state), dan keyboard ARIA lengkap · Mengemas & mempublikasikan paket design system ESM/TS siap tree-shaking (tsdown/Vite library mode) · Legacy Bridge: design system kaku berbasis props boolean bertumpuk dan as-prop rentan type error
 
-### Capstone · [SaaS Booking Console (AntreRapi)](01-react/capstone-saas-booking-console/README.md) · Selesai
+### Capstone · [SaaS Booking Console (AntreRapi)](01-react/capstone-saas-booking-console/README.md) · Draft
 
 | Milestone | Dikerjakan setelah | Fase | Estimasi | Isi |
 |---|---|---|---|---|

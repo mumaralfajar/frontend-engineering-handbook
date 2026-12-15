@@ -1,7 +1,8 @@
 // File: src/routes/live-scheduler-page.tsx
 import * as Dialog from '@radix-ui/react-dialog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type KeyboardEvent, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useReducer, useRef, useState } from 'react';
+import { fetchTenantBookings, postCheckinBooking } from '../api/capstone-api.ts';
 import { capstoneKeys } from '../api/capstone-query-keys.ts';
 import { useTenantState } from '../context/tenant-context.tsx';
 import {
@@ -13,36 +14,45 @@ import {
   type ProblemDetails,
 } from '../domain/antrerapi-data.ts';
 import { type CapstoneSseFactory, useCapstoneSse } from '../hooks/use-capstone-sse.ts';
+import { cn } from '../lib/cn.ts';
 import { useUiPrefsStore } from '../stores/ui-prefs-store.ts';
 
 const CALENDAR_SLOTS = ['09:00', '10:00', '11:00', '13:00'] as const;
 
-export type CheckinActionFn = (bookingId: string) => Promise<
-  | { ok: true; bookingId: string }
-  | { ok: false; problem: ProblemDetails }
->;
+export type CheckinActionFn = (payload: {
+  bookingId: string;
+  idempotencyKey: string;
+}) => Promise<{ ok: true; bookingId: string } | { ok: false; problem: ProblemDetails }>;
 
-async function defaultCheckinAction(bookingId: string): Promise<
-  | { ok: true; bookingId: string }
-  | { ok: false; problem: ProblemDetails }
-> {
-  if (bookingId === 'AR-102') {
-    return {
-      ok: false,
-      problem: {
-        type: 'https://antrerapi.test/errors/slot-conflict',
-        title: 'Slot sudah terisi',
-        status: 409,
-        detail: 'Check-in AR-102 ditolak server (409 Conflict).',
-      },
-    };
+type SlotDialogState =
+  | { status: 'idle' }
+  | { status: 'confirming'; slotId: string }
+  | { status: 'confirmed'; slotId: string };
+
+type SlotDialogEvent =
+  | { type: 'OPEN'; slotId: string }
+  | { type: 'CONFIRM' }
+  | { type: 'CLOSE' }
+  | { type: 'RESET' };
+
+function slotDialogReducer(state: SlotDialogState, event: SlotDialogEvent): SlotDialogState {
+  switch (event.type) {
+    case 'OPEN':
+      return { status: 'confirming', slotId: event.slotId };
+    case 'CONFIRM':
+      return state.status === 'confirming'
+        ? { status: 'confirmed', slotId: state.slotId }
+        : state;
+    case 'CLOSE':
+      return state.status === 'confirming' ? { status: 'idle' } : state;
+    case 'RESET':
+      return { status: 'idle' };
   }
-  return { ok: true, bookingId };
 }
 
 export function LiveSchedulerPage({
   createEventSource,
-  onCheckinAction = defaultCheckinAction,
+  onCheckinAction,
 }: {
   createEventSource?: CapstoneSseFactory;
   onCheckinAction?: CheckinActionFn;
@@ -52,10 +62,16 @@ export function LiveSchedulerPage({
   const selectedSlotId = useUiPrefsStore((s) => s.selectedSlotId);
   const setSelectedSlotId = useUiPrefsStore((s) => s.setSelectedSlotId);
 
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogState, dispatchDialog] = useReducer(slotDialogReducer, { status: 'idle' });
   const [liveAnnouncement, setLiveAnnouncement] = useState<string | null>(null);
   const [conflictBanner, setConflictBanner] = useState<ProblemDetails | null>(null);
   const slotRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    setLiveAnnouncement(null);
+    setConflictBanner(null);
+    dispatchDialog({ type: 'RESET' });
+  }, [tenantSlug]);
 
   const sseStatus = useCapstoneSse({
     tenantSlug,
@@ -65,21 +81,28 @@ export function LiveSchedulerPage({
   const bookingsKey = capstoneKeys.bookings(tenantSlug);
   const bookingsQuery = useQuery({
     queryKey: bookingsKey,
-    queryFn: async () =>
-      INITIAL_BOOKINGS.filter((item) => item.tenantSlug === tenantSlug),
-    initialData: () =>
-      INITIAL_BOOKINGS.filter((item) => item.tenantSlug === tenantSlug),
+    queryFn: ({ signal }) => fetchTenantBookings(tenantSlug, signal),
+    initialData: () => INITIAL_BOOKINGS.filter((item) => item.tenantSlug === tenantSlug),
+    staleTime: Infinity,
   });
 
   const checkinMutation = useMutation({
-    mutationFn: async (bookingId: string) => {
-      const res = await onCheckinAction(bookingId);
+    mutationFn: async ({
+      bookingId,
+      idempotencyKey,
+    }: {
+      bookingId: string;
+      idempotencyKey: string;
+    }) => {
+      const res = onCheckinAction
+        ? await onCheckinAction({ bookingId, idempotencyKey })
+        : await postCheckinBooking({ tenantSlug, bookingId, idempotencyKey });
       if (!res.ok) {
         throw res.problem;
       }
       return res;
     },
-    onMutate: async (bookingId) => {
+    onMutate: async ({ bookingId }) => {
       setConflictBanner(null);
       const targetTenant = tenantSlug;
       const targetKey = bookingsKey;
@@ -97,7 +120,7 @@ export function LiveSchedulerPage({
 
       return { previous, targetKey, targetTenant };
     },
-    onError: (err, _id, ctx) => {
+    onError: (err, _vars, ctx) => {
       if (ctx?.previous && ctx.targetTenant === tenantSlug) {
         queryClient.setQueryData(ctx.targetKey, ctx.previous);
       }
@@ -115,9 +138,9 @@ export function LiveSchedulerPage({
 
   function handleSlotKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next = index;
-    if (event.key === 'ArrowRight') {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       next = (index + 1) % CALENDAR_SLOTS.length;
-    } else if (event.key === 'ArrowLeft') {
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       next = (index - 1 + CALENDAR_SLOTS.length) % CALENDAR_SLOTS.length;
     } else if (event.key === 'Home') {
       next = 0;
@@ -126,10 +149,11 @@ export function LiveSchedulerPage({
     } else {
       return;
     }
+
     event.preventDefault();
-    const slot = CALENDAR_SLOTS[next];
-    if (slot) {
-      setSelectedSlotId(slot);
+    const target = CALENDAR_SLOTS[next];
+    if (target) {
+      setSelectedSlotId(target);
       slotRefs.current[next]?.focus();
     }
   }
@@ -149,6 +173,8 @@ export function LiveSchedulerPage({
         >
           {CALENDAR_SLOTS.map((slot, index) => {
             const active = slot === selectedSlotId;
+            const hasExactMatch = (CALENDAR_SLOTS as readonly string[]).includes(selectedSlotId);
+            const tabStop = active || (!hasExactMatch && index === 0);
             return (
               <button
                 key={slot}
@@ -158,8 +184,13 @@ export function LiveSchedulerPage({
                 type="button"
                 role="radio"
                 aria-checked={active}
-                tabIndex={active ? 0 : -1}
-                className={active ? '' : 'secondary'}
+                tabIndex={tabStop ? 0 : -1}
+                className={cn(
+                  'rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary',
+                  active
+                    ? 'bg-brand-primary text-white'
+                    : 'secondary border border-slate-300 bg-white text-slate-900',
+                )}
                 onClick={() => setSelectedSlotId(slot)}
                 onKeyDown={(e) => handleSlotKeyDown(e, index)}
               >
@@ -169,31 +200,25 @@ export function LiveSchedulerPage({
           })}
         </div>
 
-        <Dialog.Root open={dialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog.Root
+          open={dialogState.status === 'confirming'}
+          onOpenChange={(open) =>
+            dispatchDialog(open ? { type: 'OPEN', slotId: selectedSlotId } : { type: 'CLOSE' })
+          }
+        >
           <Dialog.Trigger asChild>
             <button type="button">Buka konfirmasi slot {selectedSlotId}</button>
           </Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay
-              style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.45)' }}
-            />
-            <Dialog.Content
-              style={{
-                position: 'fixed',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                background: '#fff',
-                padding: '1.25rem',
-                borderRadius: '10px',
-                border: '1px solid #cbd5e1',
-              }}
-            >
-              <Dialog.Title>Konfirmasi slot {selectedSlotId}</Dialog.Title>
-              <Dialog.Description>
+            <Dialog.Overlay className="fixed inset-0 bg-slate-950/50" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-slate-300 bg-white p-5 shadow-xl focus:outline-none">
+              <Dialog.Title className="text-lg font-semibold text-slate-900">
+                Konfirmasi slot {selectedSlotId}
+              </Dialog.Title>
+              <Dialog.Description className="mt-2 text-sm text-slate-700">
                 Slot dipilih untuk {tenant.name} ({tenant.timeZone}).
               </Dialog.Description>
-              <div className="toolbar" style={{ marginTop: '1rem', marginBottom: 0 }}>
+              <div className="mt-4 flex justify-end gap-2">
                 <Dialog.Close asChild>
                   <button type="button" className="secondary">
                     Tutup
@@ -202,8 +227,8 @@ export function LiveSchedulerPage({
                 <button
                   type="button"
                   onClick={() => {
+                    dispatchDialog({ type: 'CONFIRM' });
                     setLiveAnnouncement(`Slot ${selectedSlotId} dikunci untuk ${tenant.name}.`);
-                    setDialogOpen(false);
                   }}
                 >
                   Kunci slot
@@ -213,30 +238,51 @@ export function LiveSchedulerPage({
           </Dialog.Portal>
         </Dialog.Root>
 
-        <div aria-live="polite" style={{ marginTop: '0.75rem' }}>
-          {liveAnnouncement ? (
-            <p role="status" className="success-banner">
-              {liveAnnouncement}
-            </p>
-          ) : null}
-        </div>
+        <p
+          role="status"
+          className={cn(
+            'mt-3',
+            liveAnnouncement ? 'success-banner' : 'sr-only',
+          )}
+        >
+          {liveAnnouncement ?? ''}
+        </p>
       </section>
 
       <section className="panel" aria-labelledby="live-query-heading">
         <h3 id="live-query-heading">Antrean tersinkron (TanStack Query + SSE)</h3>
 
         {conflictBanner ? (
-          <div role="alert" className="error-banner" style={{ marginBottom: '0.75rem' }}>
+          <div role="alert" className="error-banner mb-3">
             <strong>
               {conflictBanner.status} {conflictBanner.title}
             </strong>
             <p>{conflictBanner.detail}</p>
+            {conflictBanner.alternativeSlots && conflictBanner.alternativeSlots.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                <span>Pilih slot alternatif:</span>
+                {conflictBanner.alternativeSlots.map((alt) => (
+                  <button
+                    key={alt}
+                    type="button"
+                    className="secondary"
+                    onClick={() => {
+                      setSelectedSlotId(alt);
+                      setLiveAnnouncement(`Slot alternatif ${alt} dipilih.`);
+                      setConflictBanner(null);
+                    }}
+                  >
+                    {alt}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
 
         <ul>
           {bookingsQuery.data.map((item) => (
-            <li key={item.id} style={{ marginBottom: '0.5rem' }}>
+            <li key={item.id} className="mb-2">
               <strong>{item.id}</strong> — {item.customerName} (
               {formatCustomerPhone(item.customerPhone, role)}) ·{' '}
               {formatOutletTime(item.startIsoUtc, tenant.timeZone)} ·{' '}
@@ -245,8 +291,13 @@ export function LiveSchedulerPage({
               <button
                 type="button"
                 className="secondary"
-                disabled={checkinMutation.isPending}
-                onClick={() => checkinMutation.mutate(item.id)}
+                disabled={item.status !== 'MENUNGGU' || checkinMutation.isPending}
+                onClick={() =>
+                  checkinMutation.mutate({
+                    bookingId: item.id,
+                    idempotencyKey: crypto.randomUUID(),
+                  })
+                }
               >
                 Check-in {item.id}
               </button>

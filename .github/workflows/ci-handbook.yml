@@ -32,3 +32,36 @@ jobs:
 
       - name: Run Markdown integrity verification
         run: node .github/scripts/verify-markdown.mjs
+
+  verify-react-code:
+    name: Verify React M08-M12 & Capstone Code
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - 01-react/capstone-saas-booking-console/kode
+          - 01-react/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/kode
+          - 01-react/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/kode
+          - 01-react/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/kode
+          - 01-react/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/kode
+          - 01-react/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/kode
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install, Typecheck, Build & Test
+        working-directory: ${{ matrix.project }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run typecheck
+          pnpm run build
+          pnpm test

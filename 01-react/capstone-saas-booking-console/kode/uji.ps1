@@ -58,16 +58,19 @@ function Get-ScopedFiles {
     return $results
 }
 
-$codeFiles = Get-ScopedFiles -Root $kodeDir -Extensions @('.ts', '.tsx', '.css', '.html')
+$codeFiles = Get-ScopedFiles -Root $kodeDir -Extensions @('.ts', '.tsx', '.css', '.html', '.js', '.mjs')
 $missingHeader = @()
 foreach ($f in $codeFiles) {
-    $firstLine = Get-Content -Path $f.FullName -TotalCount 1
-    if ($firstLine -notmatch '^(//|/\*|<!--)\s*File:\s*\S+') {
+    $firstLine = (Get-Content -Path $f.FullName -TotalCount 1 -Encoding UTF8).TrimEnd()
+    $expectedRel = $f.FullName.Substring($kodeDir.Length).TrimStart('\', '/') -replace '\\', '/'
+    if ($firstLine -notmatch '^(//|/\*|<!--)\s*File:\s*(\S+)') {
         $missingHeader += $f.FullName
+    } elseif ($Matches[2] -ne $expectedRel) {
+        $missingHeader += "$($f.FullName) (header '$($Matches[2])' != '$expectedRel')"
     }
 }
 if ($missingHeader.Count -gt 0) {
-    throw "Berkas tanpa header File:: $($missingHeader -join ', ')"
+    throw "Berkas tanpa header File: valid: $($missingHeader -join ', ')"
 }
 Write-Host 'LULUS  [3/6] Header File: di semua berkas kode capstone'
 

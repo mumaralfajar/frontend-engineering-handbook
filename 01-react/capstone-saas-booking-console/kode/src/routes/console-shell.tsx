@@ -1,6 +1,7 @@
 // File: src/routes/console-shell.tsx
 import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router';
+import { useShallow } from 'zustand/react/shallow';
 import { capstoneKeys } from '../api/capstone-query-keys.ts';
 import { useTenantActions, useTenantState } from '../context/tenant-context.tsx';
 import {
@@ -9,6 +10,7 @@ import {
   type TenantRole,
   type TenantSlug,
 } from '../domain/antrerapi-data.ts';
+import { cn } from '../lib/cn.ts';
 import { useUiPrefsStore } from '../stores/ui-prefs-store.ts';
 
 export function ConsoleShell() {
@@ -16,6 +18,13 @@ export function ConsoleShell() {
   const { tenantSlug, tenant, role } = useTenantState();
   const { setTenantSlug, setRole } = useTenantActions();
   const navigate = useNavigate();
+
+  const { compactDensity, toggleCompactDensity } = useUiPrefsStore(
+    useShallow((s) => ({
+      compactDensity: s.compactDensity,
+      toggleCompactDensity: s.toggleCompactDensity,
+    })),
+  );
 
   function handleSwitchTenant(nextSlug: TenantSlug) {
     // BR-01: Bersihkan cache TanStack Query, cache promise, store UI, dan reset URL saat ganti tenant.
@@ -27,10 +36,17 @@ export function ConsoleShell() {
   }
 
   return (
-    <div className="console-shell">
+    <div className={cn('console-shell', compactDensity && 'compact')}>
+      <a href="#main-content" className="skip-link">
+        Lewati ke konten utama
+      </a>
+
       <header className="topbar">
         <div>
-          <strong>AntreRapi Console</strong> · <span>{tenant.name}</span> ({tenant.timeZone})
+          <h1 className="m-0 text-lg font-bold text-slate-900">AntreRapi Console</h1>
+          <p className="m-0 text-sm text-slate-700">
+            <span>{tenant.name}</span> ({tenant.timeZone})
+          </p>
         </div>
 
         <nav className="nav-links" aria-label="Navigasi utama">
@@ -43,6 +59,15 @@ export function ConsoleShell() {
         </nav>
 
         <div className="toolbar" style={{ marginBottom: 0 }}>
+          <button
+            type="button"
+            className="secondary"
+            aria-pressed={compactDensity}
+            onClick={toggleCompactDensity}
+          >
+            {compactDensity ? 'Mode rapat' : 'Mode standar'}
+          </button>
+
           <label htmlFor="tenant-select">Tenant:</label>
           <select
             id="tenant-select"
@@ -69,7 +94,7 @@ export function ConsoleShell() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content">
         <Outlet />
       </main>
     </div>

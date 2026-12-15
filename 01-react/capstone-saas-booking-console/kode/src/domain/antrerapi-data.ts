@@ -217,6 +217,8 @@ export type CreateBookingSubmitter = (payload: CreateBookingPayload) => Promise<
   | { ok: false; problem: ProblemDetails }
 >;
 
+let bookingSeq = 300;
+
 export async function defaultCreateBookingSubmitter(
   payload: CreateBookingPayload,
 ): Promise<
@@ -236,9 +238,10 @@ export async function defaultCreateBookingSubmitter(
     };
   }
 
+  bookingSeq += 1;
   return {
     ok: true,
-    bookingCode: `AR-${Math.floor(300 + Math.random() * 600)}`,
+    bookingCode: `AR-${bookingSeq}`,
     slotLabel: payload.slotLabel,
   };
 }

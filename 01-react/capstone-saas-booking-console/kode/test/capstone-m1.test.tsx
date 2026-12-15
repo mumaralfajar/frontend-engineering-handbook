@@ -1,6 +1,6 @@
 // File: test/capstone-m1.test.tsx
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryRouter } from 'react-router';
@@ -59,7 +59,9 @@ describe('Capstone AntreRapi Milestone M1', () => {
 
     // Ganti tenant mereset filter URL dan menampilkan data klinik-sehat (WITA Asia/Makassar BR-03)
     await act(async () => {
-      await user.selectOptions(screen.getByLabelText('Tenant:'), 'klinik-sehat.antrerapi.test');
+      fireEvent.change(screen.getByLabelText('Tenant:'), {
+        target: { value: 'klinik-sehat.antrerapi.test' },
+      });
     });
     expect(await screen.findByText('AR-201')).toBeTruthy();
     expect(await screen.findByText(/Detail AR-201/)).toBeTruthy();
@@ -87,10 +89,13 @@ describe('Capstone AntreRapi Milestone M1', () => {
       return { ok: true as const, bookingCode: 'AR-555', slotLabel: payload.slotLabel };
     };
 
+    const queryClient = createTestQueryClient();
     render(
-      <TenantProvider>
-        <BookingWizardPage submitter={mockSubmitter} />
-      </TenantProvider>,
+      <QueryClientProvider client={queryClient}>
+        <TenantProvider>
+          <BookingWizardPage submitter={mockSubmitter} />
+        </TenantProvider>
+      </QueryClientProvider>,
     );
 
     const dpInput = screen.getByLabelText(/Uang muka \/ DP/i);

@@ -114,7 +114,7 @@ Detail stack lengkap tersedia di [RENCANA-KURIKULUM.md bagian 4](RENCANA-KURIKUL
 
 ## Status pengerjaan
 
-Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SILABUS.md](SILABUS.md). Total **125 unit materi**: 16 fondasi, 3 × 31 unit track (30 modul + capstone), 9 perbandingan, dan 7 lampiran (saat ini **29 Selesai**, **3 Draft**, dan **93 Belum ditulis**).
+Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SILABUS.md](SILABUS.md). Total **125 unit materi**: 16 fondasi, 3 × 31 unit track (30 modul + capstone), 9 perbandingan, dan 7 lampiran (saat ini **28 Selesai**, **4 Draft**, dan **93 Belum ditulis**).
 
 | Fase | Isi | Unit ditulis | Status |
 |---|---|---|---|

@@ -1,6 +1,9 @@
 // File: src/routes/bookings-board-page.tsx
+import { useQuery } from '@tanstack/react-query';
 import { Suspense, use, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { fetchTenantBookings } from '../api/capstone-api.ts';
+import { capstoneKeys } from '../api/capstone-query-keys.ts';
 import { ErrorBoundary } from '../components/error-boundary.tsx';
 import { useTenantState } from '../context/tenant-context.tsx';
 import {
@@ -47,7 +50,14 @@ export function BookingsBoardPage() {
       ? rawStaffFilter
       : 'SEMUA';
 
-  const tenantBookings = INITIAL_BOOKINGS.filter((item) => item.tenantSlug === tenantSlug);
+  const bookingsQuery = useQuery({
+    queryKey: capstoneKeys.bookings(tenantSlug),
+    queryFn: ({ signal }) => fetchTenantBookings(tenantSlug, signal),
+    initialData: () => INITIAL_BOOKINGS.filter((item) => item.tenantSlug === tenantSlug),
+    staleTime: Infinity,
+  });
+
+  const tenantBookings = bookingsQuery.data;
   const filteredBookings = tenantBookings.filter((item) => {
     if (statusFilter !== 'SEMUA' && item.status !== statusFilter) {
       return false;
@@ -146,7 +156,10 @@ export function BookingsBoardPage() {
 
       {activeBookingId ? (
         <ErrorBoundary onRetry={clearBookingDetailCache}>
-          <Suspense fallback={<p role="status">Memuat detail booking...</p>}>
+          <Suspense
+            key={`${tenantSlug}:${activeBookingId}`}
+            fallback={<p role="status">Memuat detail booking...</p>}
+          >
             <BookingDetailPanel
               promise={getBookingDetailPromise(tenantSlug, activeBookingId)}
             />

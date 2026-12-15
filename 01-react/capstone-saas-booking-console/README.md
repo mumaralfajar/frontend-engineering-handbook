@@ -1,3 +1,4 @@
+<!-- status:draft -->
 # Capstone · SaaS Booking Console (AntreRapi)
 
 > Track React (TypeScript 7 · Vite 8) · Spesifikasi produk dan teknis · Dibangun bertahap dalam 5 milestone (±60 jam)
@@ -13,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track React SPA. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | i18n ID/EN & zona waktu WIB/WITA/WIT, asisten AI jadwal streaming, React Compiler & publishing UI |
 
 > [!NOTE]
-> Milestone **M1–M2** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `@radix-ui/react-dialog@1.3.4`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
+> Milestone **M1–M2** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `tailwindcss@4.3.5`, `@radix-ui/react-dialog@1.3.4`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
 
 ## Menjalankan dan menguji Milestone M1–M2
 

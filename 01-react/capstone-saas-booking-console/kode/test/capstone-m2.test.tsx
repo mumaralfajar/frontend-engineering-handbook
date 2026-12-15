@@ -2,15 +2,43 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { capstoneKeys } from '../src/api/capstone-query-keys.ts';
 import { TenantProvider } from '../src/context/tenant-context.tsx';
 import { INITIAL_BOOKINGS } from '../src/domain/antrerapi-data.ts';
 import type { CapstoneSseSource } from '../src/hooks/use-capstone-sse.ts';
+import { capstoneHandlers, resetCapstoneMockDb } from '../src/mocks/capstone-handlers.ts';
 import { createConsoleRoutes } from '../src/router.tsx';
-import { type CheckinActionFn, LiveSchedulerPage } from '../src/routes/live-scheduler-page.tsx';
+import { LiveSchedulerPage } from '../src/routes/live-scheduler-page.tsx';
+
+const server = setupServer(...capstoneHandlers);
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+});
+
+beforeEach(() => {
+  resetCapstoneMockDb();
+  localStorage.clear();
+});
+
+afterEach(() => {
+  server.resetHandlers();
+  cleanup();
+  vi.useRealTimers();
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    value: 'visible',
+  });
+});
+
+afterAll(() => {
+  server.close();
+});
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -21,46 +49,49 @@ function createTestQueryClient() {
   });
 }
 
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
-
 describe('Capstone AntreRapi Milestone M2', () => {
-  it('mengisolasi cache TanStack Query per tenant (BR-01) dan menangani konflik 409', async () => {
+  it('mengisolasi cache TanStack Query per tenant (BR-01), menyimpan mode rapat Zustand persist, dan check-in via MSW 3', async () => {
     const user = userEvent.setup();
     const queryClient = createTestQueryClient();
     const router = createMemoryRouter(createConsoleRoutes(), {
       initialEntries: ['/jadwal-live'],
     });
 
-    render(
-      <QueryClientProvider client={queryClient}>
-        <TenantProvider>
-          <RouterProvider router={router} />
-        </TenantProvider>
-      </QueryClientProvider>,
-    );
+    await act(async () => {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <TenantProvider>
+            <RouterProvider router={router} />
+          </TenantProvider>
+        </QueryClientProvider>,
+      );
+    });
 
-    const ar102Status = await screen.findByTestId('m2-status-AR-102');
-    expect(ar102Status.textContent).toBe('CHECKIN');
+    const ar101Status = await screen.findByTestId('m2-status-AR-101');
+    expect(ar101Status.textContent).toBe('MENUNGGU');
     expect(queryClient.getQueryData(capstoneKeys.bookings('salon-melati.antrerapi.test'))).toBeDefined();
 
-    // Check-in AR-102 ditolak 409 -> tampilkan banner konflik dan pertahankan status semula
-    await user.click(screen.getByRole('button', { name: 'Check-in AR-102' }));
-    await waitFor(() => {
-      expect(screen.getByRole('alert').textContent).toContain('Slot sudah terisi');
-    });
-    expect(screen.getByTestId('m2-status-AR-102').textContent).toBe('CHECKIN');
+    // Toggle mode rapat via Zustand useShallow + persist
+    await user.click(screen.getByRole('button', { name: 'Mode standar' }));
+    expect(screen.getByRole('button', { name: 'Mode rapat' })).toBeTruthy();
+    expect(localStorage.getItem('antrerapi-capstone-ui-v1')).toContain('"compactDensity":true');
 
-    // Check-in AR-101 sukses -> status menjadi CHECKIN
+    // AR-102 sudah CHECKIN sehingga tombolnya nonaktif
+    const ar102Btn = screen.getByRole('button', { name: 'Check-in AR-102' }) as HTMLButtonElement;
+    expect(ar102Btn.disabled).toBe(true);
+
+    // Check-in AR-101 sukses via MSW handler -> status menjadi CHECKIN
     await user.click(screen.getByRole('button', { name: 'Check-in AR-101' }));
     await waitFor(() => {
       expect(screen.getByTestId('m2-status-AR-101').textContent).toBe('CHECKIN');
     });
 
     // Pindah tenant (BR-01): cache tenant lama dibersihkan total
-    await user.selectOptions(screen.getByLabelText('Tenant:'), 'klinik-sehat.antrerapi.test');
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('Tenant:'), {
+        target: { value: 'klinik-sehat.antrerapi.test' },
+      });
+    });
     await waitFor(() => {
       expect(
         queryClient.getQueryData(capstoneKeys.bookings('salon-melati.antrerapi.test')),
@@ -71,25 +102,38 @@ describe('Capstone AntreRapi Milestone M2', () => {
     });
   });
 
-  it('melakukan optimistic update MENUNGGU -> CHECKIN lalu rollback saat server menolak 409', async () => {
+  it('melakukan optimistic update MENUNGGU -> CHECKIN lalu rollback & tampilkan slot alternatif (BR-04) saat MSW menolak 409', async () => {
+    let releaseConflict!: () => void;
+    server.use(
+      http.post('https://api.antrerapi.test/v1/bookings/AR-101/checkin', async () => {
+        await new Promise<void>((resolve) => {
+          releaseConflict = resolve;
+        });
+        return HttpResponse.json(
+          {
+            type: 'https://antrerapi.test/errors/slot-conflict',
+            title: 'Slot sudah terisi',
+            status: 409,
+            detail: 'Konflik simulasi AR-101',
+            alternativeSlots: ['10:30', '11:30'],
+          },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        );
+      }),
+    );
+
     const user = userEvent.setup();
     const queryClient = createTestQueryClient();
-    let resolveCheckin!: (result: Awaited<ReturnType<CheckinActionFn>>) => void;
-    const deferredCheckin: CheckinActionFn = () =>
-      new Promise((resolve) => {
-        resolveCheckin = resolve;
-      });
 
     render(
       <QueryClientProvider client={queryClient}>
         <TenantProvider>
-          <LiveSchedulerPage onCheckinAction={deferredCheckin} />
+          <LiveSchedulerPage />
         </TenantProvider>
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByTestId('m2-status-AR-101')).toBeTruthy();
-    expect(screen.getByTestId('m2-status-AR-101').textContent).toBe('MENUNGGU');
+    expect((await screen.findByTestId('m2-status-AR-101')).textContent).toBe('MENUNGGU');
 
     await user.click(screen.getByRole('button', { name: 'Check-in AR-101' }));
 
@@ -99,25 +143,19 @@ describe('Capstone AntreRapi Milestone M2', () => {
     });
 
     await act(async () => {
-      resolveCheckin({
-        ok: false,
-        problem: {
-          type: 'https://antrerapi.test/errors/slot-conflict',
-          title: 'Slot sudah terisi',
-          status: 409,
-          detail: 'Konflik simulasi AR-101',
-        },
-      });
+      releaseConflict();
     });
 
-    // Rollback mengembalikan status ke MENUNGGU dan menampilkan alert
+    // Rollback mengembalikan status ke MENUNGGU dan menampilkan slot alternatif BR-04
     await waitFor(() => {
       expect(screen.getByTestId('m2-status-AR-101').textContent).toBe('MENUNGGU');
     });
     expect(screen.getByRole('alert').textContent).toContain('Slot sudah terisi');
+    await user.click(screen.getByRole('button', { name: '10:30' }));
+    expect(screen.getByRole('status').textContent).toContain('10:30');
   });
 
-  it('memenuhi aksesibilitas WCAG 2.2 AA untuk roving tabindex kalender dan dialog konfirmasi Radix', async () => {
+  it('memenuhi aksesibilitas WCAG 2.2 AA untuk roving tabindex, pengembalian fokus Escape Radix, dan role="status"', async () => {
     const user = userEvent.setup();
     const queryClient = createTestQueryClient();
 
@@ -137,15 +175,24 @@ describe('Capstone AntreRapi Milestone M2', () => {
     fireEvent.keyDown(slot0900, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(slot1000);
 
-    fireEvent.keyDown(slot1000, { key: 'End' });
+    fireEvent.keyDown(slot1000, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Slot 11:00' }));
+
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'Slot 11:00' }), { key: 'End' });
     expect(document.activeElement).toBe(slot1300);
 
     fireEvent.keyDown(slot1300, { key: 'Home' });
     expect(document.activeElement).toBe(slot0900);
 
-    await user.click(screen.getByRole('button', { name: 'Buka konfirmasi slot 09:00' }));
+    const trigger = screen.getByRole('button', { name: 'Buka konfirmasi slot 09:00' });
+    await user.click(trigger);
     expect(screen.getByRole('dialog')).toBeTruthy();
 
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+
+    await user.click(trigger);
     await user.click(screen.getByRole('button', { name: 'Kunci slot' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
@@ -153,23 +200,27 @@ describe('Capstone AntreRapi Milestone M2', () => {
     expect(screen.getByRole('status').textContent).toContain('Slot 09:00');
   });
 
-  it('memperbarui papan antrean via EventSource SSE dengan batch throttling 200 ms', async () => {
+  it('memperbarui papan antrean via EventSource SSE dengan throttling 200 ms, backoff reconnect, dan visibility pause', async () => {
     vi.useFakeTimers();
     const queryClient = createTestQueryClient();
-    let fakeSource: CapstoneSseSource | null = null;
+    const sources: Array<CapstoneSseSource & { closed: boolean }> = [];
 
     render(
       <QueryClientProvider client={queryClient}>
         <TenantProvider>
           <LiveSchedulerPage
             createEventSource={() => {
-              fakeSource = {
+              const s: CapstoneSseSource & { closed: boolean } = {
                 onopen: null,
                 onmessage: null,
                 onerror: null,
-                close: () => {},
+                closed: false,
+                close: () => {
+                  s.closed = true;
+                },
               };
-              return fakeSource;
+              sources.push(s);
+              return s;
             }}
           />
         </TenantProvider>
@@ -180,11 +231,10 @@ describe('Capstone AntreRapi Milestone M2', () => {
       await vi.advanceTimersByTimeAsync(10);
     });
 
-    expect(screen.getByTestId('capstone-sse-status')).toBeTruthy();
-
+    const first = sources[0]!;
     act(() => {
-      fakeSource?.onopen?.();
-      fakeSource?.onmessage?.({
+      first.onopen?.();
+      first.onmessage?.({
         data: JSON.stringify({
           ...INITIAL_BOOKINGS[1],
           tenantSlug: 'salon-melati.antrerapi.test',
@@ -202,5 +252,27 @@ describe('Capstone AntreRapi Milestone M2', () => {
 
     expect(screen.getByTestId('capstone-sse-status').textContent).toBe('connected');
     expect(screen.getByTestId('m2-status-AR-102').textContent).toBe('SELESAI');
+
+    // Error memicu backoff reconnect 500ms
+    act(() => {
+      first.onerror?.();
+    });
+    expect(first.closed).toBe(true);
+    expect(screen.getByTestId('capstone-sse-status').textContent).toBe('reconnecting');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(505);
+    });
+    expect(sources.length).toBeGreaterThanOrEqual(2);
+
+    // Tab hidden menjeda stream
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: 'hidden',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(screen.getByTestId('capstone-sse-status').textContent).toBe('paused');
   });
 });
