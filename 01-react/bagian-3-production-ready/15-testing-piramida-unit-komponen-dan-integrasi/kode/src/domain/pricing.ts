@@ -7,7 +7,7 @@ export function calculateServiceTotal(
   if (!Number.isInteger(baseRupiah) || baseRupiah < 0) {
     throw new Error('Tarif dasar wajib integer IDR >= 0.');
   }
-  if (discountPercent < 0 || discountPercent > 100) {
+  if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) {
     throw new Error('Diskon harus antara 0% sampai 100%.');
   }
 

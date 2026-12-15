@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '26'
 
@@ -33,6 +33,42 @@ jobs:
       - name: Run Markdown integrity verification
         run: node .github/scripts/verify-markdown.mjs
 
+  verify-fondasi-code:
+    name: Verify 00-fondasi Code (F01-F16)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: '10.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Test all 00-fondasi kode projects
+        run: |
+          set -euo pipefail
+          for dir in 00-fondasi/F*/kode; do
+            echo "=== Testing $dir ==="
+            pushd "$dir" >/dev/null
+            if [ -f pnpm-lock.yaml ]; then
+              pnpm install --frozen-lockfile
+            fi
+            if node -e "const p=require('./package.json'); process.exit(p.scripts?.typecheck ? 0 : 1)"; then
+              pnpm run typecheck
+            fi
+            if node -e "const p=require('./package.json'); process.exit(p.scripts?.build ? 0 : 1)"; then
+              pnpm run build
+            fi
+            pnpm test
+            popd >/dev/null
+          done
+
   verify-react-code:
     name: Verify React Modules & Capstone Code
     runs-on: ubuntu-latest
@@ -41,6 +77,13 @@ jobs:
       matrix:
         project:
           - 01-react/capstone-saas-booking-console/kode
+          - 01-react/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/kode
+          - 01-react/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/kode
+          - 01-react/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/kode
+          - 01-react/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/kode
+          - 01-react/bagian-1-fondasi-framework/05-routing-dan-navigasi/kode
+          - 01-react/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/kode
+          - 01-react/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/kode
           - 01-react/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/kode
           - 01-react/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/kode
           - 01-react/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/kode
@@ -52,20 +95,27 @@ jobs:
           - 01-react/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/kode
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
+        with:
+          version: '10.15.0'
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '26'
+          cache: 'pnpm'
+          cache-dependency-path: '${{ matrix.project }}/pnpm-lock.yaml'
 
-      - name: Install, Typecheck, Build & Test
+      - name: Install, Typecheck, Build, Budget & Test
         working-directory: ${{ matrix.project }}
         run: |
           pnpm install --frozen-lockfile
           pnpm run typecheck
           pnpm run build
+          if node -e "const p=require('./package.json'); process.exit(p.scripts?.budget ? 0 : 1)"; then
+            pnpm run budget
+          fi
           pnpm test

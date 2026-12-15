@@ -1,5 +1,5 @@
 // File: src/app.tsx
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface BookingRow {
   id: string;
@@ -15,6 +15,22 @@ const INITIAL_ROWS: readonly BookingRow[] = [
 export function App() {
   const [rows, setRows] = useState<readonly BookingRow[]>(INITIAL_ROWS);
   const [announcement, setAnnouncement] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/v1/bookings', { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const payload = (await res.json()) as { items?: BookingRow[] };
+        if (Array.isArray(payload.items) && payload.items.length > 0) {
+          setRows(payload.items);
+        }
+      })
+      .catch(() => {
+        // Fallback ke INITIAL_ROWS saat mode offline atau unit test komponen murni.
+      });
+    return () => controller.abort();
+  }, []);
 
   function handleCheckin(id: string) {
     setRows((prev) =>

@@ -39,15 +39,15 @@ Suite E2E tradisional sering dijauhi tim engineering karena tiga sebab: selector
 
 - **Page Object Model** membungkus locator aksesibel (`getByRole`, `getByLabel`) dan aksi pengguna ke dalam class halaman (`BookingConsolePage`) agar spec E2E tetap ringkas dan mudah dipelihara.
 - **Web-first assertions** (`await expect(locator).toHaveText('CHECKIN')`) otomatis melakukan retry hingga kondisi terpenuhi atau timeout habis, menghilangkan kebutuhan `waitForTimeout`.
-- **`storageState`** menyimpan snapshot `cookies` dan `localStorage` hasil login sekali saja agar ratusan skenario E2E tidak perlu mengulang formulir login berulang kali.
+- **`storageState`** menyimpan snapshot cookie sesi `HttpOnly` BFF dan preferensi non-rahasia di `localStorage` hasil login sekali saja agar ratusan skenario E2E tidak perlu mengulang formulir login berulang kali (jangan pernah menaruh JWT mentah di `localStorage`).
 
-### 2. Network Mocking (`route.fulfill`), Visual Snapshot & `@axe-core/playwright`
+### 2. Network Mocking (`route.fulfill` / HAR), Visual Snapshot & `@axe-core/playwright`
 
-Mengintersep endpoint API lewat `page.route('**/v1/bookings', ...)` menjamin data E2E selalu deterministik. Setelah halaman ter-render di browser nyata, `await expect(page).toHaveScreenshot(...)` membandingkan piksel tampilan, dan `new AxeBuilder({ page }).analyze()` memverifikasi aturan WCAG termasuk kontras warna nyata.
+Mengintersep endpoint API lewat `page.route('**/v1/bookings', ...)` menjamin data E2E selalu deterministik; untuk payload besar yang sudah direkam dari staging, Playwright juga menyediakan `page.routeFromHAR(...)`. Setelah halaman ter-render di browser nyata, `await expect(page).toHaveScreenshot(...)` membandingkan piksel tampilan (jalankan `pnpm exec playwright test --update-snapshots` pada run pertama untuk membentuk baseline), dan `new AxeBuilder({ page }).analyze()` memverifikasi aturan WCAG termasuk kontras warna nyata.
 
 ### 3. CI Bundle Budget Gate
 
-Skrip Node ringkas (`scripts/check-bundle-budget.mjs`) membaca seluruh berkas `.js` di `dist/assets/`, menghitung ukuran kompresi `gzip`, dan mengembalikan exit code `1` bila melewati ambang batas anggaran (misalnya `95 KB`).
+Skrip Node ringkas (`scripts/check-bundle-budget.mjs`) membaca seluruh berkas `.js` dan `.css` di `dist/assets/`, menghitung ukuran kompresi `gzip`, dan mengembalikan exit code `1` bila per-chunk JS (`95 KB`), total JS (`120 KB`), maupun total CSS (`25 KB`) melewati ambang batas anggaran. Untuk monorepo besar, pendekatan ini sering dipasangkan dengan tool seperti `size-limit` di CI.
 
 ### Legacy Bridge Note
 
@@ -107,7 +107,12 @@ test('check-in E2E dengan network route mock, visual snapshot, dan gate WCAG axe
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ items: [] }),
+      body: JSON.stringify({
+        items: [
+          { id: 'AR-101', customerName: 'Ayu Lestari', status: 'MENUNGGU' },
+          { id: 'AR-102', customerName: 'Budi Santoso', status: 'MENUNGGU' },
+        ],
+      }),
     }),
   );
 
@@ -197,13 +202,13 @@ Dalam pipeline rilis modern aplikasi SaaS seperti AntreRapi, Playwright bertinda
 
 Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 
-1. **[Dasar]** Implementasikan `checkBundleBudget` untuk mendeteksi chunk JS/CSS yang melebihi batas byte gzip CI (`solusi/latihan-1/`).
+1. **[Dasar]** Implementasikan `checkBundleBudget` untuk mendeteksi chunk JS/CSS yang melebihi batas byte gzip CI ([solusi/latihan-1/](solusi/latihan-1/README.md)).
    - *Kriteria selesai:* Mengembalikan `passed: false` disertai daftar nama berkas yang melanggar batas.
-2. **[Menengah]** Bangun `buildAuthStorageState` yang menghasilkan struktur JSON `storageState` Playwright aman tanpa rahasia di URL (`solusi/latihan-2/`).
+2. **[Menengah]** Bangun `buildAuthStorageState` yang menghasilkan struktur JSON `storageState` Playwright aman tanpa rahasia di URL ([solusi/latihan-2/](solusi/latihan-2/README.md)).
    - *Kriteria selesai:* Origin tidak valid ditolak (`toThrow()`) dan `localStorage` berisi sesi tenant + role.
-3. **[Menengah]** Implementasikan `createRouteMockRegistry` untuk memetakan pola URL ke respons deterministik `200`/`409` (`solusi/latihan-3/`).
+3. **[Menengah]** Implementasikan `createRouteMockRegistry` untuk memetakan pola URL ke respons deterministik `200`/`409` ([solusi/latihan-3/](solusi/latihan-3/README.md)).
    - *Kriteria selesai:* URL check-in `AR-102` mengembalikan status `409` sedangkan URL tak dikenal mengembalikan `null`.
-4. **[Tantangan]** Buat `summarizeAxeGate` yang hanya meloloskan pipeline bila nol pelanggaran `critical` maupun `serious` (`solusi/latihan-4/`).
+4. **[Tantangan]** Buat `summarizeAxeGate` yang hanya meloloskan pipeline bila nol pelanggaran `critical` maupun `serious` ([solusi/latihan-4/](solusi/latihan-4/README.md)).
    - *Kriteria selesai:* Pelanggaran `critical` mengembalikan `passed: false` beserta `blockingRuleIds`.
 
 ---

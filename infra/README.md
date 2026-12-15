@@ -41,8 +41,9 @@ docker compose --profile nextjs up -d --wait
 
 # Contoh: nyalakan OpenTelemetry + Grafana
 docker compose --profile observability up -d
+```
 
-Folder `keycloak/realms/` sengaja diawali kosong (hanya `.gitkeep`) sampai modul Auth di Bagian III ditulis.
+Folder `keycloak/realms/` menyertakan [`antrerapi-realm.json`](keycloak/realms/antrerapi-realm.json) untuk latihan lokal Modul 13+ (`owner@salon-melati.test`, `admin@salon-melati.test`, `staff@salon-melati.test`).
 
 ```powershell
 # Hentikan semua profile tanpa menghapus volume data

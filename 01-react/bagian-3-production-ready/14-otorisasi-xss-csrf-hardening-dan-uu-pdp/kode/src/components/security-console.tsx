@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import {
   type AuthSubject,
   canPerformAction,
+  getVisibleMenuItems,
   type SecurityAction,
   type TenantResource,
   type TenantRole,
@@ -26,6 +27,31 @@ function CanPerform({
   return canPerformAction(subject, action, resource) ? <>{children}</> : <>{fallback}</>;
 }
 
+function ProtectedBillingRoute({
+  subject,
+  resource,
+  children,
+}: {
+  subject: AuthSubject;
+  resource: TenantResource;
+  children: ReactNode;
+}) {
+  return (
+    <CanPerform
+      subject={subject}
+      action="MANAGE_BILLING"
+      resource={resource}
+      fallback={
+        <p role="status">
+          Akses route penagihan ditolak di UI (403) untuk role {subject.role}.
+        </p>
+      }
+    >
+      {children}
+    </CanPerform>
+  );
+}
+
 const SAMPLE_DIRTY_NOTE =
   '<p>Pelanggan sensitif <strong>alergi parfum</strong>.</p><img src=x onerror=alert(1)><script>alert(1)</script>';
 
@@ -40,6 +66,7 @@ export function SecurityConsole() {
     tenantSlug: 'salon-melati.antrerapi.test',
   };
 
+  const visibleMenu = getVisibleMenuItems(subject, resource);
   const cleanHtml = sanitizeCustomerNoteHtml(noteInput);
 
   return (
@@ -59,20 +86,25 @@ export function SecurityConsole() {
           </select>
         </div>
 
+        <nav aria-label="Menu konsol">
+          <ul className="toolbar" style={{ listStyle: 'none', padding: 0 }}>
+            {visibleMenu.map((item) => (
+              <li key={item.id}>
+                <span>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <p>
-          NIK: <strong data-testid="masked-nik">{maskNik('3171021508950001', role)}</strong> ·
+          NIK: <strong data-testid="masked-nik">{maskNik('3171000000000001', role)}</strong> ·
           Telepon: <strong data-testid="masked-phone">{maskPhone('081234568901', role)}</strong> ·
           Omzet: <strong data-testid="masked-balance">{maskBalance(12500000, role)}</strong>
         </p>
 
-        <CanPerform
-          subject={subject}
-          action="MANAGE_BILLING"
-          resource={resource}
-          fallback={<p role="status">Tombol penagihan disembunyikan untuk role {role}.</p>}
-        >
+        <ProtectedBillingRoute subject={subject} resource={resource}>
           <button type="button">Kelola Penagihan Outlet (Khusus OWNER)</button>
-        </CanPerform>
+        </ProtectedBillingRoute>
       </section>
 
       <section className="panel" aria-labelledby="xss-heading">

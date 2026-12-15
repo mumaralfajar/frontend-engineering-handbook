@@ -5,9 +5,11 @@ export function ErrorRetryPanel() {
   const [items, setItems] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  async function load() {
+  async function load(signal?: AbortSignal) {
     setError(null);
-    const res = await fetch('https://api.antrerapi.test/v1/slots');
+    const res = await fetch('https://api.antrerapi.test/v1/slots', {
+      ...(signal ? { signal } : {}),
+    });
     if (!res.ok) {
       setError(`Gagal memuat slot (HTTP ${res.status}).`);
       return;
@@ -17,7 +19,14 @@ export function ErrorRetryPanel() {
   }
 
   useEffect(() => {
-    void load();
+    const controller = new AbortController();
+    void load(controller.signal).catch((err: unknown) => {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+      setError('Gagal memuat slot.');
+    });
+    return () => controller.abort();
   }, []);
 
   return (

@@ -71,7 +71,11 @@ export function SessionConsole() {
   }
 
   async function handleLogout() {
-    await logoutSession({ tokenStore, queryClient });
+    await logoutSession({
+      tokenStore,
+      queryClient,
+      invalidateSession: authClient.invalidateSession,
+    });
     setResults([]);
     setStatusMessage('Token memori & cache TanStack Query dibersihkan.');
   }

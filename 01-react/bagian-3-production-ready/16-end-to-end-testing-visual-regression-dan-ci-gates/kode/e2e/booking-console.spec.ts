@@ -10,7 +10,12 @@ test('check-in E2E dengan network route mock, visual snapshot, dan gate WCAG axe
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ items: [] }),
+      body: JSON.stringify({
+        items: [
+          { id: 'AR-101', customerName: 'Ayu Lestari', status: 'MENUNGGU' },
+          { id: 'AR-102', customerName: 'Budi Santoso', status: 'MENUNGGU' },
+        ],
+      }),
     }),
   );
 

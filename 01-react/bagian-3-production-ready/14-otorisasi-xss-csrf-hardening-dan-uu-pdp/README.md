@@ -37,12 +37,12 @@ Aplikasi SaaS operasional sering mencampur batas UX dengan batas keamanan. Perta
 
 ### 1. RBAC + ABAC di UI vs Otorisasi Backend
 
-Pengecekan `canPerformAction(subject, action, resource)` di React bertujuan merapikan antarmuka—misalnya menyembunyikan tombol penagihan bagi `STAFF`. Namun, setiap pemeriksaan di browser dapat dilewati lewat DevTools; karena itu backend wajib selalu mengevaluasi ulang klaim JWT dan kepemilikan `tenantSlug` (`BR-01`).
+Pengecekan `canPerformAction(subject, action, resource)` dan `getVisibleMenuItems(subject, resource)` di React bertujuan merapikan UI—misalnya menyembunyikan menu maupun route penagihan bagi `STAFF`. Namun, setiap pemeriksaan di browser dapat dilewati lewat DevTools; karena itu backend wajib selalu mengevaluasi ulang klaim JWT dan kepemilikan `tenantSlug` (`BR-01`).
 
 ### 2. Sanitasi DOMPurify, CSP & Trusted Types
 
 - **DOMPurify** membersihkan payload berbahaya seperti `<script>` atau `<img src=x onerror=alert(1)>` sambil mempertahankan tag format aman (`<strong>`, `<p>`) melalui daftar putih (`ALLOWED_TAGS` & `ALLOWED_ATTR: []`).
-- **CSP Level 3 + Trusted Types** menjadi pertahanan berlapis di level browser dengan melarang eksekusi skrip inline tanpa `'nonce-...'`, menutup `object-src 'none'`, mencegah clickjacking via `frame-ancestors 'none'`, dan mewajibkan `require-trusted-types-for 'script'`.
+- **CSP Level 3 + Trusted Types** menjadi pertahanan berlapis di level browser dengan melarang eksekusi skrip inline tanpa `'nonce-...'`, menutup `object-src 'none'`, mencegah clickjacking via `frame-ancestors 'none'`, mengizinkan policy `trusted-types dompurify`, dan mewajibkan `require-trusted-types-for 'script'`.
 
 ### 3. Proteksi CSRF BFF & Privasi UU PDP (`BR-05`)
 
@@ -75,10 +75,12 @@ export function canPerformAction(
   action: SecurityAction,
   resource: TenantResource,
 ): boolean {
-  if (subject.tenantSlug !== resource.tenantSlug) {
+  const actorTenant = subject.tenantSlug.trim();
+  const targetTenant = resource.tenantSlug.trim();
+  if (!actorTenant || !targetTenant || actorTenant !== targetTenant) {
     return false;
   }
-  return ROLE_ACTIONS[subject.role].includes(action);
+  return ROLE_ACTIONS[subject.role]?.includes(action) ?? false;
 }
 ```
 
@@ -88,12 +90,26 @@ export function canPerformAction(
 // File: src/security/xss-sanitizer.ts
 import DOMPurify from 'dompurify';
 
+const SANITIZE_OPTIONS = {
+  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'li'],
+  ALLOWED_ATTR: [] as string[],
+};
+
 export function sanitizeCustomerNoteHtml(dirtyHtml: string): string {
-  return DOMPurify.sanitize(dirtyHtml, {
-    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'li'],
-    ALLOWED_ATTR: [],
-  });
+  return DOMPurify.sanitize(dirtyHtml, SANITIZE_OPTIONS);
 }
+
+export function sanitizeCustomerNoteForDom(dirtyHtml: string): string | TrustedHTML {
+  if (typeof globalThis.trustedTypes !== 'undefined') {
+    return DOMPurify.sanitize(dirtyHtml, {
+      ...SANITIZE_OPTIONS,
+      RETURN_TRUSTED_TYPE: true,
+    }) as unknown as TrustedHTML;
+  }
+  return DOMPurify.sanitize(dirtyHtml, SANITIZE_OPTIONS);
+}
+
+const NONCE_PATTERN = /^[A-Za-z0-9+/=_-]{8,}$/;
 
 export function buildStrictCspHeader({
   nonce,
@@ -102,13 +118,18 @@ export function buildStrictCspHeader({
   nonce: string;
   apiOrigin: string;
 }): string {
+  if (!NONCE_PATTERN.test(nonce)) {
+    throw new Error('Nonce CSP tidak valid (mencegah header injection).');
+  }
+  const normalizedOrigin = new URL(apiOrigin).origin;
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
-    `connect-src 'self' ${apiOrigin}`,
+    `connect-src 'self' ${normalizedOrigin}`,
     "object-src 'none'",
     "base-uri 'none'",
     "frame-ancestors 'none'",
+    "trusted-types dompurify",
     "require-trusted-types-for 'script'",
   ].join('; ');
 }
@@ -165,7 +186,7 @@ SEMUA LULUS (7/7 pemeriksaan Modul 14 React).
 ## Kesalahan umum (anti-pattern)
 
 > [!WARNING]
-> **Jebakan:** Menyensor XSS secara manual memakai regex seperti `.replace(/<script>/gi, '')` sangat mudah ditembus oleh payload `<img src=x onerror=alert(1)>`, variasi huruf besar-kecil, atau encoding HTML.
+> **Jebakan:** Menyensor XSS secara manual memakai regex seperti `.replace(/<script>/gi, '')` mudah ditembus oleh payload `<img src=x onerror=alert(1)>`, variasi huruf besar-kecil, atau encoding HTML.
 
 ### 1. Memakai `dangerouslySetInnerHTML` tanpa DOMPurify
 
@@ -177,7 +198,7 @@ SEMUA LULUS (7/7 pemeriksaan Modul 14 React).
 **Akibatnya:** Payload `<img src=x onerror=fetch(...)>` langsung mengeksekusi JavaScript berbahaya di browser operator. **Perbaikannya:**
 
 ```tsx
-// Kode benar: bersihkan dahulu memakai DOMPurify sebelum merender ke DOM
+// Kode benar: bersihkan dahulu memakai DOMPurify sebelum me-render ke DOM
 const cleanHtml = sanitizeCustomerNoteHtml(dirtyHtml);
 <div dangerouslySetInnerHTML={{ __html: cleanHtml }} />
 ```
@@ -208,14 +229,14 @@ Aplikasi kesehatan, klinik kecantikan, dan fintech di Indonesia tunduk pada **UU
 
 Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 
-1. **[Dasar]** Buat evaluator `canAccessBooking` yang menegakkan kecocokan tenant dan hierarki peran (`solusi/latihan-1/`).
+1. **[Dasar]** Buat evaluator `canAccessBooking` yang menegakkan kecocokan tenant dan hierarki peran ([solusi/latihan-1/](solusi/latihan-1/README.md)).
    - *Kriteria selesai:* `OWNER` dari tenant lain tetap ditolak (`false`), sedangkan `ADMIN` di tenant yang sama lulus untuk aksi `STAFF`.
-2. **[Menengah]** Bangun komponen `SafeRichNote` dengan `dompurify` untuk membersihkan HTML catatan pelanggan (`solusi/latihan-2/`).
+2. **[Menengah]** Bangun komponen `SafeRichNote` dengan `dompurify` untuk membersihkan HTML catatan pelanggan ([solusi/latihan-2/](solusi/latihan-2/README.md)).
    - *Kriteria selesai:* Tag `<script>` dan atribut `onerror` hilang di DOM, sementara tag `<strong>` tetap tampil.
-3. **[Menengah]** Implementasikan helper `buildCspDirective` dan `attachCsrfHeader` untuk mutasi BFF (`solusi/latihan-3/`).
+3. **[Menengah]** Implementasikan helper `buildCspDirective` dan `attachCsrfHeader` untuk mutasi BFF ([solusi/latihan-3/](solusi/latihan-3/README.md)).
    - *Kriteria selesai:* Header CSP memuat `'nonce-...'` dan `require-trusted-types-for 'script'`, serta `X-CSRF-Token` terpasang pada header.
-4. **[Tantangan]** Buat utilitas UU PDP `maskNik`, `maskPhone`, dan `redactPiiForLog` (`solusi/latihan-4/`).
-   - *Kriteria selesai:* NIK `3171021508950001` menjadi `3171********0001` dan log audit tidak memuat data mentah.
+4. **[Tantangan]** Buat utilitas UU PDP `maskNik`, `maskPhone`, dan `redactPiiForLog` ([solusi/latihan-4/](solusi/latihan-4/README.md)).
+   - *Kriteria selesai:* NIK `3171000000000001` menjadi `3171********0001` dan log audit tidak memuat data mentah.
 
 ---
 

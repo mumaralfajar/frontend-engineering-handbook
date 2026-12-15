@@ -30,7 +30,9 @@ describe('Modul 16 · E2E Gates, StorageState & Bundle Budget', () => {
       tenantSlug: 'salon-melati.antrerapi.test',
       role: 'OWNER',
     });
-    expect(state.origins[0]?.localStorage[0]?.name).toBe('antrerapi-e2e-session');
+    expect(state.cookies[0]?.name).toBe('antrerapi_bff_session');
+    expect(state.cookies[0]?.httpOnly).toBe(true);
+    expect(state.origins[0]?.localStorage[0]?.name).toBe('antrerapi-e2e-prefs');
 
     const gate = evaluateA11yGate([
       { id: 'color-contrast', impact: 'serious' },

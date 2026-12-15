@@ -31,14 +31,25 @@ export function buildPlaywrightStorageState({
   tenantSlug: string;
   role: 'OWNER' | 'ADMIN' | 'STAFF';
 }) {
+  const parsedOrigin = new URL(origin);
   return {
-    cookies: [],
+    cookies: [
+      {
+        name: 'antrerapi_bff_session',
+        value: 'e2e-session-placeholder',
+        domain: parsedOrigin.hostname,
+        path: '/',
+        httpOnly: true,
+        secure: parsedOrigin.protocol === 'https:',
+        sameSite: 'Lax' as const,
+      },
+    ],
     origins: [
       {
-        origin,
+        origin: parsedOrigin.origin,
         localStorage: [
           {
-            name: 'antrerapi-e2e-session',
+            name: 'antrerapi-e2e-prefs',
             value: JSON.stringify({ tenantSlug, role }),
           },
         ],

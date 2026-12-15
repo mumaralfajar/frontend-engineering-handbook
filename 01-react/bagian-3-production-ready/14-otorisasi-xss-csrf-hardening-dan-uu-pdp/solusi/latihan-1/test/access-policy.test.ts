@@ -21,5 +21,14 @@ describe('Latihan 1 · canAccessBooking', () => {
         requiredRole: 'STAFF',
       }),
     ).toBe(true);
+
+    expect(
+      canAccessBooking({
+        actorRole: 'OWNER',
+        actorTenant: '',
+        bookingTenant: '',
+        requiredRole: 'STAFF',
+      }),
+    ).toBe(false);
   });
 });

@@ -18,8 +18,10 @@ export function canAccessBooking({
   bookingTenant: string;
   requiredRole: Role;
 }): boolean {
-  if (actorTenant !== bookingTenant) {
+  const cleanActor = actorTenant.trim();
+  const cleanBooking = bookingTenant.trim();
+  if (!cleanActor || !cleanBooking || cleanActor !== cleanBooking) {
     return false;
   }
-  return LEVEL[actorRole] >= LEVEL[requiredRole];
+  return (LEVEL[actorRole] ?? 0) >= (LEVEL[requiredRole] ?? Number.POSITIVE_INFINITY);
 }

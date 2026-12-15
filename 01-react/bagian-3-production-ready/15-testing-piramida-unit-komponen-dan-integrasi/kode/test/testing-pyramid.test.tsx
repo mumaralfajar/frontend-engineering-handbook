@@ -35,6 +35,7 @@ describe('Modul 15 · Testing Piramida (Unit, Hook, Integrasi MSW 3 & A11y)', ()
   it('unit: menghitung total integer IDR dengan diskon dan menolak nilai tidak valid', () => {
     expect(calculateServiceTotal(120000, [35000], 10)).toBe(139500);
     expect(() => calculateServiceTotal(120.5, [])).toThrow();
+    expect(() => calculateServiceTotal(120000, [], Number.NaN)).toThrow();
   });
 
   it('hook: menguji useBookingFilter dengan renderHook untuk filter & reset', () => {

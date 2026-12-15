@@ -41,7 +41,7 @@ sequenceDiagram
 
 ### Masalah yang diselesaikan
 
-Ada dua celah umum pada aplikasi SPA React yang terhubung ke Identity Provider seperti Keycloak. Pertama, penggunaan `localStorage` atau *Implicit Flow* (`response_type=token`) mengekspos token berumur panjang di URL fragment maupun penyimpanan yang dapat dibaca JavaScript. Kedua, rotasi refresh token di server OAuth modern langsung mencabut refresh token apabila dua request paralel mencoba menukar refresh token yang sama pada waktu bersamaan.
+Ada dua celah umum pada aplikasi SPA React yang terhubung ke Identity Provider seperti Keycloak. Pertama, penggunaan `localStorage` atau Implicit Flow (`response_type=token`) mengekspos token berumur panjang di URL fragment maupun penyimpanan yang dapat dibaca JavaScript. Kedua, rotasi refresh token di server OAuth modern langsung mencabut refresh token apabila dua request paralel mencoba menukar refresh token yang sama pada waktu bersamaan.
 
 ### 1. OAuth 2.0 Authorization Code + PKCE (`S256`)
 
@@ -58,7 +58,7 @@ Dengan menyimpan satu referensi `inFlightRefresh: Promise<string> | null` di clo
 
 ### Legacy Bridge Note
 
-Codebase React lama (2017–2021) sering memakai *Implicit Flow* atau menyimpan JWT langsung di `localStorage`:
+Codebase React lama (2017–2021) sering memakai Implicit Flow atau menyimpan JWT langsung di `localStorage`:
 
 ```typescript
 // Pseudo-code, tidak untuk dijalankan
@@ -98,21 +98,36 @@ export async function deriveCodeChallengeS256(codeVerifier: string): Promise<str
 // File: src/auth/session-client.ts
 // ...
   let inFlightRefresh: Promise<string> | null = null;
+  let sessionEpoch = 0;
+
+  function invalidateSession(): void {
+    sessionEpoch += 1;
+    inFlightRefresh = null;
+    tokenStore.clear();
+  }
 
   function runSingleFlightRefresh(): Promise<string> {
     if (!inFlightRefresh) {
+      const startEpoch = sessionEpoch;
       inFlightRefresh = refreshSession()
         .then((nextToken) => {
+          if (sessionEpoch !== startEpoch) {
+            throw new Error('Sesi telah diakhiri sebelum refresh selesai.');
+          }
           tokenStore.setAccessToken(nextToken);
           return nextToken;
         })
         .catch((err: unknown) => {
-          tokenStore.clear();
-          onSessionExpired?.();
+          if (sessionEpoch === startEpoch) {
+            tokenStore.clear();
+            onSessionExpired?.();
+          }
           throw err;
         })
         .finally(() => {
-          inFlightRefresh = null;
+          if (sessionEpoch === startEpoch) {
+            inFlightRefresh = null;
+          }
         });
     }
     return inFlightRefresh;
@@ -149,7 +164,7 @@ SEMUA LULUS (7/7 pemeriksaan Modul 13 React).
 ## Kesalahan umum (anti-pattern)
 
 > [!WARNING]
-> **Jebakan:** Memanggil `POST /token/refresh` langsung di setiap interceptor `401` tanpa Single-Flight lock memicu *refresh token reuse detection* di Keycloak sehingga seluruh sesi pengguna langsung dicabut.
+> **Jebakan:** Memanggil `POST /token/refresh` langsung di setiap interceptor `401` tanpa Single-Flight lock memicu refresh token reuse detection di Keycloak sehingga seluruh sesi pengguna langsung dicabut.
 
 ### 1. Menyimpan JWT di `localStorage`
 
@@ -193,13 +208,13 @@ Konsol SaaS B2B seperti AntreRapi membuka banyak widget paralel saat dashboard d
 
 Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 
-1. **[Dasar]** Buat fungsi `deriveS256Challenge` berformat base64url RFC 7636 dan `verifyOAuthState` (`solusi/latihan-1/`).
+1. **[Dasar]** Buat fungsi `deriveS256Challenge` ber-format base64url RFC 7636 dan `verifyOAuthState` ([solusi/latihan-1/](solusi/latihan-1/README.md)).
    - *Kriteria selesai:* Verifier RFC 7636 menghasilkan challenge sepanjang 43 karakter dan mismatch `state` mengembalikan `false`.
-2. **[Menengah]** Implementasikan `createSingleFlightRefresher` generik agar 5 panggilan paralel hanya menjalankan `refreshFn` 1 kali (`solusi/latihan-2/`).
+2. **[Menengah]** Implementasikan `createSingleFlightRefresher` generik agar 5 panggilan paralel hanya menjalankan `refreshFn` 1 kali ([solusi/latihan-2/](solusi/latihan-2/README.md)).
    - *Kriteria selesai:* `calls === 1` saat batch pertama 5 panggilan paralel, dan `calls === 2` pada pemanggilan berikutnya setelah selesai.
-3. **[Menengah]** Bangun `createTokenVault` in-memory dengan clock-skew buffer 30 detik yang tidak menyentuh `localStorage` (`solusi/latihan-3/`).
+3. **[Menengah]** Bangun `createTokenVault` in-memory dengan clock-skew buffer 30 detik yang tidak menyentuh `localStorage` ([solusi/latihan-3/](solusi/latihan-3/README.md)).
    - *Kriteria selesai:* Token dianggap kedaluwarsa 30 detik sebelum `expiresAtMs` dan `localStorage.length === 0`.
-4. **[Tantangan]** Bangun komponen `SessionGate` yang otomatis me-retry request `401` lewat MSW 3 dan menampilkan alert login ulang bila refresh gagal (`solusi/latihan-4/`).
+4. **[Tantangan]** Bangun komponen `SessionGate` yang otomatis me-retry request `401` lewat MSW 3 dan menampilkan alert login ulang bila refresh gagal ([solusi/latihan-4/](solusi/latihan-4/README.md)).
    - *Kriteria selesai:* Request awal `401` pulih otomatis menampilkan nama pengguna, lalu menampilkan `role="alert"` saat refresh `401`.
 
 ---

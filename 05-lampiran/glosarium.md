@@ -185,13 +185,13 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Layout / Reflow](#layout-reflow), [Composite](#composite)
 
+<a id="cva"></a>**Class Variance Authority (`cva`)** — Library ringan untuk mendefinisikan varian komponen UI terketik TypeScript (`variant`, `size`, `defaultVariants`) yang menghasilkan string class Tailwind secara deklaratif dan dipadukan dengan `tailwind-merge`.
+
+- Lihat juga: [Tailwind CSS](#tailwind-css), [Headless UI](#headless-ui)
+
 <a id="csp"></a>**CSP** (Content Security Policy) — Header keamanan HTTP yang membatasi sumber script, style, base URI, dan frame yang diizinkan berjalan di browser untuk memitigasi XSS.
 
 - Lihat juga: [Trusted Types](#trusted-types), [XSS](#xss)
-
-<a id="css-in-js"></a>**CSS-in-JS** — Pendekatan styling (seperti `styled-components` atau Emotion) yang menulis CSS di dalam kode JavaScript dan sering menyuntikkan tag `<style>` saat runtime, sehingga menambah ukuran bundle dan overhead render dibanding utilitas build-time seperti Tailwind CSS 4.
-
-- Lihat juga: [Tailwind CSS](#tailwind-css), [Design tokens](#design-tokens)
 
 <a id="csr"></a>**CSR** (Client-Side Rendering) — Pola rendering di mana server mengirim shell HTML minimal dan seluruh UI dibangun oleh JavaScript di browser (pola bawaan React + Vite SPA).
 
@@ -207,13 +207,13 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Flexbox](#flexbox), [Subgrid](#subgrid)
 
+<a id="css-in-js"></a>**CSS-in-JS** — Pendekatan styling (seperti `styled-components` atau Emotion) yang menulis CSS di dalam kode JavaScript dan sering menyuntikkan tag `<style>` saat runtime, sehingga menambah ukuran bundle dan overhead render dibanding utilitas build-time seperti Tailwind CSS 4.
+
+- Lihat juga: [Tailwind CSS](#tailwind-css), [Design tokens](#design-tokens)
+
 <a id="cursor-pagination"></a>**Cursor pagination** — Teknik paginasi berbasis penanda buram (`base64url` dari ID atau pasangan waktu+ID item terakhir) sehingga sisipan baris baru di awal daftar tidak pernah menggeser atau menduplikasi item pada halaman berikutnya.
 
 - Lihat juga: [Idempotency key](#idempotency-key), [ACL](#acl)
-
-<a id="cva"></a>**Class Variance Authority (`cva`)** — Library ringan untuk mendefinisikan varian komponen UI terketik TypeScript (`variant`, `size`, `defaultVariants`) yang menghasilkan string class Tailwind secara deklaratif dan dipadukan dengan `tailwind-merge`.
-
-- Lihat juga: [Tailwind CSS](#tailwind-css), [Headless UI](#headless-ui)
 
 ---
 
@@ -248,13 +248,13 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Layout / Reflow](#layout-reflow)
 
+<a id="dompurify"></a>**DOMPurify** — Library sanitasi HTML standar industri berbasis parser DOM browser untuk menghapus tag maupun atribut berbahaya (`<script>`, `onerror=`, URL `javascript:`) sebelum HTML eksternal disisipkan via `dangerouslySetInnerHTML`.
+
+- Lihat juga: [XSS](#xss), [CSP](#csp), [Trusted Types](#trusted-types)
+
 <a id="dom-sanitizer"></a>**DomSanitizer** — Layanan keamanan bawaan Angular yang membersihkan HTML atau URL berpotensi berbahaya sebelum di-render di DOM.
 
 - Lihat juga: [XSS](#xss), [Trusted Types](#trusted-types)
-
-<a id="dompurify"></a>**DOMPurify** — Library sanitasi HTML standar industri berbasis parser DOM browser untuk menghapus tag maupun atribut berbahaya (`<script>`, `onerror=`, URL `javascript:`) sebelum HTML eksternal disisipkan via `dangerouslySetInnerHTML`.
-
-- Lihat juga: [XSS](#xss), [CSP](#csp)
 
 ---
 
@@ -363,10 +363,6 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Mapped type](#mapped-type), [Utility type](#utility-types)
 
-<a id="git-rebase"></a>**Git rebase** — Perintah Git yang memindahkan pangkal commit branch lokal ke ujung terbaru branch target agar riwayat PR bersih linear; dilarang dijalankan pada branch bersama yang sudah dipakai rekan tim.
-
-- Lihat juga: [Conventional Commits](#conventional-commits)
-
 <a id="gitattributes"></a>**Gitattributes** (`.gitattributes`) — Berkas konfigurasi repository Git untuk menstandarkan akhir baris teks (`* text=auto eol=lf` dan `*.ps1 text eol=crlf` di Windows) serta menandai berkas biner terlepas dari pengaturan lokal `core.autocrlf`.
 
 - Lihat juga: [Gitignore](#gitignore)
@@ -374,6 +370,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="gitignore"></a>**Gitignore** (`.gitignore`) — Daftar pola berkas dan direktori yang tidak dilacak Git (`node_modules/`, `dist/`, `.next/`, `.env`, `.env.local`), dengan aturan negasi eksplisit `!.env.example` agar template konfigurasi tetap dibagikan.
 
 - Lihat juga: [Gitattributes](#gitattributes)
+
+<a id="git-rebase"></a>**Git rebase** — Perintah Git yang memindahkan pangkal commit branch lokal ke ujung terbaru branch target agar riwayat PR bersih linear; dilarang dijalankan pada branch bersama yang sudah dipakai rekan tim.
+
+- Lihat juga: [Conventional Commits](#conventional-commits)
 
 ---
 
@@ -703,10 +703,6 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [CORS](#cors)
 
-<a id="staletime-gctime"></a>**`staleTime` & `gcTime`** — Dua konfigurasi cache utama TanStack Query 5: `staleTime` menentukan durasi data dianggap segar tanpa background refetch, sedangkan `gcTime` menentukan berapa lama cache yang tidak lagi dipakai oleh komponen tetap disimpan di memori sebelum dibersihkan.
-
-- Lihat juga: [TanStack Query](#tanstack-query), [Query key factory](#query-key-factory)
-
 <a id="samesite-cookie"></a>**SameSite cookie** — Atribut cookie (`Strict`, `Lax`, atau `None; Secure`) yang mengatur apakah browser melampirkan cookie sesi pada permintaan lintas situs guna meredam serangan [CSRF](#csrf).
 
 - Lihat juga: [CSRF](#csrf), [HttpOnly cookie](#httponly-cookie)
@@ -778,6 +774,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Closure](#closure)
 
+<a id="staletime-gctime"></a>**`staleTime` & `gcTime`** — Dua konfigurasi cache utama TanStack Query 5: `staleTime` menentukan durasi data dianggap segar tanpa background refetch, sedangkan `gcTime` menentukan berapa lama cache yang tidak lagi dipakai oleh komponen tetap disimpan di memori sebelum dibersihkan.
+
+- Lihat juga: [TanStack Query](#tanstack-query), [Query key factory](#query-key-factory)
+
 <a id="standalone-component"></a>**Standalone component** — Arsitektur komponen Angular modern (aktif secara default sejak v19+) yang mendeklarasikan dependensi template-nya langsung pada properti `imports` tanpa membutuhkan `NgModule`.
 
 <a id="strangler-fig"></a>**Strangler Fig pattern** — Strategi migrasi aplikasi web legacy secara bertahap rute demi rute di balik reverse proxy (seperti `proxy.ts`, Next.js `rewrites`, atau Nginx) tanpa menghentikan operasional sistem.
@@ -846,7 +846,7 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="trusted-types"></a>**Trusted Types** — Kebijakan keamanan browser melalui header CSP (`require-trusted-types-for 'script'`) yang memblokir penyisipan string HTML mentah berbahaya ke DOM sink seperti `innerHTML`.
 
-- Lihat juga: [CSP](#csp), [XSS](#xss), [DomSanitizer](#dom-sanitizer)
+- Lihat juga: [CSP](#csp), [XSS](#xss), [DOMPurify](#dompurify), [DomSanitizer](#dom-sanitizer)
 
 <a id="ttfb"></a>**TTFB** (Time to First Byte) — Waktu antara browser mengirim permintaan HTTP hingga menerima byte pertama respons HTML atau API dari server maupun CDN.
 
@@ -924,15 +924,15 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Playwright](#playwright), [Page Object Model (POM)](#page-object-model)
 
+<a id="websocket"></a>**WebSocket** — Protokol komunikasi dua arah (full-duplex) persisten di atas satu koneksi TCP/TLS untuk pembaruan real-time berfrekuensi tinggi.
+
+- Lihat juga: [SSE](#sse), [Backpressure](#backpressure)
+
 <a id="web-storage"></a>**Web Storage** (`localStorage` / `sessionStorage`) — API penyimpanan key-value sinkron di browser (±5–10 MB per origin); cocok untuk preferensi UI ringan yang dibungkus parser berversi, namun dilarang untuk token autentikasi karena dapat dibaca script XSS.
 
 - Lihat juga: [IndexedDB](#indexeddb), [HttpOnly cookie](#httponly-cookie), [XSS](#xss)
 
 <a id="web-worker"></a>**Web Worker** — Thread JavaScript latar belakang browser untuk menjalankan komputasi berat (seperti ekspor CSV ribuan baris atau filter lokal kompleks) tanpa memblokir main thread UI.
-
-<a id="websocket"></a>**WebSocket** — Protokol komunikasi dua arah (full-duplex) persisten di atas satu koneksi TCP/TLS untuk pembaruan real-time berfrekuensi tinggi.
-
-- Lihat juga: [SSE](#sse), [Backpressure](#backpressure)
 
 ---
 

@@ -4,12 +4,14 @@ import { maskNik, maskPhone, redactPiiForLog } from '../src/pdp-masking.ts';
 
 describe('Latihan 4 · UU PDP Masking', () => {
   it('me-mask NIK, telepon, dan menyensor log audit', () => {
-    expect(maskNik('3171021508950001')).toBe('3171********0001');
+    expect(maskNik('3171000000000001')).toBe('3171********0001');
+    expect(maskNik('31710001')).toBe('****');
     expect(maskPhone('081234568901')).toBe('0812-****-8901');
+    expect(maskPhone('08125678')).toBe('****');
     expect(
       redactPiiForLog({
         event: 'checkin',
-        nik: '3171021508950001',
+        nik: '3171000000000001',
         phone: '081234568901',
       }),
     ).toEqual({

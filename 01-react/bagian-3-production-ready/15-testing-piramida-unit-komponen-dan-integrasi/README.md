@@ -77,7 +77,7 @@ export function calculateServiceTotal(
   if (!Number.isInteger(baseRupiah) || baseRupiah < 0) {
     throw new Error('Tarif dasar wajib integer IDR >= 0.');
   }
-  if (discountPercent < 0 || discountPercent > 100) {
+  if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) {
     throw new Error('Diskon harus antara 0% sampai 100%.');
   }
 
@@ -94,7 +94,9 @@ export function calculateServiceTotal(
 }
 ```
 
-### Langkah 2 · Override Error 500 Sekali Jalan di MSW 3 & `axe-core`
+### Langkah 2 · Custom Hook (`renderHook`), MSW 3 (`server.use`) & `axe-core`
+
+Pada Vitest 5 + React 19, kita memanggil `axe-core` (`axe.run(container)`) secara langsung melalui helper ringan agar tidak bergantung pada matcher pihak ketiga lama seperti `vitest-axe` yang sering tertinggal kompatibilitas peer dependency-nya:
 
 ```typescript
 // File: test/a11y-helper.ts
@@ -108,6 +110,35 @@ export async function runAxeCheck(container: HTMLElement) {
   });
   return results.violations;
 }
+```
+
+Kemudian di `test/testing-pyramid.test.tsx`, kita menguji custom hook memakai `renderHook` dan menyuntikkan error `500` sekali jalan menggunakan `server.use(..., { once: true })`:
+
+```tsx
+// File: test/testing-pyramid.test.tsx
+// ...
+  it('integrasi error 500: memulihkan daftar saat endpoint /queue awalnya gagal 500', async () => {
+    server.use(
+      http.get(
+        `${API_BASE_URL}/queue`,
+        () => HttpResponse.json({ detail: 'Server sedang gangguan (500).' }, { status: 500 }),
+        { once: true },
+      ),
+    );
+
+    const user = userEvent.setup();
+    const client = createTestClient();
+
+    render(
+      <QueryClientProvider client={client}>
+        <QueuePanel />
+      </QueryClientProvider>,
+    );
+
+    expect((await screen.findByRole('alert')).textContent).toContain('500');
+    await user.click(screen.getByRole('button', { name: 'Coba lagi' }));
+    expect(await screen.findByText(/Ayu Lestari/)).toBeTruthy();
+  });
 ```
 
 ### Menjalankan dan menguji proyek pendamping
@@ -186,13 +217,13 @@ Tim engineering produk SaaS berkecepatan tinggi menjaga suite Vitest berjalan di
 
 Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`:
 
-1. **[Dasar]** Bangun dan uji fungsi `calculateDiscountedTotal` (`BR-02`) dengan batas diskon `0%`, `10%`, `100%`, serta penolakan desimal (`solusi/latihan-1/`).
+1. **[Dasar]** Bangun dan uji fungsi `calculateDiscountedTotal` (`BR-02`) dengan batas diskon `0%`, `10%`, `100%`, serta penolakan desimal ([solusi/latihan-1/](solusi/latihan-1/README.md)).
    - *Kriteria selesai:* Semua kasus batas dan `expect(...).toThrow()` lulus `pnpm test`.
-2. **[Menengah]** Uji custom hook `useQueuePagination` menggunakan `renderHook` untuk batas halaman `1..totalPages` dan `reset` (`solusi/latihan-2/`).
+2. **[Menengah]** Uji custom hook `useQueuePagination` menggunakan `renderHook` untuk batas halaman `1..totalPages` dan `reset` ([solusi/latihan-2/](solusi/latihan-2/README.md)).
    - *Kriteria selesai:* `prevPage()` tidak turun di bawah `1`, `nextPage()` berhenti di `totalPages`, dan `reset()` kembali ke `1`.
-3. **[Menengah]** Buat komponen `ErrorRetryPanel` dan uji pemulihan error `500` memakai `server.use(..., { once: true })` di MSW 3 (`solusi/latihan-3/`).
+3. **[Menengah]** Buat komponen `ErrorRetryPanel` dan uji pemulihan error `500` memakai `server.use(..., { once: true })` di MSW 3 ([solusi/latihan-3/](solusi/latihan-3/README.md)).
    - *Kriteria selesai:* Alert `HTTP 500` muncul lalu hilang tergantikan daftar slot setelah klik **Muat ulang**.
-4. **[Tantangan]** Audit komponen `AccessibleBookingForm` vs `BrokenBookingForm` memakai `axe-core` di `jsdom` (`solusi/latihan-4/`).
+4. **[Tantangan]** Audit komponen `AccessibleBookingForm` vs `BrokenBookingForm` memakai `axe-core` di `jsdom` ([solusi/latihan-4/](solusi/latihan-4/README.md)).
    - *Kriteria selesai:* Form berlabel mencatat `0` pelanggaran sementara form tanpa label menghasilkan pelanggaran `> 0`.
 
 ---

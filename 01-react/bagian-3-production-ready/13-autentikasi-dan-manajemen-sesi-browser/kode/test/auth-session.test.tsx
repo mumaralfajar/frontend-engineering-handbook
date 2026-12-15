@@ -110,4 +110,54 @@ describe('Modul 13 · Autentikasi OIDC PKCE & Single-Flight Refresh', () => {
     await logoutSession({ tokenStore: store, queryClient });
     expect(store.getAccessToken()).toBeNull();
   });
+
+  it('tidak menghidupkan kembali token jika logout terjadi saat refresh masih pending', async () => {
+    let resolveRefresh!: (token: string) => void;
+    const tokenStore = createInMemoryTokenStore('expired-token');
+    const queryClient = new QueryClient();
+    const client = createAuthFetchClient({
+      tokenStore,
+      refreshSession: () =>
+        new Promise<string>((resolve) => {
+          resolveRefresh = resolve;
+        }),
+    });
+
+    const pendingRefresh = client.runSingleFlightRefresh();
+    await logoutSession({
+      tokenStore,
+      queryClient,
+      invalidateSession: client.invalidateSession,
+    });
+    resolveRefresh('late-fresh-token');
+
+    await expect(pendingRefresh).rejects.toThrow(/diakhiri/);
+    expect(tokenStore.getAccessToken()).toBeNull();
+  });
+
+  it('memakai token terbaru tanpa refresh ganda bila token sudah dirotasi request sebelumnya', async () => {
+    const tokenStore = createInMemoryTokenStore('expired-token');
+    const client = createAuthFetchClient({
+      tokenStore,
+      refreshSession: refreshViaBffCookie,
+    });
+
+    const first = await client.authorizedFetch(`${API_BASE_URL}/bookings/AR-101`);
+    expect(first.status).toBe(200);
+    expect(getRefreshCallCount()).toBe(1);
+
+    // Simulasikan pemanggil lain yang masih memegang token lama di memori sebelum rotasi
+    const staleStore = createInMemoryTokenStore('expired-token');
+    const staleClient = createAuthFetchClient({
+      tokenStore: staleStore,
+      refreshSession: async () => {
+        staleStore.setAccessToken('fresh-token-v1');
+        return 'fresh-token-v1';
+      },
+    });
+    staleStore.setAccessToken('fresh-token-v1');
+    const second = await staleClient.authorizedFetch(`${API_BASE_URL}/bookings/AR-102`);
+    expect(second.status).toBe(200);
+    expect(getRefreshCallCount()).toBe(1);
+  });
 });

@@ -8,5 +8,6 @@ describe('Latihan 1 · calculateDiscountedTotal', () => {
     expect(calculateDiscountedTotal(150000, 0)).toBe(150000);
     expect(calculateDiscountedTotal(150000, 100)).toBe(0);
     expect(() => calculateDiscountedTotal(150.5, 10)).toThrow();
+    expect(() => calculateDiscountedTotal(150000, Number.NaN)).toThrow();
   });
 });

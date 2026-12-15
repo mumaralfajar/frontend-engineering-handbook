@@ -34,21 +34,36 @@ export function createAuthFetchClient({
   onSessionExpired?: () => void;
 }) {
   let inFlightRefresh: Promise<string> | null = null;
+  let sessionEpoch = 0;
+
+  function invalidateSession(): void {
+    sessionEpoch += 1;
+    inFlightRefresh = null;
+    tokenStore.clear();
+  }
 
   function runSingleFlightRefresh(): Promise<string> {
     if (!inFlightRefresh) {
+      const startEpoch = sessionEpoch;
       inFlightRefresh = refreshSession()
         .then((nextToken) => {
+          if (sessionEpoch !== startEpoch) {
+            throw new Error('Sesi telah diakhiri sebelum refresh selesai.');
+          }
           tokenStore.setAccessToken(nextToken);
           return nextToken;
         })
         .catch((err: unknown) => {
-          tokenStore.clear();
-          onSessionExpired?.();
+          if (sessionEpoch === startEpoch) {
+            tokenStore.clear();
+            onSessionExpired?.();
+          }
           throw err;
         })
         .finally(() => {
-          inFlightRefresh = null;
+          if (sessionEpoch === startEpoch) {
+            inFlightRefresh = null;
+          }
         });
     }
     return inFlightRefresh;
@@ -67,16 +82,26 @@ export function createAuthFetchClient({
       });
     };
 
-    const initialResponse = await sendWithToken(tokenStore.getAccessToken());
+    const sentToken = tokenStore.getAccessToken();
+    const initialResponse = await sendWithToken(sentToken);
     if (initialResponse.status !== 401) {
       return initialResponse;
     }
 
-    const refreshedToken = await runSingleFlightRefresh();
-    return sendWithToken(refreshedToken);
+    // Jika request lain sudah memperbarui token selama request ini masih di jaringan, pakai token baru tanpa refresh ganda.
+    const latestToken = tokenStore.getAccessToken();
+    const nextToken =
+      latestToken && latestToken !== sentToken ? latestToken : await runSingleFlightRefresh();
+
+    const retryResponse = await sendWithToken(nextToken);
+    if (retryResponse.status === 401) {
+      tokenStore.clear();
+      onSessionExpired?.();
+    }
+    return retryResponse;
   }
 
-  return { authorizedFetch, runSingleFlightRefresh };
+  return { authorizedFetch, runSingleFlightRefresh, invalidateSession };
 }
 
 export async function refreshViaBffCookie(): Promise<string> {
@@ -94,11 +119,17 @@ export async function refreshViaBffCookie(): Promise<string> {
 export async function logoutSession({
   tokenStore,
   queryClient,
+  invalidateSession,
 }: {
   tokenStore: InMemoryTokenStore;
   queryClient: QueryClient;
+  invalidateSession?: () => void;
 }): Promise<void> {
-  tokenStore.clear();
+  if (invalidateSession) {
+    invalidateSession();
+  } else {
+    tokenStore.clear();
+  }
   queryClient.clear();
   try {
     await fetch(`${AUTH_BASE_URL}/logout`, {

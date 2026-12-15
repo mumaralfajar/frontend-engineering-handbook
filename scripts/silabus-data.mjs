@@ -676,7 +676,7 @@ export const modules = [
       [R]: [
         'Vitest 5 + React Testing Library + user-event: query berbasis aksesibilitas (getByRole/getByLabelText)',
         'Integrasi jaringan nyata di test menggunakan MSW 3 (server.use untuk skenario error 4xx/5xx)',
-        'Menguji custom hooks (renderHook), TanStack Query cache, serta pengecekan aksesibilitas vitest-axe',
+        'Menguji custom hooks (renderHook), TanStack Query cache, serta pengecekan aksesibilitas axe-core',
         'Legacy Bridge: migrasi Jest + Enzyme shallow rendering ke Vitest + Testing Library',
       ],
       [N]: [
@@ -703,7 +703,7 @@ export const modules = [
       [R]: [
         'Playwright 1.66: Page Object Model, reusable auth storageState, dan web-first assertions bebas sleep',
         'Network mocking deterministik di Playwright (route.fulfill / HAR) + visual snapshot regression',
-        'Accessibility E2E gate (@axe-core/playwright) dan bundle size budget di CI (size-limit)',
+        'Accessibility E2E gate (@axe-core/playwright) dan bundle size budget di CI (skrip Node / size-limit)',
         'Legacy Bridge: migrasi suite Cypress/Selenium lambat dan flaky ke Playwright paralel',
       ],
       [N]: [

@@ -20,10 +20,17 @@
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:5173/*"],
-      "webOrigins": ["http://localhost:5173"],
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*##http://127.0.0.1:5173/*"
       }
     }
   ],
@@ -31,6 +38,8 @@
     {
       "username": "owner@salon-melati.test",
       "email": "owner@salon-melati.test",
+      "firstName": "Pemilik",
+      "lastName": "Salon Melati",
       "enabled": true,
       "emailVerified": true,
       "credentials": [
@@ -39,8 +48,22 @@
       "realmRoles": ["OWNER"]
     },
     {
+      "username": "admin@salon-melati.test",
+      "email": "admin@salon-melati.test",
+      "firstName": "Admin",
+      "lastName": "Salon Melati",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "local-dev-admin-only", "temporary": false }
+      ],
+      "realmRoles": ["ADMIN"]
+    },
+    {
       "username": "staff@salon-melati.test",
       "email": "staff@salon-melati.test",
+      "firstName": "Staf",
+      "lastName": "Salon Melati",
       "enabled": true,
       "emailVerified": true,
       "credentials": [

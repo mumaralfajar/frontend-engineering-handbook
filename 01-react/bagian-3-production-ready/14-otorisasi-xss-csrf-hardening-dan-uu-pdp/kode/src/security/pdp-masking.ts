@@ -6,7 +6,7 @@ export function maskNik(rawNik: string, role: TenantRole = 'STAFF'): string {
     return rawNik;
   }
   const digits = rawNik.replace(/\D/g, '');
-  if (digits.length < 8) {
+  if (digits.length < 12) {
     return '****';
   }
   return `${digits.slice(0, 4)}${'*'.repeat(digits.length - 8)}${digits.slice(-4)}`;
@@ -17,7 +17,7 @@ export function maskPhone(rawPhone: string, role: TenantRole = 'STAFF'): string 
     return rawPhone;
   }
   const digits = rawPhone.replace(/\D/g, '');
-  if (digits.length < 8) {
+  if (digits.length < 10) {
     return '****';
   }
   return `${digits.slice(0, 4)}-****-${digits.slice(-4)}`;

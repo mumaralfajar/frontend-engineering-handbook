@@ -33,8 +33,10 @@ Atau jalankan seluruh pemeriksaan modul sekaligus:
 pwsh -NoProfile -File .\uji.ps1
 ```
 
+> **Catatan:** Endpoint `https://auth.antrerapi.test` dan `https://api.antrerapi.test` diintersep oleh `msw/node` saat `pnpm test`. Untuk eksperimen login OIDC PKCE nyata secara opsional, nyalakan Keycloak lokal di `infra/` (`docker compose --profile auth up -d --wait`) dan impor [`antrerapi-realm.json`](../../../../infra/keycloak/realms/antrerapi-realm.json).
+
 ## Hasil yang diharapkan
 
 - `pnpm run typecheck` dan `pnpm run build` selesai dengan exit code 0.
-- `pnpm test` lulus 3/3 test pada `test/auth-session.test.tsx`.
+- `pnpm test` lulus 5/5 test pada `test/auth-session.test.tsx`.
 - `pwsh -NoProfile -File .\uji.ps1` menampilkan `SEMUA LULUS (7/7 pemeriksaan Modul 13 React).`.

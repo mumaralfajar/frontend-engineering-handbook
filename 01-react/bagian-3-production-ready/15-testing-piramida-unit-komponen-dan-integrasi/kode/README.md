@@ -35,6 +35,8 @@ Atau jalankan seluruh pemeriksaan modul sekaligus:
 pwsh -NoProfile -File .\uji.ps1
 ```
 
+> **Catatan:** Endpoint `https://api.antrerapi.test` diintersep oleh `msw/node` selama eksekusi `pnpm test`, sehingga mode dev browser tanpa backend memerlukan MSW browser worker opsional atau API lokal.
+
 ## Hasil yang diharapkan
 
 - `pnpm run typecheck` dan `pnpm run build` selesai dengan exit code 0.

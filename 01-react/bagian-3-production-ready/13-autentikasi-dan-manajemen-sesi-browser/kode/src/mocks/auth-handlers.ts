@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { API_BASE_URL, AUTH_BASE_URL } from '../auth/session-client.ts';
 
 let refreshCallCount = 0;
+let activeToken: string | null = null;
 
 export function getRefreshCallCount(): number {
   return refreshCallCount;
@@ -10,6 +11,7 @@ export function getRefreshCallCount(): number {
 
 export function resetAuthMockState(): void {
   refreshCallCount = 0;
+  activeToken = null;
 }
 
 export const authHandlers = [
@@ -37,17 +39,21 @@ export const authHandlers = [
 
   http.post(`${AUTH_BASE_URL}/token/refresh`, () => {
     refreshCallCount += 1;
+    activeToken = `fresh-token-v${refreshCallCount}`;
     return HttpResponse.json({
-      access_token: `fresh-token-v${refreshCallCount}`,
+      access_token: activeToken,
       expires_in: 300,
     });
   }),
 
-  http.post(`${AUTH_BASE_URL}/logout`, () => HttpResponse.json({ ok: true })),
+  http.post(`${AUTH_BASE_URL}/logout`, () => {
+    activeToken = null;
+    return HttpResponse.json({ ok: true });
+  }),
 
   http.get(`${API_BASE_URL}/bookings/:id`, ({ params, request }) => {
     const authHeader = request.headers.get('Authorization');
-    if (authHeader !== 'Bearer fresh-token-v1') {
+    if (!activeToken || authHeader !== `Bearer ${activeToken}`) {
       return HttpResponse.json(
         {
           type: 'https://antrerapi.test/errors/unauthorized',
