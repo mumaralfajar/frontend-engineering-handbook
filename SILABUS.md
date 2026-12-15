@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 24 | 1 | 6 |
+| 01 · Track React | 31 | 26 | 1 | 4 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 40 | 4 | 81 |
+| **Total** | 125 | 42 | 4 | 79 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -139,9 +139,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian VI · [Integrasi & topik khusus](01-react/bagian-6-integrasi-dan-topik-khusus/README.md) · Fase 7 · ±27 jam
 
-- **[25 · Internationalization (i18n), format Indonesia & multi-timezone](01-react/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/README.md)** · 4 jam · Belum ditulis
+- **[25 · Internationalization (i18n), format Indonesia & multi-timezone](01-react/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/README.md)** · 4 jam · Selesai
   - Lokalisasi UI (ID/EN) dengan react-intl / i18next dan lazy loading namespace kamus bahasa · Format uang IDR bebas floating-point, pemisah ribuan Indonesia, dan tanggal lintas WIB/WITA/WIT · Menghindari inkonsistensi locale server/browser dan mengatur i18n dengan RTL/pluralization yang benar · Legacy Bridge: penggabungan string manual ("Rp " + angka) atau kamus JSON raksasa termuat sekaligus
-- **[26 · Integrasi AI/LLM di frontend (streaming, RAG UI & MCP)](01-react/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/README.md)** · 5 jam · Belum ditulis
+- **[26 · Integrasi AI/LLM di frontend (streaming, RAG UI & MCP)](01-react/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/README.md)** · 5 jam · Selesai
   - Membangun UI chat AI streaming real-time (fetch ReadableStream / SSE / Vercel AI SDK React) · Optimistic messages, tombol Stop (AbortController), auto-scroll pintar, dan rendering sitasi sumber RAG · Me-render output terstruktur (tool call preview untuk cek/buat jadwal AntreRapi) serta sanitasi XSS atas Markdown LLM · Legacy Bridge: pola request-response loading spinner 15 detik menunggu respons AI penuh tanpa streaming
 - **[27 · React 19 Compiler & fine-grained optimization](01-react/bagian-6-integrasi-dan-topik-khusus/27-react-19-compiler-dan-fine-grained-optimization/README.md)** · 5 jam · Belum ditulis
   - Cara kerja build-time auto-memoization di React Compiler dan Rules of React sebagai prasyaratnya · Mengaudit komponen mana yang berhasil di-compile vs dilewati karena side effect mutasi terselubung · Menghapus boilerplate useMemo/useCallback usang sambil mengenali kasus identitas referensi khusus · Legacy Bridge: optimasi manual useMemo di mana-mana sebelum React Compiler hadir

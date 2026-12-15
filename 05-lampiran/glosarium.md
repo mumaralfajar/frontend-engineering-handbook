@@ -423,6 +423,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## I
 
+<a id="i18n"></a>**i18n** (Internationalization) — Perancangan aplikasi agar teks, format tanggal, mata uang, zona waktu, pluralisasi, dan arah tata letak (`LTR`/`RTL`) dapat beradaptasi ke berbagai bahasa dan wilayah tanpa mengubah logika inti aplikasi.
+
+- Lihat juga: [IndexedDB](#indexeddb)
+
 <a id="idempotency-key"></a>**Idempotency key** — Token unik (umumnya UUID) pada request mutasi seperti checkout atau transaksi perbankan agar server menjamin eksekusi hanya terjadi satu kali meski request terkirim ulang.
 
 <a id="immutability"></a>**Immutability** — Prinsip tidak mengubah object atau array secara langsung di memori, melainkan membuat salinan baru agar perbandingan referensi `O(1)` berjalan akurat.
@@ -652,6 +656,8 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [AbortController](#abort-controller), [RxJS flattening operators](#rxjs-flattening-operators)
 
+<a id="rag"></a>**RAG** (Retrieval-Augmented Generation) — Pola arsitektur AI di mana jawaban model bahasa diperkaya oleh dokumen referensi internal yang diambil terlebih dahulu, lalu ditampilkan di UI beserta sitasi sumbernya untuk mencegah halusinasi.
+
 <a id="rbac"></a>**RBAC** (Role-Based Access Control) — Kontrol hak akses berdasarkan peran statis pengguna (`OWNER`, `ADMIN`, `MAKER`, `CHECKER`).
 
 - Lihat juga: [ABAC](#abac)
@@ -663,6 +669,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="react-devtools-profiler"></a>**React DevTools Profiler** — Alat inspeksi resmi React untuk merekam flamegraph commit render, durasi tiap komponen, dan penyebab re-render sebelum melakukan optimasi performa.
 
 - Lihat juga: [React Compiler](#react-compiler), [Core Web Vitals](#core-web-vitals)
+
+<a id="readable-stream"></a>**ReadableStream** — Web Streams API standar browser untuk membaca aliran data biner/teks secara bertahap (misalnya token AI streaming) dengan dukungan pembatalan via `AbortController`.
+
+- Lihat juga: [AbortController / AbortSignal](#abort-controller), [SSE](#sse)
 
 <a id="reconciliation"></a>**Reconciliation** — Proses React membandingkan pohon elemen baru dengan pohon sebelumnya (Fiber) untuk menghitung perubahan DOM minimal.
 

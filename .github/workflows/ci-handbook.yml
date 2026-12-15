@@ -101,6 +101,8 @@ jobs:
           - 01-react/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/kode
           - 01-react/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/kode
           - 01-react/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/kode
+          - 01-react/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/kode
+          - 01-react/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
