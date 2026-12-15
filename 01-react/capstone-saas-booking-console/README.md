@@ -14,9 +14,9 @@ Dokumen ini adalah spesifikasi capstone track React SPA. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | i18n ID/EN & zona waktu WIB/WITA/WIT, asisten AI jadwal streaming, React Compiler & publishing UI |
 
 > [!NOTE]
-> Milestone **M1–M2** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `tailwindcss@4.3.5`, `@radix-ui/react-dialog@1.3.4`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
+> Milestone **M1–M3** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `tailwindcss@4.3.5`, `@radix-ui/react-dialog@1.3.4`, `dompurify@3.5.1`, `react-error-boundary@6.1.7`, `@playwright/test@1.66.0`, `axe-core@4.14.1`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
 
-## Menjalankan dan menguji Milestone M1–M2
+## Menjalankan dan menguji Milestone M1–M3
 
 ```powershell
 cd 01-react/capstone-saas-booking-console/kode
@@ -73,9 +73,9 @@ Masalah UI yang harus diselesaikan **AntreRapi Console**:
 - [x] Koneksi `EventSource` SSE memperbarui papan antrean hari ini secara real-time dengan throttling update.
 
 ### M3 · Security, testing & observability (setelah Bagian III)
-- [ ] Login OIDC PKCE dengan Keycloak (`infra/` profile `auth` atau mock server), silent refresh single-flight queue tanpa race condition, serta pembersihan state saat logout.
-- [ ] Suite Vitest 5 + Testing Library + MSW 3 (termasuk uji error 409/422 RFC 9457) dan Playwright E2E + `@axe-core/playwright` lulus.
-- [ ] Error Boundary terpasang per widget utama + OpenTelemetry Web menyuntikkan header `traceparent`.
+- [x] Login OIDC PKCE dengan Keycloak (`infra/` profile `auth` atau mock server), silent refresh single-flight queue tanpa race condition, serta pembersihan state saat logout.
+- [x] Suite Vitest 5 + Testing Library + MSW 3 (termasuk uji error 409/422 RFC 9457) dan Playwright E2E + `@axe-core/playwright` lulus.
+- [x] Error Boundary terpasang per widget utama + OpenTelemetry Web menyuntikkan header `traceparent`.
 
 ### M4 · FSD, Turborepo & operasi PWA (setelah Bagian IV–V)
 - [ ] Refactor ke Feature-Sliced Design dengan batas layer ditegakkan ESLint/Biome dan paket `@antrerapi/ui` di Turborepo.

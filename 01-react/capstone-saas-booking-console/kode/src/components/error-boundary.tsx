@@ -1,45 +1,40 @@
 // File: src/components/error-boundary.tsx
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { ErrorBoundary as ReactErrorBoundary, type FallbackProps } from 'react-error-boundary';
+import { redactCapstoneTelemetry } from '../observability/capstone-otel.ts';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
   onRetry?: (() => void) | undefined;
+  onTelemetryError?: ((safeMessage: string) => void) | undefined;
 }
 
-interface ErrorBoundaryState {
-  error: Error | null;
+function CapstoneFallback({ error, resetErrorBoundary }: FallbackProps) {
+  const safeMessage =
+    error instanceof Error
+      ? redactCapstoneTelemetry(error.message)
+      : 'Terjadi gangguan pada widget.';
+  return (
+    <div className="error-banner" role="alert">
+      <p>Terjadi kesalahan: {safeMessage}</p>
+      <button type="button" className="secondary" onClick={resetErrorBoundary}>
+        Muat ulang
+      </button>
+    </div>
+  );
 }
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  override state: ErrorBoundaryState = { error: null };
-
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { error };
-  }
-
-  override componentDidCatch(_error: Error, _info: ErrorInfo): void {
-    // Akan diteruskan ke OpenTelemetry Web di Milestone M3.
-  }
-
-  override render(): ReactNode {
-    if (this.state.error) {
-      return (
-        <div className="error-banner" role="alert">
-          <p>Terjadi kesalahan: {this.state.error.message}</p>
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => {
-              this.props.onRetry?.();
-              this.setState({ error: null });
-            }}
-          >
-            Muat ulang
-          </button>
-        </div>
-      );
-    }
-
-    return this.props.children;
-  }
+export function ErrorBoundary({ children, onRetry, onTelemetryError }: ErrorBoundaryProps) {
+  return (
+    <ReactErrorBoundary
+      FallbackComponent={CapstoneFallback}
+      onError={(error) => {
+        const msg = error instanceof Error ? error.message : String(error);
+        onTelemetryError?.(redactCapstoneTelemetry(msg));
+      }}
+      {...(onRetry ? { onReset: onRetry } : {})}
+    >
+      {children}
+    </ReactErrorBoundary>
+  );
 }

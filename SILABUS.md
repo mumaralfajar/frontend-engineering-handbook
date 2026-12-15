@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 16 | 1 | 14 |
+| 01 · Track React | 31 | 17 | 1 | 13 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 32 | 4 | 89 |
+| **Total** | 125 | 33 | 4 | 88 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -114,7 +114,7 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Vitest 5 + React Testing Library + user-event: query berbasis aksesibilitas (getByRole/getByLabelText) · Integrasi jaringan nyata di test menggunakan MSW 3 (server.use untuk skenario error 4xx/5xx) · Menguji custom hooks (renderHook), TanStack Query cache, serta pengecekan aksesibilitas axe-core · Legacy Bridge: migrasi Jest + Enzyme shallow rendering ke Vitest + Testing Library
 - **[16 · End-to-end testing, visual regression & CI gates](01-react/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/README.md)** · 5 jam · Selesai
   - Playwright 1.66: Page Object Model, reusable auth storageState, dan web-first assertions bebas sleep · Network mocking deterministik di Playwright (route.fulfill / HAR) + visual snapshot regression · Accessibility E2E gate (@axe-core/playwright) dan bundle size budget di CI (skrip Node / size-limit) · Legacy Bridge: migrasi suite Cypress/Selenium lambat dan flaky ke Playwright paralel
-- **[17 · Error handling, observability & monitoring web](01-react/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/README.md)** · 4 jam · Belum ditulis
+- **[17 · Error handling, observability & monitoring web](01-react/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/README.md)** · 4 jam · Selesai
   - Error Boundaries (react-error-boundary) per widget agar satu error tidak memicu White Screen total · Global unhandledrejection capture & pelaporan ke Sentry dengan source maps aman (hidden dari user) · OpenTelemetry Browser: menyuntikkan header traceparent W3C ke API backend + merekam RUM Core Web Vitals · Legacy Bridge: class getDerivedStateFromError manual tanpa fallback recovery tombol retry
 
 ### Bagian IV · [Arsitektur skala besar](01-react/bagian-4-arsitektur-skala-besar/README.md) · Fase 5 · ±19 jam

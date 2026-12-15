@@ -5,8 +5,12 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    sourcemap: 'hidden',
+  },
   test: {
-    environment: 'happy-dom',
+    environment: 'jsdom',
+    include: ['test/**/*.test.{ts,tsx}'],
     setupFiles: ['./test/setup.ts'],
     clearMocks: true,
     mockReset: true,

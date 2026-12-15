@@ -5,6 +5,7 @@ import {
   type ProblemDetails,
   type TenantSlug,
 } from '../domain/antrerapi-data.ts';
+import { createCapstoneTraceparent } from '../observability/capstone-otel.ts';
 
 export const CAPSTONE_API_BASE = 'https://api.antrerapi.test/v1';
 
@@ -25,6 +26,7 @@ export async function fetchTenantBookings(
       method: 'GET',
       headers: {
         'X-Tenant-Slug': tenantSlug,
+        traceparent: createCapstoneTraceparent(),
         Accept: 'application/json',
       },
       ...(signal ? { signal } : {}),
@@ -64,6 +66,7 @@ export async function postCheckinBooking({
       headers: {
         'X-Tenant-Slug': tenantSlug,
         'Idempotency-Key': idempotencyKey,
+        traceparent: createCapstoneTraceparent(),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ action: 'checkin' }),

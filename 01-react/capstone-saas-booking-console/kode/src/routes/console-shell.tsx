@@ -1,8 +1,10 @@
 // File: src/routes/console-shell.tsx
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { capstoneKeys } from '../api/capstone-query-keys.ts';
+import { ErrorBoundary } from '../components/error-boundary.tsx';
 import { useTenantActions, useTenantState } from '../context/tenant-context.tsx';
 import {
   clearBookingDetailCache,
@@ -11,6 +13,7 @@ import {
   type TenantSlug,
 } from '../domain/antrerapi-data.ts';
 import { cn } from '../lib/cn.ts';
+import { canPerformCapstoneAction } from '../security/capstone-security.ts';
 import { useUiPrefsStore } from '../stores/ui-prefs-store.ts';
 
 export function ConsoleShell() {
@@ -18,6 +21,12 @@ export function ConsoleShell() {
   const { tenantSlug, tenant, role } = useTenantState();
   const { setTenantSlug, setRole } = useTenantActions();
   const navigate = useNavigate();
+  const [sessionStatus, setSessionStatus] = useState('');
+  const canManageBilling = canPerformCapstoneAction(
+    { role, tenantSlug },
+    'MANAGE_BILLING',
+    tenantSlug,
+  );
 
   const { compactDensity, toggleCompactDensity } = useUiPrefsStore(
     useShallow((s) => ({
@@ -33,6 +42,13 @@ export function ConsoleShell() {
     useUiPrefsStore.getState().resetForTenant();
     setTenantSlug(nextSlug);
     void navigate({ pathname: '/', search: '' }, { replace: true });
+  }
+
+  function handleLogoutSession() {
+    queryClient.clear();
+    clearBookingDetailCache();
+    useUiPrefsStore.getState().resetForTenant();
+    setSessionStatus('Sesi dibersihkan (BR-01).');
   }
 
   return (
@@ -91,11 +107,27 @@ export function ConsoleShell() {
             <option value="ADMIN">ADMIN</option>
             <option value="OWNER">OWNER</option>
           </select>
+
+          {canManageBilling ? (
+            <span className="text-xs font-semibold text-emerald-800">Akses Billing OWNER</span>
+          ) : null}
+
+          <button type="button" className="secondary" onClick={handleLogoutSession}>
+            Logout Sesi
+          </button>
         </div>
       </header>
 
+      {sessionStatus ? (
+        <p role="status" className="success-banner">
+          {sessionStatus}
+        </p>
+      ) : null}
+
       <main id="main-content">
-        <Outlet />
+        <ErrorBoundary>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </div>
   );

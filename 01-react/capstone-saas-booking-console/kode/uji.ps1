@@ -3,7 +3,7 @@ Set-StrictMode -Version 2.0
 
 $kodeDir = $PSScriptRoot
 
-Write-Host '=== Menguji Capstone AntreRapi Console · Milestone M1-M2 ==='
+Write-Host '=== Menguji Capstone AntreRapi Console · Milestone M1-M3 ==='
 
 $nodeVer = (& node --version).Trim()
 if ($nodeVer -notmatch '^v?(\d+)\.' -or [int]$Matches[1] -lt 26) {
@@ -13,7 +13,7 @@ $pnpmVer = (& pnpm --version).Trim()
 if ($pnpmVer -notmatch '^(\d+)\.' -or [int]$Matches[1] -lt 10) {
     throw "pnpm >= 10 dibutuhkan, terdeteksi: $pnpmVer"
 }
-Write-Host "LULUS  [1/6] Node.js $nodeVer dan pnpm $pnpmVer"
+Write-Host "LULUS  [1/7] Node.js $nodeVer dan pnpm $pnpmVer"
 
 Push-Location $kodeDir
 try {
@@ -25,12 +25,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Typecheck capstone kode/ gagal.' }
     & pnpm run build
     if ($LASTEXITCODE -ne 0) { throw 'Build Vite capstone kode/ gagal.' }
+    & pnpm run budget
+    if ($LASTEXITCODE -ne 0) { throw 'Bundle budget gate capstone kode/ gagal.' }
     & pnpm test
     if ($LASTEXITCODE -ne 0) { throw 'Test capstone kode/ gagal.' }
 } finally {
     Pop-Location
 }
-Write-Host 'LULUS  [2/6] kode/ (tsc --noEmit, vite build & vitest run)'
+Write-Host 'LULUS  [2/7] kode/ (tsc --noEmit, vite build, bundle budget & vitest run)'
 
 function Get-ScopedFiles {
     param(
@@ -72,7 +74,7 @@ foreach ($f in $codeFiles) {
 if ($missingHeader.Count -gt 0) {
     throw "Berkas tanpa header File: valid: $($missingHeader -join ', ')"
 }
-Write-Host 'LULUS  [3/6] Header File: di semua berkas kode capstone'
+Write-Host 'LULUS  [3/7] Header File: di semua berkas kode capstone'
 
 $allFiles = Get-ScopedFiles -Root $kodeDir
 foreach ($f in $allFiles) {
@@ -84,12 +86,13 @@ foreach ($f in $allFiles) {
         throw "Ditemukan byte NUL pada $($f.FullName)"
     }
 }
-Write-Host 'LULUS  [4/6] Bebas UTF-8 BOM dan byte NUL'
+Write-Host 'LULUS  [4/7] Bebas UTF-8 BOM dan byte NUL'
 
 $requiredPaths = @(
     (Join-Path $kodeDir 'README.md'),
     (Join-Path $kodeDir 'pnpm-lock.yaml'),
     (Join-Path $kodeDir 'vite.config.ts'),
+    (Join-Path $kodeDir 'playwright.config.ts'),
     (Join-Path $kodeDir 'src\router.tsx')
 )
 foreach ($p in $requiredPaths) {
@@ -97,6 +100,20 @@ foreach ($p in $requiredPaths) {
         throw "Berkas wajib tidak ditemukan: $p"
     }
 }
-Write-Host 'LULUS  [5/6] Struktur kode/, pnpm-lock.yaml & router terverifikasi'
-Write-Host 'LULUS  [6/6] Build production & acceptance criteria Milestone M1-M2 lulus'
-Write-Host 'SEMUA LULUS (6/6 pemeriksaan Capstone M1-M2).'
+Write-Host 'LULUS  [5/7] Struktur kode/, pnpm-lock.yaml, router & playwright.config.ts terverifikasi'
+
+$distAssets = Join-Path $kodeDir 'dist\assets'
+$mapFiles = @(Get-ChildItem -Path $distAssets -Filter '*.js.map')
+$jsFiles = @(Get-ChildItem -Path $distAssets -Filter '*.js')
+if ($mapFiles.Count -eq 0) {
+    throw 'Hidden source map (.js.map) tidak ditemukan di dist/assets.'
+}
+foreach ($js in $jsFiles) {
+    $jsText = Get-Content -Path $js.FullName -Raw -Encoding UTF8
+    if ($jsText -match 'sourceMappingURL') {
+        throw "Bundle JS publik $($js.Name) masih mengandung sourceMappingURL (seharusnya hidden)."
+    }
+}
+Write-Host 'LULUS  [6/7] Build production dengan hidden source maps terverifikasi'
+Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1-M3 lulus'
+Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone M1-M3).'

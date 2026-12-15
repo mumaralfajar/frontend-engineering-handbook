@@ -689,6 +689,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Server Component](#server-component), [Client component](#client-component), [App Router](#app-router)
 
+<a id="rum"></a>**RUM** (Real User Monitoring) — Pengukuran performa dan error nyata langsung dari browser pengguna (seperti `LCP`, `INP`, dan `CLS`) untuk memantau SLO aplikasi di production.
+
+- Lihat juga: [LCP](#lcp), [INP](#inp), [CLS](#cls)
+
 <a id="rxjs-flattening-operators"></a>**RxJS flattening operators** — Operator (`switchMap`, `exhaustMap`, `concatMap`, `mergeMap`) yang meratakan Observable di dalam Observable dengan strategi pembatalan atau antrean spesifik untuk mencegah race condition dan double-submit.
 
 - Lihat juga: [Race condition](#race-condition)
@@ -752,6 +756,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="skip-link"></a>**Skip link** — Tautan tersembunyi secara visual di awal `<body>` yang tampil saat menerima fokus keyboard (`Tab`) agar pengguna tanpa mouse dapat melompat langsung melewati blok navigasi menuju `<main>`.
 
 - Lihat juga: [Landmark HTML](#landmark-html), [Tabindex](#tabindex)
+
+<a id="source-map"></a>**Source map** (`.js.map`) — Berkas pemetaan dari kode JavaScript produksi yang ter-minify kembali ke baris dan berkas TypeScript aslinya; pada production dipakai mode `hidden` agar stack trace terbaca oleh Sentry tanpa mengekspos source code ke browser publik.
+
+- Lihat juga: [Error boundary](#error-boundary)
 
 <a id="specificity"></a>**Specificity** — Bobot tiga komponen `(ID, class/atribut/pseudo-class, elemen/pseudo-element)` yang menentukan pemenang aturan CSS ketika deklarasi berada pada asal dan `@layer` yang sama; `:where()` selalu berbobot nol.
 
@@ -836,6 +844,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Exponential backoff & Jitter](#exponential-backoff)
 
+<a id="traceparent"></a>**Traceparent** — Header standar W3C Trace Context (`00-<traceId>-<spanId>-01`) yang disuntikkan ke request HTTP browser agar trace aksi pengguna terhubung langsung dengan span API backend di OpenTelemetry.
+
+- Lihat juga: [RUM](#rum)
+
 <a id="transfer-state"></a>**TransferState** — Mekanisme Angular SSR (`TransferState` / `withHttpTransferCacheOptions`) untuk menyematkan respons HTTP hasil render server ke dalam HTML agar browser tidak menembak API yang sama dua kali saat hydration.
 
 - Lihat juga: [SSR](#ssr), [Hydration](#hydration)
@@ -865,6 +877,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="u"></a>
 
 ## U
+
+<a id="unhandled-rejection"></a>**Unhandled rejection** — Event global browser (`window.addEventListener('unhandledrejection', ...)`) ketika sebuah `Promise` mengalami reject tanpa ditangani oleh `.catch()` maupun `try/catch` asinkron.
+
+- Lihat juga: [Error boundary](#error-boundary), [Source map](#source-map)
 
 <a id="unknown-type"></a>**Unknown type** (`unknown`) — Tipe puncak yang aman pada TypeScript untuk merepresentasikan nilai dari luar sistem yang bentuknya belum diketahui; wajib dipersempit dulu sebelum propertinya diakses.
 

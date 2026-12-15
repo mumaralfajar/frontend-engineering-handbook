@@ -93,6 +93,7 @@ jobs:
           - 01-react/bagian-3-production-ready/14-otorisasi-xss-csrf-hardening-dan-uu-pdp/kode
           - 01-react/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/kode
           - 01-react/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/kode
+          - 01-react/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
