@@ -146,6 +146,9 @@ jobs:
         project:
           - 02-nextjs/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/kode
           - 02-nextjs/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/kode
+          - 02-nextjs/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/kode
+          - 02-nextjs/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/kode
+          - 02-nextjs/bagian-1-fondasi-framework/05-routing-dan-navigasi/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

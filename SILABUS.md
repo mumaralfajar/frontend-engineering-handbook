@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 2 | 1 | 28 |
+| 02 · Track Next.js | 31 | 5 | 1 | 25 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 49 | 3 | 73 |
+| **Total** | 125 | 52 | 3 | 70 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -174,11 +174,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Anatomi project Next.js 16.5 App Router (src/app, next.config.ts, proxy.ts) · Mental model Server-First: Server Component sebagai default vs Client Component ("use client") · Alur request browser → RSC Payload → HTML SSR → selective hydration · Legacy Bridge: membedakan App Router dengan Pages Router (_app.tsx, pages/)
 - **[02 · Komponen, komposisi & control flow](02-nextjs/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/README.md)** · 4 jam · Selesai
   - Pola komposisi Server Component dan Client Component (passing Server JSX via children) · Aturan serialisasi props melintasi network boundary Server → Client · Rendering kondisional & list + key di JSX, ditambah boundary <Suspense> dasar · Legacy Bridge: komponen React lama yang menaruh seluruh halaman di bawah wrapper client
-- **[03 · Reactivity, lifecycle & side effect](02-nextjs/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Belum ditulis
+- **[03 · Reactivity, lifecycle & side effect](02-nextjs/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Selesai
   - Menghindari useEffect untuk fetch awal dengan memindahkan pembacaan data ke Server Component dan state UI ke URL · Isolasi interaktivitas browser di komponen daun "use client" agar bundle client kecil · Lifecycle request server di Next.js: after() untuk tugas pasca-response tanpa memblokir TTFB · Legacy Bridge: migrasi pola useEffect + fetch pada SPA lama menjadi Server-First component
-- **[04 · Dependency sharing & code reuse](02-nextjs/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Belum ditulis
+- **[04 · Dependency sharing & code reuse](02-nextjs/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Selesai
   - Mengisolasi modul dengan "server-only" dan "client-only" agar kredensial tidak bocor ke client bundle · Deduplikasi request per HTTP request di Server Components dengan React cache() · Menempatkan Context Providers hanya di Client boundary subtree tanpa memblokir SSR halaman · Legacy Bridge: prop drilling di getServerSideProps lama vs Data Access Layer modern
-- **[05 · Routing & navigasi](02-nextjs/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Belum ditulis
+- **[05 · Routing & navigasi](02-nextjs/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Selesai
   - File-based routing di App Router: page.tsx, layout.tsx, template.tsx, loading.tsx, error.tsx, not-found.tsx · Dynamic segments ([slug], [...catchAll]), route groups (marketing), serta async params/searchParams di Next.js 16 · Parallel routes (@modal) dan intercepting routes ((.)photo) untuk modal ber-URL · Legacy Bridge: pages/ directory dan useRouter dari next/router vs next/navigation
 - **[06 · Forms & validasi kompleks](02-nextjs/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Belum ditulis
   - Server Actions ("use server") sebagai mutation endpoint ber-POST untuk form Next.js · Validasi skema Zod di client (UX cepat) dan wajib ulang di server (keamanan mutlak) · useActionState untuk pending state, error per-field, serta progressive enhancement tanpa JS penuh · Legacy Bridge: submit form via API routes manual pages/api/... + fetch
