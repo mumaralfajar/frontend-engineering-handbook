@@ -1,0 +1,15 @@
+{
+  "name": "antrerapi-m20-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @antrerapi/console dev",
+    "typecheck": "pnpm --filter @antrerapi/contracts --filter @antrerapi/ui run build && pnpm -r run typecheck",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test"
+  },
+  "devDependencies": {
+    "turbo": "2.11.15"
+  }
+}

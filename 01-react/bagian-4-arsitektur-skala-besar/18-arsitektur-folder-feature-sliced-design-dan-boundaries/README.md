@@ -63,7 +63,7 @@ src/
 └── utils/currency.ts
 ```
 
-Refactor tidak perlu dilakukan sekaligus (*big bang*). Pindahkan satu domain terlebih dahulu ke `src/entities/booking/` dan `src/features/checkin-booking/`, pasang barrel `index.ts`, lalu aktifkan linter boundary agar kode baru tidak kembali melanggar batas layer.
+Refactor tidak perlu dilakukan sekaligus (big bang). Pindahkan satu domain terlebih dahulu ke `src/entities/booking/` dan `src/features/checkin-booking/`, pasang barrel `index.ts`, lalu aktifkan linter boundary agar kode baru tidak kembali melanggar batas layer.
 
 ---
 

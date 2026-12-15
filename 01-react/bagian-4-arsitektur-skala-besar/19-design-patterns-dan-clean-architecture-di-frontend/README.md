@@ -4,7 +4,7 @@
 >
 > **Prasyarat:** [Modul 18 · Arsitektur folder, Feature-Sliced Design & boundaries](../18-arsitektur-folder-feature-sliced-design-dan-boundaries/README.md), [Facade pattern](../../../05-lampiran/glosarium.md#facade-pattern), [Strategy pattern](../../../05-lampiran/glosarium.md#strategy-pattern), [Command pattern](../../../05-lampiran/glosarium.md#command-pattern), Node.js `>= 26`, dan pnpm `>= 10`
 
-Design patterns di React bukan berarti meniru arsitektur backend Java/C# berisi puluhan class *RepositoryImpl* dan *AbstractServiceFactory*. Sebaliknya, Clean Architecture yang tepat guna di frontend memisahkan **logika domain murni** (perhitungan tarif, adapter DTO, riwayat command) dari **komponen UI** dan menyembunyikan kerumitan koordinasi di balik **Custom Hook Facade** yang tipis dan mudah diuji.
+Design patterns di React bukan berarti meniru arsitektur backend Java/C# berisi puluhan class `RepositoryImpl` dan `AbstractServiceFactory`. Sebaliknya, Clean Architecture yang tepat guna di frontend memisahkan **logika domain murni** (perhitungan tarif, adapter DTO, riwayat command) dari **komponen UI** dan menyembunyikan kerumitan koordinasi di balik **Custom Hook Facade** yang tipis dan mudah diuji.
 
 Modul ini membahas batas antara Clean/Hexagonal ringan vs over-engineering di frontend, penerapan praktis [Adapter / ACL](../../../05-lampiran/glosarium.md#acl), [Strategy Pattern](../../../05-lampiran/glosarium.md#strategy-pattern), [Command Pattern](../../../05-lampiran/glosarium.md#command-pattern) (Undo/Redo), dan [Facade Pattern](../../../05-lampiran/glosarium.md#facade-pattern) pada konsol **AntreRapi** (`PT Antre Rapi Nusantara`), serta cara membongkar God Component warisan.
 
@@ -34,7 +34,7 @@ flowchart LR
 
 ### Masalah yang diselesaikan
 
-Saat logika konversi DTO, rumus diskon, dan histori pembatalan ditaruh langsung di dalam komponen JSX, komponen membengkak menjadi *God Component* ratusan baris yang sulit diuji. Sebaliknya, meniru pola backend secara berlebihan (misalnya membungkus `useState` ke class *UseCase* berlapis interface tanpa nilai tambah) justru menambah boilerplate dan mematahkan ergonomi React Hooks.
+Saat logika konversi DTO, rumus diskon, dan histori pembatalan ditaruh langsung di dalam komponen JSX, komponen membengkak menjadi God Component ratusan baris yang sulit diuji. Sebaliknya, meniru pola backend secara berlebihan (misalnya membungkus `useState` ke class `UseCase` berlapis interface tanpa nilai tambah) justru menambah boilerplate dan mematahkan ergonomi React Hooks.
 
 ### 1. Clean Architecture Ringan: Domain Murni vs Adapter DTO
 

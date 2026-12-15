@@ -1,7 +1,7 @@
 <!-- File: README.md -->
 # Solusi Latihan 3 · Deteksi Circular Dependency (DFS)
 
-Latihan ini mendeteksi siklus ketergantungan antar modul menggunakan penelusuran DFS (*depth-first search*) sebelum bundel produksi rusak oleh `undefined` import.
+Latihan ini mendeteksi siklus ketergantungan antar modul menggunakan penelusuran DFS (depth-first search) sebelum bundel produksi rusak oleh `undefined` import.
 
 ## Kenapa solusi ini dibuat seperti ini
 

@@ -513,6 +513,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Micro-Frontends](#micro-frontends)
 
+<a id="monorepo"></a>**Monorepo** — Strategi menyimpan banyak paket bersama (misalnya `@antrerapi/ui` dan `@antrerapi/contracts`) serta aplikasi dalam satu repository Git menggunakan pnpm workspaces dan Turborepo.
+
+- Lihat juga: [FSD](#fsd), [Design tokens](#design-tokens)
+
 <a id="msw"></a>**MSW** (Mock Service Worker) — Library pengujian yang mencegat request HTTP pada level jaringan (Service Worker di browser atau interceptor Node.js) agar kode aplikasi diuji dengan alur nyata.
 
 <a id="mutation-observer"></a>**MutationObserver** — Web API asinkron untuk mengamati perubahan anak node, atribut, atau konten teks DOM di luar kendali komponen secara terarah tanpa polling.
@@ -943,6 +947,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="weakmap"></a>**WeakMap** — Koleksi pasangan kunci-nilai dengan kunci wajib objek atau fungsi serta memegang referensi lemah agar garbage collector tetap dapat membersihkan objek kunci beserta cache-nya otomatis begitu tidak terpakai lagi.
 
 - Lihat juga: [Prototype chain](#prototype-chain), [Memoization](#memoization)
+
+<a id="web-components"></a>**Web Components** (`customElements`) — Standar API bawaan browser untuk mendefinisikan tag HTML kustom lintas framework yang berkomunikasi melalui atribut HTML dan `CustomEvent`.
+
+- Lihat juga: [Micro-Frontends](#micro-frontends), [Strangler Fig](#strangler-fig)
 
 <a id="web-first-assertions"></a>**Web-first assertions** — Assertion asinkron di Playwright (seperti `toBeVisible()` atau `toHaveText()`) yang otomatis melakukan retry secara reaktif hingga kondisi DOM terpenuhi atau timeout habis, menggantikan `sleep`/`waitForTimeout`.
 
