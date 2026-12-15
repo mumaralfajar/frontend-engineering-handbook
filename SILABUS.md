@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 0 | 1 | 30 |
+| 02 · Track Next.js | 31 | 2 | 1 | 28 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 47 | 3 | 75 |
+| **Total** | 125 | 49 | 3 | 73 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -170,9 +170,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian I · [Fondasi framework](02-nextjs/bagian-1-fondasi-framework/README.md) · Fase 2 · ±30 jam
 
-- **[01 · Anatomi project & mental model rendering](02-nextjs/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/README.md)** · 4 jam · Belum ditulis
+- **[01 · Anatomi project & mental model rendering](02-nextjs/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/README.md)** · 4 jam · Selesai
   - Anatomi project Next.js 16.5 App Router (src/app, next.config.ts, proxy.ts) · Mental model Server-First: Server Component sebagai default vs Client Component ("use client") · Alur request browser → RSC Payload → HTML SSR → selective hydration · Legacy Bridge: membedakan App Router dengan Pages Router (_app.tsx, pages/)
-- **[02 · Komponen, komposisi & control flow](02-nextjs/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/README.md)** · 4 jam · Belum ditulis
+- **[02 · Komponen, komposisi & control flow](02-nextjs/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/README.md)** · 4 jam · Selesai
   - Pola komposisi Server Component dan Client Component (passing Server JSX via children) · Aturan serialisasi props melintasi network boundary Server → Client · Rendering kondisional & list + key di JSX, ditambah boundary <Suspense> dasar · Legacy Bridge: komponen React lama yang menaruh seluruh halaman di bawah wrapper client
 - **[03 · Reactivity, lifecycle & side effect](02-nextjs/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Belum ditulis
   - Menghindari useEffect untuk fetch awal dengan memindahkan pembacaan data ke Server Component dan state UI ke URL · Isolasi interaktivitas browser di komponen daun "use client" agar bundle client kecil · Lifecycle request server di Next.js: after() untuk tugas pasca-response tanpa memblokir TTFB · Legacy Bridge: migrasi pola useEffect + fetch pada SPA lama menjadi Server-First component
