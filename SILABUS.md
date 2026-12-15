@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 8 | 0 | 23 |
+| 01 · Track React | 31 | 10 | 0 | 21 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 24 | 3 | 98 |
+| **Total** | 125 | 26 | 3 | 96 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -93,9 +93,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian II · [State, data & UI](01-react/bagian-2-state-data-dan-ui/README.md) · Fase 3 · ±24 jam
 
-- **[08 · Client state & state machine](01-react/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/README.md)** · 5 jam · Belum ditulis
+- **[08 · Client state & state machine](01-react/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/README.md)** · 5 jam · Selesai
   - Taksonomi state: local UI state vs URL state vs shared client state vs server state · useReducer dengan Discriminated Union untuk transisi Finite State Machine bebas impossible state · Zustand 5 dengan selector atomik (useShallow), middleware persist, dan batas kapan tidak butuh global store · Legacy Bridge: membaca Redux klasik (action types, reducers, connect/useSelector)
-- **[09 · Integrasi API, caching & anti-corruption layer](01-react/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/README.md)** · 5 jam · Belum ditulis
+- **[09 · Integrasi API, caching & anti-corruption layer](01-react/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/README.md)** · 5 jam · Selesai
   - TanStack Query 5: queryKey factory, staleTime vs gcTime, deduplikasi request, dan pagination · Mutations, invalidation terarah, optimistic update dengan rollback aman, dan MSW 3 mock handler · Menghasilkan tipe dari OpenAPI, parsing Problem Details (RFC 9457), dan lapisan Anti-Corruption Layer (ACL) · Legacy Bridge: fetch manual di useEffect + loading state tersebar di Redux thunks
 - **[10 · Styling modern, design system & aksesibilitas](01-react/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/README.md)** · 4 jam · Belum ditulis
   - Tailwind CSS 4.3 (@theme tokens, CSS-first config) dan pencegahan konflik class (tailwind-merge/cva) · Komponen headless Radix UI & pola kepemilikan komponen ala shadcn/ui · Aksesibilitas WCAG 2.2 AA nyata: modal focus trap, keyboard roving tabindex, dialog/menu ARIA, dan kontras · Legacy Bridge: CSS-in-JS runtime (styled-components/Emotion) dan kenapa berat di React modern

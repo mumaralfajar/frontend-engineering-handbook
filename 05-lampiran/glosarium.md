@@ -597,6 +597,11 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## Q
 
+<a id="query-key-factory"></a>**Query key factory** — Objek helper terpusat yang membangkitkan tuple kunci cache hierarkis (`['antrerapi', 'tenant', slug, 'bookings', { page }]`) sehingga invalidation dan pembersihan cache per tenant di TanStack Query berjalan konsisten dan bebas typo.
+
+- Di tiga framework: React (`bookingKeys` pada TanStack Query 5), Next.js (`cacheTag` atau TanStack Query key factory pada Client island), Angular (parameter kunci reaktif pada `httpResource()` atau TanStack Query Angular).
+- Lihat juga: [TanStack Query](#tanstack-query), [ACL](#acl)
+
 <a id="quic"></a>**QUIC** — Protokol transpor modern berbasis UDP dengan enkripsi TLS 1.3 terintegrasi yang menjadi fondasi HTTP/3 untuk menurunkan latensi koneksi dan menangani pergantian jaringan mobile lebih cepat dibanding TCP klasik.
 
 - Lihat juga: [HTTP/3](#http-3), [HTTP/2](#http-2)
