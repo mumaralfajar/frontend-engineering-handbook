@@ -161,6 +161,8 @@ jobs:
           - 02-nextjs/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/kode
           - 02-nextjs/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/kode
           - 02-nextjs/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/kode
+          - 02-nextjs/bagian-4-arsitektur-skala-besar/18-arsitektur-folder-feature-sliced-design-dan-boundaries/kode
+          - 02-nextjs/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/kode
           - 02-nextjs/capstone-nusamarket/kode
     steps:
       - name: Checkout repository

@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 17 | 1 | 13 |
+| 02 · Track Next.js | 31 | 19 | 1 | 11 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 64 | 3 | 58 |
+| **Total** | 125 | 66 | 3 | 56 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -213,9 +213,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian IV · [Arsitektur skala besar](02-nextjs/bagian-4-arsitektur-skala-besar/README.md) · Fase 5 · ±19 jam
 
-- **[18 · Arsitektur folder, Feature-Sliced Design & boundaries](02-nextjs/bagian-4-arsitektur-skala-besar/18-arsitektur-folder-feature-sliced-design-dan-boundaries/README.md)** · 5 jam · Belum ditulis
+- **[18 · Arsitektur folder, Feature-Sliced Design & boundaries](02-nextjs/bagian-4-arsitektur-skala-besar/18-arsitektur-folder-feature-sliced-design-dan-boundaries/README.md)** · 5 jam · Selesai
   - Kolokasi file fitur di App Router: menjaga src/app/ tetap tipis sebagai routing shell · Menyusun lapisan src/features/, src/entities/, dan src/server/dal/ lengkap dengan batas server-only · Penegakan aturan import lintas fitur via ESLint boundaries agar Server/Client kode tetap rapi · Legacy Bridge: memindahkan helper campuran server/client dari utils/ tunggal ke boundary yang benar
-- **[19 · Design patterns & clean architecture di frontend](02-nextjs/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/README.md)** · 4 jam · Belum ditulis
+- **[19 · Design patterns & clean architecture di frontend](02-nextjs/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/README.md)** · 4 jam · Selesai
   - Data Access Layer (DAL) + DTO transformation aman agar data sensitif server tidak lolos ke komponen UI · Facade Server Actions + optimistic UI adapter dan Strategy pattern untuk metode pembayaran QRIS/VA · Memisahkan business logic murni (dapat dites di Vitest tanpa Next runtime) dari adapter App Router · Legacy Bridge: logika bisnis yang tersebar langsung di dalam getServerSideProps atau API route handler
 - **[20 · Monorepo, shared design system & tooling](02-nextjs/bagian-4-arsitektur-skala-besar/20-monorepo-shared-design-system-dan-tooling/README.md)** · 5 jam · Belum ditulis
   - Turborepo + Next.js: berbagi paket UI, validasi Zod, dan auth utilities lintas portal & storefront · Konfigurasi transpilePackages, CSS Tailwind monorepo source scanning, dan shared eslint/tsconfig presets · Menguji perubahan paket bersama terhadap seluruh aplikasi di PR memakai remote/local Turbo cache · Legacy Bridge: build manual tarballs npm atau symlink rapuh sebelum workspaces
