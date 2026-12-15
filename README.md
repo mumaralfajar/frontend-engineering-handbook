@@ -114,7 +114,7 @@ Detail stack lengkap tersedia di [RENCANA-KURIKULUM.md bagian 4](RENCANA-KURIKUL
 
 ## Status pengerjaan
 
-Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SILABUS.md](SILABUS.md). Total **125 unit materi**: 16 fondasi, 3 × 31 unit track (30 modul + capstone), 9 perbandingan, dan 7 lampiran (saat ini **62 Selesai**, **3 Draft**, dan **60 Belum ditulis**).
+Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SILABUS.md](SILABUS.md). Total **125 unit materi**: 16 fondasi, 3 × 31 unit track (30 modul + capstone), 9 perbandingan, dan 7 lampiran (saat ini **64 Selesai**, **3 Draft**, dan **58 Belum ditulis**).
 
 | Fase | Isi | Unit ditulis | Status |
 |---|---|---|---|
@@ -122,7 +122,7 @@ Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SI
 | 1 | `00-fondasi` (F01–F16) | 16 modul | Selesai (16/16) |
 | 2 | Bagian I × 3 track (+ Capstone M1) | 21 modul + Capstone M1 | Sedang dikerjakan (React 7/7 + Capstone M1 selesai; Next.js 7/7 + Capstone M1 selesai) |
 | 3 | Bagian II × 3 track (+ Capstone M2) | 15 modul + Capstone M2 | Sedang dikerjakan (React 5/5 + Capstone M2 selesai; Next.js 5/5 + Capstone M2 selesai) |
-| 4 | Bagian III × 3 track (+ Capstone M3) | 15 modul + Capstone M3 | Sedang dikerjakan (React 5/5 + Capstone M3 selesai; Next.js 3/5) |
+| 4 | Bagian III × 3 track (+ Capstone M3) | 15 modul + Capstone M3 | Sedang dikerjakan (React 5/5 + Capstone M3 selesai; Next.js 5/5 + Capstone M3 selesai) |
 | 5 | Bagian IV × 3 track | 12 modul | Sedang dikerjakan (React 4/4: Modul 18–21 selesai) |
 | 6 | Bagian V × 3 track (+ Capstone M4) | 9 modul | Sedang dikerjakan (React 3/3: Modul 22–24 + Capstone M4 selesai) |
 | 7 | Bagian VI × 3 track (+ Capstone M5 final) | 18 modul | Sedang dikerjakan (React 6/6: Modul 25–30 + Capstone M5 final selesai) |

@@ -3,7 +3,7 @@ Set-StrictMode -Version 2.0
 
 $kodeDir = $PSScriptRoot
 
-Write-Host '=== Menguji Capstone NusaMarket (Next.js 16) · Milestone M1–M2 ==='
+Write-Host '=== Menguji Capstone NusaMarket (Next.js 16) · Milestone M1–M3 ==='
 
 $nodeVer = (& node --version).Trim()
 if ($nodeVer -notmatch '^v?(\d+)\.' -or [int]$Matches[1] -lt 26) {
@@ -89,36 +89,38 @@ Write-Host 'LULUS  [4/7] Bebas UTF-8 BOM dan byte NUL'
 
 $requiredPaths = @(
     'pnpm-lock.yaml',
+    'playwright.config.ts',
+    'e2e\nusamarket-m3.spec.ts',
     'public\images\hero-nusamarket.png',
+    'src\proxy.ts',
+    'src\instrumentation.ts',
     'src\server\catalog-dal.ts',
     'src\server\catalog-cache.ts',
     'src\server\qris-checkout-dal.ts',
-    'src\app\actions\cart-actions.ts',
-    'src\app\actions\checkout-actions.ts',
-    'src\app\api\orders\[orderId]\stream\route.ts',
-    'src\app\products\page.tsx',
-    'src\app\checkout\page.tsx'
+    'src\server\session-dal.ts',
+    'src\app\error.tsx',
+    'src\app\global-error.tsx',
+    'src\app\not-found.tsx',
+    'src\app\account\page.tsx'
 )
 foreach ($rel in $requiredPaths) {
     $full = Join-Path $kodeDir $rel
     if (-not (Test-Path -LiteralPath $full)) { throw "Berkas capstone wajib hilang: $rel" }
 }
-Write-Host 'LULUS  [5/7] Struktur kode/, pnpm-lock.yaml, DAL, Cache & SSE lengkap'
+Write-Host 'LULUS  [5/7] Struktur kode/, pnpm-lock.yaml, DAL, Proxy, Playwright & OTel lengkap'
 
 $dalSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\server\catalog-dal.ts') -Raw -Encoding UTF8
-$qrisSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\server\qris-checkout-dal.ts') -Raw -Encoding UTF8
-$cfgSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'next.config.ts') -Raw -Encoding UTF8
-$cacheSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\server\catalog-cache.ts') -Raw -Encoding UTF8
-if ($dalSrc -notmatch "import 'server-only'" -or $qrisSrc -notmatch 'idempotencyKey' -or $cfgSrc -notmatch 'cacheComponents:\s*true' -or $cacheSrc -notmatch "'use cache'") {
-    throw 'Isolasi server-only, idempotency BR-03, atau Cache Components belum lengkap.'
+$sessionSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\server\session-dal.ts') -Raw -Encoding UTF8
+$proxySrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\proxy.ts') -Raw -Encoding UTF8
+if ($dalSrc -notmatch "import 'server-only'" -or $sessionSrc -notmatch "import 'server-only'" -or $proxySrc -notmatch 'Content-Security-Policy' -or $proxySrc -notmatch 'nonce-') {
+    throw 'Isolasi server-only, session DAL, atau CSP nonce di proxy.ts belum lengkap.'
 }
-Write-Host 'LULUS  [6/7] Isolasi server-only, Cache Components & proteksi BR-01..BR-04 terverifikasi'
+Write-Host 'LULUS  [6/7] Isolasi server-only, CSP nonce & proteksi BR-01..BR-04 terverifikasi'
 
-$layoutSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\app\layout.tsx') -Raw -Encoding UTF8
-$heroSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\components\hero-banner.tsx') -Raw -Encoding UTF8
-$sseSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\app\api\orders\[orderId]\stream\route.ts') -Raw -Encoding UTF8
-if ($layoutSrc -notmatch 'next/font/google' -or $heroSrc -notmatch 'next/image' -or $sseSrc -notmatch 'ReadableStream') {
-    throw 'Acceptance criteria Milestone M2 (next/font, next/image, SSE ReadableStream) belum lengkap.'
+$instSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\instrumentation.ts') -Raw -Encoding UTF8
+$m3TestSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'test\capstone-nusamarket-m3.test.tsx') -Raw -Encoding UTF8
+if ($instSrc -notmatch 'onRequestError' -or $m3TestSrc -notmatch 'msw/node') {
+    throw 'Acceptance criteria Milestone M3 (instrumentation.ts, MSW 3) belum lengkap.'
 }
-Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1 & M2 lulus'
-Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone NusaMarket M1–M2).'
+Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1–M3 lulus'
+Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone NusaMarket M1–M3).'

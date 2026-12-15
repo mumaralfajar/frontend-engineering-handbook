@@ -11,7 +11,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1–M2)',
+  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1–M3)',
   description: 'Katalog produk lokal kurasi dan artikel editorial nusamarket.test',
 };
 
@@ -23,7 +23,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <nav aria-label="Navigasi NusaMarket">
             <Link href="/">Beranda</Link> | <Link href="/products">Katalog Produk</Link> |{' '}
             <Link href="/articles/jejak-kopi-gayo">Editorial</Link> |{' '}
-            <Link href="/checkout">Checkout QRIS</Link>
+            <Link href="/checkout">Checkout QRIS</Link> |{' '}
+            <Link href="/account">Akun</Link>
           </nav>
         </header>
         {children}

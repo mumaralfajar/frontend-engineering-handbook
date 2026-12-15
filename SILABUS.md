@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 15 | 1 | 15 |
+| 02 · Track Next.js | 31 | 17 | 1 | 13 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 62 | 3 | 60 |
+| **Total** | 125 | 64 | 3 | 58 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -206,9 +206,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Membangun CSP dengan cryptographic nonce dinamis di proxy.ts dan security headers di next.config.ts · Perlindungan CSRF bawaan Server Actions + validasi Origin header pada Route Handlers · Pencegahan bocornya data antar-user via React taint APIs / DTO mapper ketat di DAL + kepatuhan UU PDP · Legacy Bridge: header CSP statis unsafe-inline di konfigurasi Nginx lama
 - **[15 · Testing piramida: unit, komponen & integrasi](02-nextjs/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/README.md)** · 5 jam · Selesai
   - Strategi test Next.js: unit test murni untuk Server Actions & DAL (mock database/fetch) di Vitest · Component integration test untuk Client Components & form validation memakai Testing Library + MSW 3 · Menguji async Server Component yang mengembalikan JSX secara terisolasi vs menyerahkan full render ke E2E · Legacy Bridge: test berbasis Jest + next-router-mock lama
-- **[16 · End-to-end testing, visual regression & CI gates](02-nextjs/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/README.md)** · 5 jam · Belum ditulis
+- **[16 · End-to-end testing, visual regression & CI gates](02-nextjs/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/README.md)** · 5 jam · Selesai
   - Menjalankan Playwright melawan build production sesungguhnya (next build && next start) · Menguji end-to-end Server Actions, redirect proxy.ts, header caching, dan SSR HTML status code (200/404) · Audit otomatis Lighthouse/Web Vitals dan pemantauan ukuran First Load Client JS per route · Legacy Bridge: pengujian SSR manual tanpa verifikasi hydration error di console browser
-- **[17 · Error handling, observability & monitoring web](02-nextjs/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/README.md)** · 4 jam · Belum ditulis
+- **[17 · Error handling, observability & monitoring web](02-nextjs/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/README.md)** · 4 jam · Selesai
   - Hirarki pemulihan error App Router: error.tsx, global-error.tsx, not-found.tsx, dan reset() · Next.js instrumentation.ts + OpenTelemetry bawaan untuk menghubungkan trace Server Components ↔ Backend · Integrasi Sentry dual-side (Server error, Edge/Proxy error, Client browser) + Web Vitals telemetry · Legacy Bridge: halaman _error.tsx statis di Pages Router lama
 
 ### Bagian IV · [Arsitektur skala besar](02-nextjs/bagian-4-arsitektur-skala-besar/README.md) · Fase 5 · ±19 jam

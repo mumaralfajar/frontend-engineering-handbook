@@ -82,7 +82,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] `proxy.ts` menyuntikkan header keamanan CSP cryptographic nonce dinamis, Route Handler memvalidasi `Origin`, dan DAL menerapkan masking PII UU PDP pada [Capstone NusaMarket Milestone M3](../../capstone-nusamarket/README.md).
+- [x] `proxy.ts` menyuntikkan header keamanan CSP cryptographic nonce dinamis, Route Handler memvalidasi `Origin`, dan DAL menerapkan masking PII UU PDP pada [Capstone NusaMarket Milestone M3](../../capstone-nusamarket/README.md).
 
 ---
 

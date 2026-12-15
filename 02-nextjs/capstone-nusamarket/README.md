@@ -14,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track Next.js 16 App Router. Setiap modu
 | M5 | Bagian VI | 25–30 | 12 jam | `next-intl` `[locale]`, Technical SEO & dynamic OpenGraph, PostgreSQL full-stack checkout, asisten belanja AI |
 
 > [!NOTE]
-> Milestone **M1–M2** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `zustand@5.1.0`, `server-only@0.0.1`, `zod@4.6.7`, `vitest@5.1.2`). Milestone M3–M5 masih berstatus draft bertahap.
+> Milestone **M1–M3** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `zustand@5.1.0`, `server-only@0.0.1`, `zod@4.6.7`, `msw@3.0.11`, `@playwright/test@1.66.0`, `vitest@5.1.2`). Milestone M4–M5 masih berstatus draft bertahap.
 
 ---
 
@@ -65,9 +65,9 @@ Kebutuhan teknis yang menjadikan **Next.js 16 App Router** tepat untuk domain in
 - [x] Status pembayaran QRIS sandbox diperbarui live melalui SSE Route Handler (`ReadableStream`) tanpa polling agresif.
 
 ### M3 · Proxy, BFF Auth, Playwright & Observability (setelah Bagian III)
-- [ ] `proxy.ts` mengelola redirect optimistik sesi dan header keamanan CSP cryptographic nonce; setiap DAL & Server Action wajib memvalidasi sesi ulang.
-- [ ] Test suite lengkap: Vitest untuk logika DAL/Action murni, Testing Library + MSW 3 untuk pulau Client, serta Playwright E2E melawan `next build && next start`.
-- [ ] `error.tsx`/`global-error.tsx` berfungsi baik dan `instrumentation.ts` mengirim OpenTelemetry trace lintas server ke endpoint API.
+- [x] `proxy.ts` mengelola redirect optimistik sesi dan header keamanan CSP cryptographic nonce; setiap DAL & Server Action wajib memvalidasi sesi ulang.
+- [x] Test suite lengkap: Vitest untuk logika DAL/Action murni, Testing Library + MSW 3 untuk pulau Client, serta Playwright E2E melawan `next build && next start`.
+- [x] `error.tsx`/`global-error.tsx` berfungsi baik dan `instrumentation.ts` mengirim OpenTelemetry trace lintas server ke endpoint API.
 
 ### M4 · Modular DAL, Turborepo & Standalone Ops (setelah Bagian IV–V)
 - [ ] Struktur kode memisahkan `app/` tipis dari `features/`, `entities/`, dan `server/dal/` di dalam Turborepo (`@nusamarket/ui`, `@nusamarket/contracts`).

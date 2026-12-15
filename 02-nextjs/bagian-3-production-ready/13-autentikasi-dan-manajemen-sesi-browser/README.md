@@ -12,7 +12,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 
 1. Menerapkan alur OAuth/OIDC dengan [PKCE](../../../05-lampiran/glosarium.md#pkce) melalui pola [BFF](../../../05-lampiran/glosarium.md#bff) Route Handler dan menyimpan sesi di [HttpOnly cookie](../../../05-lampiran/glosarium.md#httponly-cookie) bertanda tangan HMAC-SHA256 (`SameSite=Lax`).
 2. Membedakan **optimistic redirect** di [`proxy.ts`](../../../05-lampiran/glosarium.md#proxy-nextjs) dari **verifikasi sesi wajib berulang** di Data Access Layer (`server-only`) dan Server Actions.
-3. Merancang *silent refresh* sesi yang aman di perbatasan server tanpa mengekspos access token maupun refresh token ke `localStorage`.
+3. Merancang silent refresh sesi yang aman di perbatasan server tanpa mengekspos access token maupun refresh token ke `localStorage`.
 4. Memigrasi pola autentikasi legacy berbasis `getInitialProps` HOC dan `middleware.ts` ke `proxy.ts` + DAL.
 
 ---
@@ -88,7 +88,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] `proxy.ts` mengelola redirect optimistik sesi untuk rute terproteksi (`/account`) dan setiap DAL (`server-only`) serta Server Action wajib memverifikasi ulang tanda tangan sesi pada [Capstone NusaMarket Milestone M3](../../capstone-nusamarket/README.md).
+- [x] `proxy.ts` mengelola redirect optimistik sesi untuk rute terproteksi (`/account`) dan setiap DAL (`server-only`) serta Server Action wajib memverifikasi ulang tanda tangan sesi pada [Capstone NusaMarket Milestone M3](../../capstone-nusamarket/README.md).
 
 ---
 

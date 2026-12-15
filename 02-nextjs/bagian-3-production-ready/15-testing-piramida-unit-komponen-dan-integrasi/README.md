@@ -80,7 +80,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Test suite piramida lengkap mencakup unit test DAL/Action murni serta component integration test memakai Testing Library + MSW 3 pada [Capstone NusaMarket Milestone M3](../../capstone-nusamarket/README.md).
+- [x] Test suite piramida lengkap mencakup unit test DAL/Action murni serta component integration test memakai Testing Library + MSW 3 pada [Capstone NusaMarket Milestone M3](../../capstone-nusamarket/README.md).
 
 ---
 
