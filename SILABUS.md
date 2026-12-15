@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 21 | 1 | 9 |
+| 01 · Track React | 31 | 23 | 1 | 7 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 37 | 4 | 84 |
+| **Total** | 125 | 39 | 4 | 82 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -130,9 +130,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian V · [DevOps & operasi](01-react/bagian-5-devops-dan-operasi/README.md) · Fase 6 · ±13 jam
 
-- **[22 · Containerization, multi-stage Docker & runtime config](01-react/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/README.md)** · 4 jam · Belum ditulis
+- **[22 · Containerization, multi-stage Docker & runtime config](01-react/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/README.md)** · 4 jam · Selesai
   - Multi-stage Dockerfile untuk React SPA: build dengan Node/pnpm → sajikan statis lewat Nginx non-root (port 8080) · Mengatasi masalah VITE_* yang terbakar saat build: pola runtime config window.__ENV__ / env.js saat container start · Security headers Nginx untuk SPA fallback (try_files $uri /index.html) & healthcheck · Legacy Bridge: satu image Nginx berat berisi seluruh node_modules atau image terpisah per environment dev/staging/prod
-- **[23 · CI/CD, supply chain security & feature flags](01-react/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/README.md)** · 4 jam · Belum ditulis
+- **[23 · CI/CD, supply chain security & feature flags](01-react/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/README.md)** · 4 jam · Selesai
   - GitHub Actions workflow produksi: pnpm store cache, typecheck, Biome/ESLint, Vitest coverage, dan Playwright CI · Supply chain hygiene: pnpm --frozen-lockfile, pnpm audit, Dependabot, dan SBOM/lockfile review · Trunk-based deployment dengan feature flags standar OpenFeature (react-sdk) + gradual rollout & kill switch · Legacy Bridge: deploy FTP/manual dari laptop dan feature toggle hardcode berbasis environment variable
 - **[24 · Hosting, CDN caching & PWA / offline-first](01-react/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/README.md)** · 5 jam · Belum ditulis
   - Aturan emas CDN caching untuk SPA: Cache-Control: immutable max-age=1 tahun untuk hashed JS/CSS, no-cache untuk index.html · Opsi deployment: Nginx/Cloudflare/Vercel/Object Storage + CDN dan penanganan ChunkLoadError pasca-deploy · PWA & Offline-First AntreRapi dengan Workbox + antrean mutasi check-in di IndexedDB saat sinyal putus · Legacy Bridge: Service Worker kustom penuh bug yang men-cache index.html selamanya sehingga user terjebak versi lama

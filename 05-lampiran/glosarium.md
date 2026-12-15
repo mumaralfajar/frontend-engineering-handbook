@@ -701,6 +701,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [LCP](#lcp), [INP](#inp), [CLS](#cls)
 
+<a id="runtime-config"></a>**Runtime Config** — Pola penyuntikan konfigurasi environment (seperti URL API dan mode tenant) saat container atau server dijalankan (misalnya melalui `/env.js` yang mengisi `window.__ENV__`), bukan saat build-time, agar satu artefak image Docker yang sama dapat dipromosikan dari staging ke production.
+
+- Lihat juga: [Cache-Control](#cache-control)
+
 <a id="rxjs-flattening-operators"></a>**RxJS flattening operators** — Operator (`switchMap`, `exhaustMap`, `concatMap`, `mergeMap`) yang meratakan Observable di dalam Observable dengan strategi pembatalan atau antrean spesifik untuk mencegah race condition dan double-submit.
 
 - Lihat juga: [Race condition](#race-condition)
@@ -722,6 +726,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="satisfies-operator"></a>**Satisfies operator** (`satisfies`) — Operator TypeScript yang memvalidasi kesesuaian nilai objek terhadap suatu kontrak tipe tanpa melebarkan atau menghapus tipe literal kunci serta nilai aslinya.
 
 - Lihat juga: [Structural typing](#structural-typing), [Type narrowing](#type-narrowing)
+
+<a id="sbom"></a>**SBOM** (Software Bill of Materials) — Daftar inventaris terstruktur (misalnya format CycloneDX atau SPDX) berisi seluruh paket, versi, lisensi, dan `purl` dependensi langsung maupun transitif dalam sebuah rilis untuk mempercepat audit kerentanan dan kepatuhan lisensi.
+
+- Lihat juga: [OpenFeature](#openfeature)
 
 <a id="semantic-html"></a>**Semantic HTML** — Praktik memilih tag HTML berdasarkan makna serta peran aksesibilitasnya (`<button>`, `<a href>`, `<fieldset>`, `<label>`) alih-alih menyalahgunakan `<div>` atau `<span>` generik untuk kontrol interaktif.
 
