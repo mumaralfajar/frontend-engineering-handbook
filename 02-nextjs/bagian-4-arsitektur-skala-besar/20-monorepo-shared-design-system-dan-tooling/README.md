@@ -75,7 +75,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Paket bersama (`@nusamarket/ui`, `@nusamarket/contracts`) dikonsumsi di dalam Turborepo memakai `transpilePackages` dan `pnpm-workspace.yaml` pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
+- [x] Paket bersama (`@nusamarket/ui`, `@nusamarket/contracts`) dikonsumsi di dalam Turborepo memakai `transpilePackages` dan `pnpm-workspace.yaml` pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
 
 ---
 

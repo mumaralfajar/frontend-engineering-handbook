@@ -1,5 +1,6 @@
 // File: src/app/layout.tsx
 import type { ReactNode } from 'react';
+import { ServiceWorkerRegister } from '@/components/service-worker-register';
 
 export const metadata = {
   title: 'NusaMarket · Modul 24 CDN Caching & PWA',
@@ -9,7 +10,10 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id">
-      <body>{children}</body>
+      <body>
+        <ServiceWorkerRegister />
+        {children}
+      </body>
     </html>
   );
 }

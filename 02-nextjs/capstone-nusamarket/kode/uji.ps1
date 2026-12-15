@@ -3,7 +3,7 @@ Set-StrictMode -Version 2.0
 
 $kodeDir = $PSScriptRoot
 
-Write-Host '=== Menguji Capstone NusaMarket (Next.js 16) · Milestone M1–M3 ==='
+Write-Host '=== Menguji Capstone NusaMarket (Next.js 16) · Milestone M1–M4 ==='
 
 $nodeVer = (& node --version).Trim()
 if ($nodeVer -notmatch '^v?(\d+)\.' -or [int]$Matches[1] -lt 26) {
@@ -21,6 +21,8 @@ try {
         & pnpm install --frozen-lockfile --silent
         if ($LASTEXITCODE -ne 0) { throw 'pnpm install di capstone kode/ gagal.' }
     }
+    & pnpm run lint:boundaries
+    if ($LASTEXITCODE -ne 0) { throw 'lint:boundaries capstone kode/ gagal.' }
     & pnpm run build
     if ($LASTEXITCODE -ne 0) { throw 'Build Next.js capstone kode/ gagal.' }
     & pnpm run typecheck
@@ -30,14 +32,14 @@ try {
 } finally {
     Pop-Location
 }
-Write-Host 'LULUS  [2/7] kode/ (next build, tsc --noEmit & vitest run)'
+Write-Host 'LULUS  [2/7] kode/ (lint:boundaries, next build, tsc --noEmit & vitest run)'
 
 function Get-ScopedFiles {
     param(
         [string]$Root,
         [string[]]$Extensions = @()
     )
-    $skipDirs = @('node_modules', 'dist', '.next', '.vite', 'coverage')
+    $skipDirs = @('node_modules', 'dist', '.next', '.turbo', '.vite', 'coverage')
     $stack = New-Object 'System.Collections.Generic.Stack[string]'
     $stack.Push($Root)
     $results = @()
@@ -89,25 +91,42 @@ Write-Host 'LULUS  [4/7] Bebas UTF-8 BOM dan byte NUL'
 
 $requiredPaths = @(
     'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
+    'turbo.json',
+    'Dockerfile',
+    '.dockerignore',
     'playwright.config.ts',
     'e2e\nusamarket-m3.spec.ts',
+    'e2e\nusamarket-m4.spec.ts',
     'public\images\hero-nusamarket.png',
+    'public\sw.js',
+    'scripts\check-boundaries.mjs',
+    'packages\contracts\package.json',
+    'packages\ui\package.json',
     'src\proxy.ts',
     'src\instrumentation.ts',
+    'src\entities\product\model.ts',
+    'src\features\catalog-filter\filter-products.tsx',
     'src\server\catalog-dal.ts',
     'src\server\catalog-cache.ts',
     'src\server\qris-checkout-dal.ts',
     'src\server\session-dal.ts',
+    'src\server\dal\runtime-config-dal.ts',
     'src\app\error.tsx',
     'src\app\global-error.tsx',
     'src\app\not-found.tsx',
-    'src\app\account\page.tsx'
+    'src\app\account\page.tsx',
+    'src\app\manifest.ts',
+    'src\app\offline\page.tsx',
+    'src\app\api\health\route.ts',
+    'src\app\api\v1\public-catalog\route.ts',
+    'test\capstone-nusamarket-m4.test.tsx'
 )
 foreach ($rel in $requiredPaths) {
     $full = Join-Path $kodeDir $rel
     if (-not (Test-Path -LiteralPath $full)) { throw "Berkas capstone wajib hilang: $rel" }
 }
-Write-Host 'LULUS  [5/7] Struktur kode/, pnpm-lock.yaml, DAL, Proxy, Playwright & OTel lengkap'
+Write-Host 'LULUS  [5/7] Struktur kode/, workspace packages, Dockerfile, PWA & Playwright lengkap'
 
 $dalSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\server\catalog-dal.ts') -Raw -Encoding UTF8
 $sessionSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\server\session-dal.ts') -Raw -Encoding UTF8
@@ -119,8 +138,12 @@ Write-Host 'LULUS  [6/7] Isolasi server-only, CSP nonce & proteksi BR-01..BR-04 
 
 $instSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\instrumentation.ts') -Raw -Encoding UTF8
 $m3TestSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'test\capstone-nusamarket-m3.test.tsx') -Raw -Encoding UTF8
-if ($instSrc -notmatch 'onRequestError' -or $m3TestSrc -notmatch 'msw/node') {
-    throw 'Acceptance criteria Milestone M3 (instrumentation.ts, MSW 3) belum lengkap.'
+$cfgSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'next.config.ts') -Raw -Encoding UTF8
+$dockerSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'Dockerfile') -Raw -Encoding UTF8
+$swSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'public\sw.js') -Raw -Encoding UTF8
+$m4E2eSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'e2e\nusamarket-m4.spec.ts') -Raw -Encoding UTF8
+if ($instSrc -notmatch 'onRequestError' -or $m3TestSrc -notmatch 'msw/node' -or $cfgSrc -notmatch "output:\s*'standalone'" -or $cfgSrc -notmatch 'transpilePackages' -or $dockerSrc -notmatch 'USER nextjs' -or $swSrc -notmatch '/api/auth' -or $swSrc -notmatch '/offline' -or $m4E2eSrc -notmatch 'public-catalog') {
+    throw 'Acceptance criteria Milestone M3/M4 belum lengkap.'
 }
-Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1–M3 lulus'
-Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone NusaMarket M1–M3).'
+Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1–M4 lulus'
+Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone NusaMarket M1–M4).'

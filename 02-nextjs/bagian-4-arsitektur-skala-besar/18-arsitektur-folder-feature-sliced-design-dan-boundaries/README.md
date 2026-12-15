@@ -92,7 +92,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Struktur kode memisahkan `app/` tipis dari `features/`, `entities/`, dan `server/dal/` dengan penegakan aturan import lintas boundary pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
+- [x] Struktur kode memisahkan `app/` tipis dari `features/`, `entities/`, dan `server/dal/` dengan penegakan aturan import lintas boundary pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
 
 ---
 

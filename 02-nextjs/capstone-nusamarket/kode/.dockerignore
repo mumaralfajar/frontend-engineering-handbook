@@ -1,0 +1,16 @@
+# File: .dockerignore
+node_modules
+.next
+.turbo
+.git
+.gitignore
+.env
+.env.*
+coverage
+dist
+*.log
+playwright-report
+test-results
+test
+e2e
+uji.ps1

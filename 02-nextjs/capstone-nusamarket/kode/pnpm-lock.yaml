@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@nusamarket/contracts':
+        specifier: workspace:*
+        version: link:packages/contracts
+      '@nusamarket/ui':
+        specifier: workspace:*
+        version: link:packages/ui
       next:
         specifier: 16.5.1
         version: 16.5.1(@playwright/test@1.66.0)(@types/node@22.15.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -63,6 +69,14 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.15.3)(jsdom@31.3.0)(msw@3.0.11(@types/node@22.15.3)(typescript@7.0.2)(vite@8.4.4(@types/node@22.15.3)))(vite@8.4.4(@types/node@22.15.3))
+
+  packages/contracts: {}
+
+  packages/ui:
+    dependencies:
+      react:
+        specifier: '>=19.0.0'
+        version: 19.3.1
 
 packages:
 

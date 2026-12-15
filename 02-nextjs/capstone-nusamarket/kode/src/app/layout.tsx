@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ServiceWorkerRegister } from '../components/service-worker-register';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -11,7 +12,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1–M3)',
+  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1–M4)',
   description: 'Katalog produk lokal kurasi dan artikel editorial nusamarket.test',
 };
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/account">Akun</Link>
           </nav>
         </header>
+        <ServiceWorkerRegister />
         {children}
       </body>
     </html>

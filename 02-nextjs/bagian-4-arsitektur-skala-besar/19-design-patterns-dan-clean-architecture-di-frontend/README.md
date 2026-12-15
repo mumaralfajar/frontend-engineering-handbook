@@ -75,7 +75,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Pola Clean Architecture (domain use-case murni terpisah dari adapter App Router + Strategy pembayaran + Repository Port `server-only`) diterapkan pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
+- [x] Pola Clean Architecture (domain use-case murni terpisah dari adapter App Router + Strategy pembayaran + Repository Port `server-only`) diterapkan pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
 
 ---
 

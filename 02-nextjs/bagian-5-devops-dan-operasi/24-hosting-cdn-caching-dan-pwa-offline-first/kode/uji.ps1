@@ -106,7 +106,7 @@ foreach ($r in $roots) {
         if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
             throw "UTF-8 BOM ditemukan di: $($f.FullName)"
         }
-        if ($bytes -contains 0x00) {
+        if ($bytes -contains 0x00 -and $f.Extension -ne '.png') {
             throw "Byte NUL ditemukan di: $($f.FullName)"
         }
     }

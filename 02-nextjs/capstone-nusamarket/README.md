@@ -14,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track Next.js 16 App Router. Setiap modu
 | M5 | Bagian VI | 25–30 | 12 jam | `next-intl` `[locale]`, Technical SEO & dynamic OpenGraph, PostgreSQL full-stack checkout, asisten belanja AI |
 
 > [!NOTE]
-> Milestone **M1–M3** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `zustand@5.1.0`, `server-only@0.0.1`, `zod@4.6.7`, `msw@3.0.11`, `@playwright/test@1.66.0`, `vitest@5.1.2`). Milestone M4–M5 masih berstatus draft bertahap.
+> Milestone **M1–M4** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `zustand@5.1.0`, `server-only@0.0.1`, `zod@4.6.7`, `msw@3.0.11`, `@playwright/test@1.66.0`, `vitest@5.1.2`, `@nusamarket/contracts`, `@nusamarket/ui`). Milestone M5 masih berstatus draft bertahap.
 
 ---
 
@@ -70,9 +70,9 @@ Kebutuhan teknis yang menjadikan **Next.js 16 App Router** tepat untuk domain in
 - [x] `error.tsx`/`global-error.tsx` berfungsi baik dan `instrumentation.ts` mengirim OpenTelemetry trace lintas server ke endpoint API.
 
 ### M4 · Modular DAL, Turborepo & Standalone Ops (setelah Bagian IV–V)
-- [ ] Struktur kode memisahkan `app/` tipis dari `features/`, `entities/`, dan `server/dal/` di dalam Turborepo (`@nusamarket/ui`, `@nusamarket/contracts`).
-- [ ] Multi-stage Dockerfile menghasilkan image `output: "standalone"` non-root dengan konfigurasi environment runtime server terpisah dari build-time.
-- [ ] Offline app-shell dasar via Serwist PWA serta audit header `Cache-Control` lulus di Playwright.
+- [x] Struktur kode memisahkan `app/` tipis dari `features/`, `entities/`, dan `server/dal/` di dalam Turborepo (`@nusamarket/ui`, `@nusamarket/contracts`).
+- [x] Multi-stage Dockerfile menghasilkan image `output: "standalone"` non-root dengan konfigurasi environment runtime server terpisah dari build-time.
+- [x] Offline app-shell dasar via Serwist PWA serta audit header `Cache-Control` lulus di Playwright.
 
 ### M5 · Technical SEO, DB BFF & Asisten Belanja AI (setelah Bagian VI)
 - [ ] Routing multilingual `next-intl` (`[locale]` ID/EN) lengkap dengan JSON-LD Schema.org, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx`.

@@ -124,7 +124,7 @@ Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SI
 | 3 | Bagian II × 3 track (+ Capstone M2) | 15 modul + Capstone M2 | Sedang dikerjakan (React 5/5 + Capstone M2 selesai; Next.js 5/5 + Capstone M2 selesai) |
 | 4 | Bagian III × 3 track (+ Capstone M3) | 15 modul + Capstone M3 | Sedang dikerjakan (React 5/5 + Capstone M3 selesai; Next.js 5/5 + Capstone M3 selesai) |
 | 5 | Bagian IV × 3 track | 12 modul | Sedang dikerjakan (React 4/4 selesai; Next.js 4/4 selesai) |
-| 6 | Bagian V × 3 track (+ Capstone M4) | 9 modul | Sedang dikerjakan (React 3/3 + Capstone M4 selesai; Next.js 3/3) |
+| 6 | Bagian V × 3 track (+ Capstone M4) | 9 modul | Sedang dikerjakan (React 3/3 + Capstone M4 selesai; Next.js 3/3 + Capstone M4 selesai) |
 | 7 | Bagian VI × 3 track (+ Capstone M5 final) | 18 modul | Sedang dikerjakan (React 6/6: Modul 25–30 + Capstone M5 final selesai) |
 | 8 | `04-perbandingan` & sisa `05-lampiran` + audit konsistensi menyeluruh | 9 modul + 6 lampiran | Belum dimulai |
 

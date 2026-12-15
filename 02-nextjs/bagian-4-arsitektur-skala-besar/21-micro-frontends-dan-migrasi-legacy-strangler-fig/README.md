@@ -84,7 +84,7 @@ Jalankan seluruh verifikasi modul ini lewat PowerShell:
 
 ## Checkpoint capstone
 
-- [ ] Strategi batas arsitektur antar-domain, kesiapan integrasi Multi-Zones, serta panduan pemecahan modul tanpa bottleneck tim disiapkan pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
+- [x] Strategi batas arsitektur antar-domain, kesiapan integrasi Multi-Zones, serta panduan pemecahan modul tanpa bottleneck tim disiapkan pada [Capstone NusaMarket Milestone M4](../../capstone-nusamarket/README.md).
 
 ---
 
