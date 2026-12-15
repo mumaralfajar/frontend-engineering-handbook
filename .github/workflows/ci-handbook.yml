@@ -48,6 +48,8 @@ jobs:
           - 01-react/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/kode
           - 01-react/bagian-3-production-ready/13-autentikasi-dan-manajemen-sesi-browser/kode
           - 01-react/bagian-3-production-ready/14-otorisasi-xss-csrf-hardening-dan-uu-pdp/kode
+          - 01-react/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/kode
+          - 01-react/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

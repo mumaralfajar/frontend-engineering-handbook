@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 14 | 1 | 16 |
+| 01 · Track React | 31 | 16 | 1 | 14 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 30 | 4 | 91 |
+| **Total** | 125 | 32 | 4 | 89 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -110,9 +110,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - OAuth 2.0 Authorization Code + PKCE melawan Keycloak (infra/ opsional) & trade-off token di SPA · Pola BFF (HttpOnly cookie session) vs In-Memory Access Token + Refresh Cookie · Menangani silent refresh queue (Single-Flight) agar 5 API paralel tidak memicu 5 refresh token tabrakan · Legacy Bridge: bahaya menyimpan JWT di localStorage dan migrasi dari implicit flow lama
 - **[14 · Otorisasi, XSS/CSRF hardening & UU PDP](01-react/bagian-3-production-ready/14-otorisasi-xss-csrf-hardening-dan-uu-pdp/README.md)** · 5 jam · Selesai
   - RBAC/ABAC di UI React (prinsip UX saja, bukan batas keamanan sebenarnya) + protected route & conditional menu · Mencegah XSS: bahaya dangerouslySetInnerHTML, sanitasi DOMPurify, dan konfigurasi CSP + Trusted Types · Proteksi CSRF saat berbicara ke BFF dan masking data pribadi (NIK/telepon/saldo) sesuai UU PDP · Legacy Bridge: me-render HTML user langsung tanpa sanitasi di komponen rich text lama
-- **[15 · Testing piramida: unit, komponen & integrasi](01-react/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/README.md)** · 5 jam · Belum ditulis
+- **[15 · Testing piramida: unit, komponen & integrasi](01-react/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/README.md)** · 5 jam · Selesai
   - Vitest 5 + React Testing Library + user-event: query berbasis aksesibilitas (getByRole/getByLabelText) · Integrasi jaringan nyata di test menggunakan MSW 3 (server.use untuk skenario error 4xx/5xx) · Menguji custom hooks (renderHook), TanStack Query cache, serta pengecekan aksesibilitas vitest-axe · Legacy Bridge: migrasi Jest + Enzyme shallow rendering ke Vitest + Testing Library
-- **[16 · End-to-end testing, visual regression & CI gates](01-react/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/README.md)** · 5 jam · Belum ditulis
+- **[16 · End-to-end testing, visual regression & CI gates](01-react/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/README.md)** · 5 jam · Selesai
   - Playwright 1.66: Page Object Model, reusable auth storageState, dan web-first assertions bebas sleep · Network mocking deterministik di Playwright (route.fulfill / HAR) + visual snapshot regression · Accessibility E2E gate (@axe-core/playwright) dan bundle size budget di CI (size-limit) · Legacy Bridge: migrasi suite Cypress/Selenium lambat dan flaky ke Playwright paralel
 - **[17 · Error handling, observability & monitoring web](01-react/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/README.md)** · 4 jam · Belum ditulis
   - Error Boundaries (react-error-boundary) per widget agar satu error tidak memicu White Screen total · Global unhandledrejection capture & pelaporan ke Sentry dengan source maps aman (hidden dari user) · OpenTelemetry Browser: menyuntikkan header traceparent W3C ke API backend + merekam RUM Core Web Vitals · Legacy Bridge: class getDerivedStateFromError manual tanpa fallback recovery tombol retry

@@ -569,6 +569,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## P
 
+<a id="page-object-model"></a>**Page Object Model (POM)** — Pola desain pengujian E2E yang merangkum locator aksesibel dan aksi pengguna suatu halaman ke dalam class khusus agar skenario test terpisah dari detail markup DOM.
+
+- Lihat juga: [Playwright](#playwright), [Web-first assertions](#web-first-assertions)
+
 <a id="page-visibility-api"></a>**Page Visibility API** — Web API (`document.visibilityState` dan event `visibilitychange`) untuk mendeteksi kapan tab browser disembunyikan atau kembali terlihat sehingga aplikasi dapat menjeda stream SSE/WebSocket atau polling di latar belakang.
 
 - Lihat juga: [Exponential backoff & Jitter](#exponential-backoff)
@@ -915,6 +919,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="weakmap"></a>**WeakMap** — Koleksi pasangan kunci-nilai dengan kunci wajib objek atau fungsi serta memegang referensi lemah agar garbage collector tetap dapat membersihkan objek kunci beserta cache-nya otomatis begitu tidak terpakai lagi.
 
 - Lihat juga: [Prototype chain](#prototype-chain), [Memoization](#memoization)
+
+<a id="web-first-assertions"></a>**Web-first assertions** — Assertion asinkron di Playwright (seperti `toBeVisible()` atau `toHaveText()`) yang otomatis melakukan retry secara reaktif hingga kondisi DOM terpenuhi atau timeout habis, menggantikan `sleep`/`waitForTimeout`.
+
+- Lihat juga: [Playwright](#playwright), [Page Object Model (POM)](#page-object-model)
 
 <a id="web-storage"></a>**Web Storage** (`localStorage` / `sessionStorage`) — API penyimpanan key-value sinkron di browser (±5–10 MB per origin); cocok untuk preferensi UI ringan yang dibungkus parser berversi, namun dilarang untuk token autentikasi karena dapat dibaca script XSS.
 
