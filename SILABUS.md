@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 0 | 1 | 30 |
+| 01 · Track React | 31 | 3 | 1 | 27 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 16 | 4 | 105 |
+| **Total** | 125 | 19 | 4 | 102 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -76,11 +76,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian I · [Fondasi framework](01-react/bagian-1-fondasi-framework/README.md) · Fase 2 · ±30 jam
 
-- **[01 · Anatomi project & mental model rendering](01-react/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/README.md)** · 4 jam · Belum ditulis
+- **[01 · Anatomi project & mental model rendering](01-react/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/README.md)** · 4 jam · Selesai
   - Struktur project Vite 8 + React 19.3 dengan TypeScript strict · JSX, React Element tree, Virtual DOM, dan Fiber reconciliation loop · Component tree CSR, StrictMode, dan aturan kemurnian fungsi render · Legacy Bridge: Class Component & ReactDOM.render lama vs createRoot modern
-- **[02 · Komponen, komposisi & control flow](01-react/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/README.md)** · 4 jam · Belum ditulis
+- **[02 · Komponen, komposisi & control flow](01-react/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/README.md)** · 4 jam · Selesai
   - Props, callback props, dan meneruskan ref sebagai prop biasa di React 19 (tanpa forwardRef) · Komposisi children, slot props, dan render props untuk komponen UI fleksibel · Conditional rendering (&& aman dari angka 0 vs ternary) dan list rendering + aturan key · Legacy Bridge: forwardRef dan defaultProps pada React 18 ke bawah
-- **[03 · Reactivity, lifecycle & side effect](01-react/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Belum ditulis
+- **[03 · Reactivity, lifecycle & side effect](01-react/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Selesai
   - useState, batching update, dan updater function saat state bergantung nilai sebelumnya · Membedakan render, commit phase, dan side effect: kapan TIDAK membutuhkan useEffect (derived state) · useEffect cleanup, useLayoutEffect untuk pengukuran DOM, useRef (termasuk ref cleanup function React 19), dan useSyncExternalStore · Legacy Bridge: componentDidMount/Update/Unmount vs hooks & effect dependencies
 - **[04 · Dependency sharing & code reuse](01-react/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Belum ditulis
   - Ekstraksi logika berulang menjadi Custom Hooks yang teruji dan terpisah dari DOM · React Context API (React 19 <Context value={...}> langsung), pemisahan state vs dispatch untuk cegah re-render massal · Pola Compound Components dan Headless UI hooks untuk design system · Legacy Bridge: Context.Provider verbose dan Higher-Order Components (HOC) di kode lama
