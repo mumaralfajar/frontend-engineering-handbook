@@ -146,6 +146,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Hot observable](#hot-observable)
 
+<a id="command-pattern"></a>**Command pattern** — Pola desain yang membungkus aksi mutasi state ke objek pasangan `execute` dan `undo` sehingga aplikasi mendukung fitur Undo/Redo secara aman dan immutable.
+
+- Lihat juga: [Immutability](#immutability), [Facade pattern](#facade-pattern)
+
 <a id="component-harness"></a>**ComponentHarness** — Abstraksi Page Object resmi dari Angular CDK (`@angular/cdk/testing`) untuk menguji komponen UI kompleks tanpa terikat pada struktur DOM internalnya.
 
 <a id="composite"></a>**Composite (browser pipeline)** — Tahap akhir browser rendering pipeline di GPU yang menggabungkan layer bitmap; animasi `transform` dan `opacity` berjalan di tahap ini tanpa memicu Layout atau Paint ulang.
@@ -791,6 +795,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="strangler-fig"></a>**Strangler Fig pattern** — Strategi migrasi aplikasi web legacy secara bertahap rute demi rute di balik reverse proxy (seperti `proxy.ts`, Next.js `rewrites`, atau Nginx) tanpa menghentikan operasional sistem.
 
 - Lihat juga: [Micro-Frontends](#micro-frontends)
+
+<a id="strategy-pattern"></a>**Strategy pattern** — Pola desain yang memetakan variasi aturan bisnis (seperti tier diskon atau metode pembayaran) ke fungsi/implementasi terpisah yang bertipe seragam tanpa rangkaian `if/else` panjang.
+
+- Lihat juga: [Facade pattern](#facade-pattern)
 
 <a id="streaming-ssr"></a>**Streaming SSR / Suspense** — Teknik mengirim HTML halaman dari server secara bertahap (chunked HTTP transfer) menggunakan `<Suspense>` agar kerangka UI tampil instan sementara bagian data lambat menyusul.
 

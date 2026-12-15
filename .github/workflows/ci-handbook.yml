@@ -94,6 +94,8 @@ jobs:
           - 01-react/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/kode
           - 01-react/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/kode
           - 01-react/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/kode
+          - 01-react/bagian-4-arsitektur-skala-besar/18-arsitektur-folder-feature-sliced-design-dan-boundaries/kode
+          - 01-react/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -115,6 +117,9 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm run typecheck
+          if node -e "const p=require('./package.json'); process.exit(p.scripts?.['lint:boundaries'] ? 0 : 1)"; then
+            pnpm run lint:boundaries
+          fi
           pnpm run build
           if node -e "const p=require('./package.json'); process.exit(p.scripts?.budget ? 0 : 1)"; then
             pnpm run budget
