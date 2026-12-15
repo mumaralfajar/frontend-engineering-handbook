@@ -1,0 +1,140 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NusaMarket Orders Contract",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pesanan berbasis cursor pagination",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrder",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateOrderRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pesanan baru tercipta",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderDto" }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik Idempotency-Key dengan payload berbeda",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi payload gagal",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateOrderRequest": {
+        "type": "object",
+        "required": ["customer_name", "total_idr"],
+        "properties": {
+          "customer_name": { "type": "string" },
+          "total_idr": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "OrderDto": {
+        "type": "object",
+        "required": ["order_id", "customer_name", "total_idr", "created_at_utc", "status"],
+        "properties": {
+          "order_id": { "type": "string" },
+          "customer_name": { "type": "string" },
+          "total_idr": { "type": "integer" },
+          "created_at_utc": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "enum": ["pending", "paid", "cancelled"] }
+        }
+      },
+      "OrderListResponse": {
+        "type": "object",
+        "required": ["items", "next_cursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderDto" }
+          },
+          "next_cursor": { "type": ["string", "null"] }
+        }
+      },
+      "FieldViolation": {
+        "type": "object",
+        "required": ["field", "message"],
+        "properties": {
+          "field": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": ["type", "title", "status"],
+        "properties": {
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string" },
+          "errors": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FieldViolation" }
+          }
+        }
+      }
+    }
+  }
+}

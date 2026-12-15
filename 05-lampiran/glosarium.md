@@ -168,6 +168,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Git rebase](#git-rebase), [ADR](#adr)
 
+<a id="core-web-vitals"></a>**Core Web Vitals** — Tiga metrik pengalaman pengguna resmi dari web.dev untuk mengukur kecepatan pemuatan ([LCP](#lcp) `<= 2500 ms`), kelincahan interaksi ([INP](#inp) `<= 200 ms`), dan kestabilan visual ([CLS](#cls) `<= 0.1`) di lapangan pada persentil ke-75.
+
+- Lihat juga: [LCP](#lcp), [INP](#inp), [CLS](#cls), [TTFB](#ttfb)
+
 <a id="cors"></a>**CORS** (Cross-Origin Resource Sharing) — Mekanisme header HTTP dari server yang mengizinkan browser pada origin berbeda membaca respons API.
 
 - Lihat juga: [SOP](#sop)
@@ -193,6 +197,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="css-grid"></a>**CSS Grid** (`display: grid`) — Sistem tata letak CSS dua dimensi untuk mengontrol baris dan kolom bersamaan, mendukung `grid-template-areas`, ukuran responsif `minmax()`, serta pelurusan baris turunan lewat Subgrid.
 
 - Lihat juga: [Flexbox](#flexbox), [Subgrid](#subgrid)
+
+<a id="cursor-pagination"></a>**Cursor pagination** — Teknik paginasi berbasis penanda buram (`base64url` dari ID atau pasangan waktu+ID item terakhir) sehingga sisipan baris baru di awal daftar tidak pernah menggeser atau menduplikasi item pada halaman berikutnya.
+
+- Lihat juga: [Idempotency key](#idempotency-key), [ACL](#acl)
 
 ---
 
@@ -509,6 +517,14 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 ## O
 
+<a id="oauth-2"></a>**OAuth 2.0** — Kerangka standar otorisasi terdelegasi menggunakan Authorization Code Flow dengan [PKCE](#pkce) (`S256`) dan validasi parameter `state` agar aplikasi web memperoleh token akses secara aman tanpa menyimpan kredensial sandi pengguna.
+
+- Lihat juga: [PKCE](#pkce), [BFF](#bff)
+
+<a id="openapi"></a>**OpenAPI** — Spesifikasi kontrak API HTTP berbasis JSON atau YAML netral bahasa (v3.0/v3.1) untuk mendeskripsikan endpoint, skema request, serta struktur respons sehingga tipe TypeScript dapat dihasilkan otomatis pada saat build.
+
+- Lihat juga: [ACL](#acl), [Problem Details (RFC 9457)](#problem-details)
+
 <a id="openfeature"></a>**OpenFeature** — Spesifikasi standar terbuka vendor-agnostic untuk feature flag API sehingga kode aplikasi frontend dapat mengganti penyedia flag (JSON lokal, LaunchDarkly, Unleash, Flagd) tanpa mengubah logika bisnis.
 
 <a id="opentelemetry"></a>**OpenTelemetry (OTel)** — Standar terbuka observabilitas untuk mengumpulkan trace, metric, dan log lintas browser dan backend melalui header propagasi `traceparent`.
@@ -546,6 +562,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="preflight-request"></a>**Preflight request** — Request HTTP `OPTIONS` otomatis yang dikirim browser sebelum request lintas origin non-sederhana untuk memeriksa izin method dan header via kebijakan CORS server.
 
 - Lihat juga: [CORS](#cors), [SOP](#sop)
+
+<a id="problem-details"></a>**Problem Details (RFC 9457)** — Format JSON standar IETF (`application/problem+json`) untuk payload error HTTP yang konsisten berisi `type`, `title`, `status`, `detail`, `instance`, serta field ekstensi seperti daftar kesalahan validasi `errors`.
+
+- Lihat juga: [OpenAPI](#openapi), [ACL](#acl)
 
 <a id="promise-combinator"></a>**Promise combinator** — Sekelompok metode statis `Promise` (`Promise.all`, `Promise.allSettled`, `Promise.race`, `Promise.any`) untuk menyatukan dan mengendalikan kontrak penyelesaian banyak operasi asinkron sekaligus.
 
@@ -635,6 +655,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [CORS](#cors)
 
+<a id="samesite-cookie"></a>**SameSite cookie** — Atribut cookie (`Strict`, `Lax`, atau `None; Secure`) yang mengatur apakah browser melampirkan cookie sesi pada permintaan lintas situs guna meredam serangan [CSRF](#csrf).
+
+- Lihat juga: [CSRF](#csrf), [HttpOnly cookie](#httponly-cookie)
+
 <a id="satisfies-operator"></a>**Satisfies operator** (`satisfies`) — Operator TypeScript yang memvalidasi kesesuaian nilai objek terhadap suatu kontrak tipe tanpa melebarkan atau menghapus tipe literal kunci serta nilai aslinya.
 
 - Lihat juga: [Structural typing](#structural-typing), [Type narrowing](#type-narrowing)
@@ -682,6 +706,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 <a id="specificity"></a>**Specificity** — Bobot tiga komponen `(ID, class/atribut/pseudo-class, elemen/pseudo-element)` yang menentukan pemenang aturan CSS ketika deklarasi berada pada asal dan `@layer` yang sama; `:where()` selalu berbobot nol.
 
 - Lihat juga: [Cascade layers](#cascade-layers), [Design tokens](#design-tokens)
+
+<a id="ssg"></a>**SSG** (Static Site Generation) — Strategi me-render halaman menjadi berkas HTML statis sekali pada waktu build agar dapat langsung disajikan oleh CDN dengan latensi TTFB minimal.
+
+- Lihat juga: [SSR](#ssr), [ISR](#isr), [CSR](#csr)
 
 <a id="ssr"></a>**SSR** (Server-Side Rendering) — Me-render komponen UI di server menjadi HTML lengkap sebelum dikirim ke browser untuk mempercepat LCP awal dan meningkatkan SEO.
 

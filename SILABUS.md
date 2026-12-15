@@ -7,13 +7,13 @@
 
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
-| 00 · Fondasi bersama | 16 | 13 | 0 | 3 |
+| 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 0 | 1 | 30 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 13 | 4 | 108 |
+| **Total** | 125 | 16 | 4 | 105 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -61,11 +61,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Runtime Node.js 26 LTS, npm scripts, dan pnpm lockfile (bebas phantom dependency) · Cara kerja dev server berbasis native ESM vs bundler production (Vite, Rollup/Rolldown, esbuild) · Tree-shaking, code splitting, environment variables saat build vs runtime · Code quality otomatis dengan Biome dan ESLint/Prettier + pre-commit checks
 - **[F13 · Dasar testing web: Vitest & DOM testing](00-fondasi/F13-dasar-testing-web-vitest-dan-dom-testing/README.md)** · 4 jam · Selesai
   - Filosofi Testing Trophy di frontend: unit, integration komponen, dan E2E · Menulis test dengan Vitest 5: describe/it/expect, spy, fake timers untuk waktu/debounce · Menguji manipulasi DOM dan interaksi event tanpa bergantung pada detail CSS internal · Menguji kode asinkron dan HTTP boundary dengan fetch mock yang bersih
-- **[F14 · Kontrak API web: REST, RFC 9457, OpenAPI & CORS](00-fondasi/F14-kontrak-api-web-rest-rfc-9457-openapi-dan-cors/README.md)** · 4 jam · Belum ditulis
+- **[F14 · Kontrak API web: REST, RFC 9457, OpenAPI & CORS](00-fondasi/F14-kontrak-api-web-rest-rfc-9457-openapi-dan-cors/README.md)** · 4 jam · Selesai
   - Konvensi REST (status code, idempotency key pada POST/checkout, pagination cursor vs offset) · Mem-parse format error standar Problem Details (RFC 9457) di client · Menghasilkan tipe TypeScript otomatis dari OpenAPI spec untuk frontend · Anti-Corruption Layer (mapper DTO API → model domain UI) dan timezone UTC → WIB/WITA/WIT
-- **[F15 · Keamanan web dasar: XSS, CSRF, CSP & autentikasi browser](00-fondasi/F15-keamanan-web-dasar-xss-csrf-csp-dan-autentikasi-browser/README.md)** · 4 jam · Belum ditulis
+- **[F15 · Keamanan web dasar: XSS, CSRF, CSP & autentikasi browser](00-fondasi/F15-keamanan-web-dasar-xss-csrf-csp-dan-autentikasi-browser/README.md)** · 4 jam · Selesai
   - Model ancaman XSS (Stored, Reflected, DOM XSS) dan bahaya innerHTML · CSRF dan perlindungan SameSite cookie + Origin/token checks · Content Security Policy (CSP) dan Trusted Types secara konseptual · OAuth 2.0 Authorization Code + PKCE dan trade-off penyimpanan token di browser vs BFF
-- **[F16 · Peta arsitektur rendering & performa](00-fondasi/F16-peta-arsitektur-rendering-dan-performa/README.md)** · 3 jam · Belum ditulis
+- **[F16 · Peta arsitektur rendering & performa](00-fondasi/F16-peta-arsitektur-rendering-dan-performa/README.md)** · 3 jam · Selesai
   - Spektrum rendering: CSR (Vite SPA), SSR, SSG, ISR, Streaming SSR, dan Partial Prerendering · Bagaimana Hydration dan Incremental Hydration bekerja di browser · Mengukur kualitas lewat Core Web Vitals (TTFB, LCP, INP, CLS) · Memetakan fondasi web ini ke tiga track: React 19, Next.js 16 App Router, dan Angular 22
 
 ---

@@ -1,0 +1,16 @@
+{
+  "name": "belajar-f16-rendering-cwv",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Project contoh Modul F16: Spektrum rendering (CSR/SSG/ISR/SSR/Streaming/PPR), Core Web Vitals, dan peta 3 track",
+  "scripts": {
+    "start": "node src/demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}

@@ -20,8 +20,8 @@ Konsep web lintas framework yang dipelajari sekali untuk ketiga track: browser d
 | F11 | [TypeScript 2: generics, utility/mapped types & discriminated union](F11-typescript-2-generics-utility-mapped-types-dan-discriminated-union/README.md) | 5 jam | Selesai |
 | F12 | [Tooling modern: Node.js, pnpm, bundler, Vite & linter](F12-tooling-modern-nodejs-pnpm-bundler-vite-dan-linter/README.md) | 4 jam | Selesai |
 | F13 | [Dasar testing web: Vitest & DOM testing](F13-dasar-testing-web-vitest-dan-dom-testing/README.md) | 4 jam | Selesai |
-| F14 | [Kontrak API web: REST, RFC 9457, OpenAPI & CORS](F14-kontrak-api-web-rest-rfc-9457-openapi-dan-cors/README.md) | 4 jam | Belum ditulis |
-| F15 | [Keamanan web dasar: XSS, CSRF, CSP & autentikasi browser](F15-keamanan-web-dasar-xss-csrf-csp-dan-autentikasi-browser/README.md) | 4 jam | Belum ditulis |
-| F16 | [Peta arsitektur rendering & performa](F16-peta-arsitektur-rendering-dan-performa/README.md) | 3 jam | Belum ditulis |
+| F14 | [Kontrak API web: REST, RFC 9457, OpenAPI & CORS](F14-kontrak-api-web-rest-rfc-9457-openapi-dan-cors/README.md) | 4 jam | Selesai |
+| F15 | [Keamanan web dasar: XSS, CSRF, CSP & autentikasi browser](F15-keamanan-web-dasar-xss-csrf-csp-dan-autentikasi-browser/README.md) | 4 jam | Selesai |
+| F16 | [Peta arsitektur rendering & performa](F16-peta-arsitektur-rendering-dan-performa/README.md) | 3 jam | Selesai |
 
 ← [Silabus](../SILABUS.md) · [README](../README.md)
