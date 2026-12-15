@@ -32,7 +32,7 @@ flowchart LR
 
 Praktik utama pada workflow tersebut:
 
-- **`permissions: contents: read`:** Token GitHub Actions dibatasi seminimal mungkin (*least privilege*).
+- **`permissions: contents: read`:** Token GitHub Actions dibatasi seminimal mungkin (least privilege).
 - **`concurrency.cancel-in-progress: true`:** Membatalkan run lama pada branch PR yang sama ketika commit baru masuk agar antrean runner tetap efisien.
 - **`--frozen-lockfile`:** Menggagalkan build seketika jika `pnpm-lock.yaml` tidak sinkron dengan `package.json`.
 
@@ -46,13 +46,19 @@ Implementasi gate di [kode/src/security/supply-chain.ts](kode/src/security/suppl
 
 1. **Integritas lockfile:** Memastikan instalasi memakai `--frozen-lockfile` dan SHA integritas pada `pnpm-lock.yaml`.
 2. **Pemindaian advisory (`pnpm audit`):** Memblokir rilis bila ditemukan kerentanan `high` atau `critical` yang belum di-patch.
-3. **Ekspor [SBOM](../../../05-lampiran/glosarium.md#sbom):** Menghasilkan daftar komponen beserta versi, lisensi, dan `purl` (`pkg:npm/react@19.3.1`) sebagai jejak audit saat terjadi insiden zero-day.
+3. **Ekspor [SBOM](../../../05-lampiran/glosarium.md#sbom) & Lisensi:** Workflow contoh mengekspor daftar lisensi via `pnpm licenses list --json > sbom-licenses.json` (atau generator CycloneDX seperti `@cyclonedx/cyclonedx-npm` untuk format `purl` lengkap seperti `pkg:npm/react@19.3.1`) sebagai jejak audit saat terjadi insiden zero-day.
+
+> [!IMPORTANT]
+> **Di production:** Jalankan `pnpm install --frozen-lockfile` dan `pnpm audit --audit-level=high` sebagai gerbang wajib sebelum build container produksi agar dependency transitif yang berubah diam-diam tidak pernah lolos ke rilis.
+
+> [!WARNING]
+> **Jebakan:** Menggunakan `Math.random()` untuk rollout persentase feature flag membuat UI seorang tenant berubah-ubah di setiap refresh halaman; gunakan fungsi hash deterministik berbasis `targetingKey:flagKey`.
 
 ---
 
 ## 3. Feature Flags dengan Standar OpenFeature
 
-Memisahkan *deployment* (mengunggah kode) dari *release* (mengaktifkan fitur untuk user) mengurangi risiko rilis besar. [OpenFeature](../../../05-lampiran/glosarium.md#openfeature) menyediakan spesifikasi vendor-netral dengan `EvaluationContext` (`targetingKey`, `tenantPlan`, `appEnv`) dan alasan evaluasi (`TARGETING_MATCH`, `SPLIT`, `KILL_SWITCH`, `DEFAULT`).
+Memisahkan deployment (mengunggah kode) dari release (mengaktifkan fitur untuk user) mengurangi risiko rilis besar. [OpenFeature](../../../05-lampiran/glosarium.md#openfeature) menyediakan spesifikasi vendor-netral dengan `EvaluationContext` (`targetingKey`, `tenantPlan`, `appEnv`) dan alasan evaluasi (`TARGETING_MATCH`, `SPLIT`, `KILL_SWITCH`, `DEFAULT`).
 
 Pada [kode/src/flags/openfeature-client.ts](kode/src/flags/openfeature-client.ts):
 
@@ -91,8 +97,18 @@ Banyak proyek legacy masih mengunggah folder `dist/` via FTP manual atau menulis
 
 ---
 
+## Checkpoint capstone
+
+- [x] Pipeline CI/CD GitHub Actions menjalankan `lint:boundaries`, `typecheck`, `build`, bundle budget gate, dan unit/integrasi test pada [Capstone AntreRapi](../../capstone-saas-booking-console/README.md).
+
+---
+
 ## Referensi
 
 - [OpenFeature Specification & React SDK](https://openfeature.dev/)
 - [GitHub Actions Security Hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
 - [pnpm Lockfile & Supply Chain Security](https://pnpm.io/cli/install#--frozen-lockfile)
+
+---
+
+← [Modul 22 · Containerization, Multi-Stage Docker & Runtime Config](../22-containerization-multistage-docker-dan-runtime-config/README.md) · [Modul 24 · Hosting, CDN Caching & PWA Offline-First](../24-hosting-cdn-caching-dan-pwa-offline-first/README.md) →

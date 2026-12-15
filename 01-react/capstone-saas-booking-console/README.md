@@ -14,9 +14,9 @@ Dokumen ini adalah spesifikasi capstone track React SPA. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | i18n ID/EN & zona waktu WIB/WITA/WIT, asisten AI jadwal streaming, React Compiler & publishing UI |
 
 > [!NOTE]
-> Milestone **M1–M3** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `tailwindcss@4.3.5`, `@radix-ui/react-dialog@1.3.4`, `dompurify@3.5.1`, `react-error-boundary@6.1.7`, `@playwright/test@1.66.0`, `axe-core@4.14.1`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
+> Milestone **M1–M4** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `tailwindcss@4.3.5`, `@radix-ui/react-dialog@1.3.4`, `dompurify@3.5.1`, `react-error-boundary@6.1.7`, `@playwright/test@1.66.0`, `axe-core@4.14.1`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
 
-## Menjalankan dan menguji Milestone M1–M3
+## Menjalankan dan menguji Milestone M1–M4
 
 ```powershell
 cd 01-react/capstone-saas-booking-console/kode
@@ -78,9 +78,9 @@ Masalah UI yang harus diselesaikan **AntreRapi Console**:
 - [x] Error Boundary terpasang per widget utama + OpenTelemetry Web menyuntikkan header `traceparent`.
 
 ### M4 · FSD, Turborepo & operasi PWA (setelah Bagian IV–V)
-- [ ] Refactor ke Feature-Sliced Design dengan batas layer ditegakkan ESLint/Biome dan paket `@antrerapi/ui` di Turborepo.
-- [ ] Multi-stage Dockerfile Nginx non-root dengan `env.js` runtime configuration dan pipeline CI GitHub Actions + `size-limit` budget.
-- [ ] Workbox PWA dengan dukungan antrean check-in offline terbatas di IndexedDB saat koneksi terputus sementara.
+- [x] Refactor ke Feature-Sliced Design dengan batas layer ditegakkan ESLint/Biome dan paket `@antrerapi/ui` di Turborepo.
+- [x] Multi-stage Dockerfile Nginx non-root dengan `env.js` runtime configuration dan pipeline CI GitHub Actions + `size-limit` budget.
+- [x] Workbox PWA dengan dukungan antrean check-in offline terbatas di IndexedDB saat koneksi terputus sementara.
 
 ### M5 · i18n, asisten AI & hardening akhir (setelah Bagian VI)
 - [ ] Switch bahasa ID/EN + konversi zona waktu lintas WIB/WITA/WIT yang deterministik di test.

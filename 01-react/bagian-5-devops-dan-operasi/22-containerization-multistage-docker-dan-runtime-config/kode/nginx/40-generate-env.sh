@@ -8,7 +8,7 @@ TENANT_MODE="${ANTRERAPI_TENANT_MODE:-subdomain}"
 RELEASE_VERSION="${ANTRERAPI_RELEASE_VERSION:-2026.12.0}"
 
 escape_js() {
-  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e "s/'/\\\\'/g"
+  printf '%s' "$1" | tr -d '\r\n' | sed -e 's/\\/\\\\/g' -e "s/'/\\\\'/g"
 }
 
 cat > "$OUT_FILE" <<EOF

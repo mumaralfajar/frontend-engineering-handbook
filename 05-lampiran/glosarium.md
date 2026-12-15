@@ -623,6 +623,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="pure-function"></a>**Pure function** — Fungsi deterministik tanpa efek samping; input yang sama selalu menghasilkan output yang sama.
 
+<a id="pwa"></a>**PWA** (Progressive Web App) — Aplikasi web yang memanfaatkan Web App Manifest dan Service Worker agar dapat di-install seperti aplikasi native serta tetap berfungsi andal saat jaringan tidak stabil atau offline.
+
+- Lihat juga: [Service Worker](#service-worker), [Workbox](#workbox), [IndexedDB](#indexeddb)
+
 ---
 
 <a id="q"></a>
@@ -728,8 +732,6 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 - Lihat juga: [Structural typing](#structural-typing), [Type narrowing](#type-narrowing)
 
 <a id="sbom"></a>**SBOM** (Software Bill of Materials) — Daftar inventaris terstruktur (misalnya format CycloneDX atau SPDX) berisi seluruh paket, versi, lisensi, dan `purl` dependensi langsung maupun transitif dalam sebuah rilis untuk mempercepat audit kerentanan dan kepatuhan lisensi.
-
-- Lihat juga: [OpenFeature](#openfeature)
 
 <a id="semantic-html"></a>**Semantic HTML** — Praktik memilih tag HTML berdasarkan makna serta peran aksesibilitasnya (`<button>`, `<a href>`, `<fieldset>`, `<label>`) alih-alih menyalahgunakan `<div>` atau `<span>` generik untuk kontrol interaktif.
 
@@ -973,6 +975,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 - Lihat juga: [IndexedDB](#indexeddb), [HttpOnly cookie](#httponly-cookie), [XSS](#xss)
 
 <a id="web-worker"></a>**Web Worker** — Thread JavaScript latar belakang browser untuk menjalankan komputasi berat (seperti ekspor CSV ribuan baris atau filter lokal kompleks) tanpa memblokir main thread UI.
+
+<a id="workbox"></a>**Workbox** — Kumpulan library produksi dari Google Chrome untuk menyusun Service Worker modern secara deklaratif dengan strategi caching (`NetworkFirst`, `CacheFirst`, `StaleWhileRevalidate`) serta Background Sync.
+
+- Lihat juga: [Service Worker](#service-worker), [PWA](#pwa), [Cache-Control](#cache-control)
 
 ---
 

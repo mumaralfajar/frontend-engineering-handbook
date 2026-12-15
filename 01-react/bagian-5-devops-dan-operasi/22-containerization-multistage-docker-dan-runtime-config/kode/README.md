@@ -1,6 +1,6 @@
 # Kode Modul 22 — Containerization, Multi-Stage Docker & Runtime Config
 
-Proyek referensi AntreRapi untuk membangun container image frontend yang *immutable* (*Build Once, Deploy Anywhere*) dengan multi-stage Dockerfile (`node:26-alpine` -> `nginxinc/nginx-unprivileged:1.27-alpine` non-root port `8080`) dan injeksi `window.__ENV__` melalui `/env.js` saat startup container.
+Proyek referensi AntreRapi untuk membangun container image frontend yang immutable (Build Once, Deploy Anywhere) dengan multi-stage Dockerfile (`node:26-alpine` -> `nginxinc/nginx-unprivileged:1.27-alpine` non-root port `8080`) dan injeksi `window.__ENV__` melalui `/env.js` saat startup container.
 
 ## Struktur Berkas
 

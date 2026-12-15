@@ -66,6 +66,12 @@ Konfigurasi pada [kode/nginx/default.conf](kode/nginx/default.conf) mengatur emp
 
 Selain itu, blok `location /` memakai `try_files $uri $uri/ /index.html;` agar deep-link React Router seperti `/klinik-sehat/booking/123` tidak mengembalikan `404` saat halaman di-refresh.
 
+> [!IMPORTANT]
+> **Di production:** Di Nginx, mendeklarasikan `add_header Cache-Control ...` di dalam blok `location` menghentikan pewarisan `add_header` dari level `server`. Pastikan header keamanan (`X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`) ikut dipasang di blok `/index.html`, `/env.js`, dan `/assets/`.
+
+> [!WARNING]
+> **Jebakan:** Menggunakan `import.meta.env.VITE_*` untuk URL API memaksa tim me-rebuild image Docker berbeda untuk staging dan production, sehingga artefak yang sudah lolos QA tidak identik dengan yang di-deploy.
+
 ---
 
 ## 4. Jembatan Legacy: Migrasi dari Rebuild per Environment
@@ -101,8 +107,19 @@ Kerjakan latihan berikut secara berurutan lalu bandingkan dengan solusi referens
 
 ---
 
+## Checkpoint capstone
+
+- [x] Image multi-stage Dockerfile non-root (`USER 101`, port `8080`) dan konfigurasi Nginx SPA fallback ditambahkan ke [Capstone AntreRapi](../../capstone-saas-booking-console/README.md).
+- [x] Runtime configuration `window.__ENV__` via `/env.js` dan validator URL HTTPS aktif di Milestone M4.
+
+---
+
 ## Referensi
 
 - [Dockerfile Best Practices — Multi-Stage Builds](https://docs.docker.com/build/building/multi-stage/)
 - [NGINX Unprivileged Docker Image](https://hub.docker.com/r/nginxinc/nginx-unprivileged)
 - [Twelve-Factor App — Config](https://12factor.net/config)
+
+---
+
+← [Modul 21 · Micro-Frontends & Migrasi Legacy Strangler Fig](../../bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/README.md) · [Modul 23 · CI/CD, Supply Chain Security & Feature Flags](../23-cicd-supply-chain-security-dan-feature-flags/README.md) →

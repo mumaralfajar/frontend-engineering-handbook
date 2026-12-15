@@ -1,5 +1,5 @@
 {
-  "name": "antrerapi-console-m3",
+  "name": "antrerapi-console-m4",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
+    "lint:boundaries": "node scripts/check-capstone-boundaries.mjs",
     "budget": "node scripts/check-bundle-budget.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test"

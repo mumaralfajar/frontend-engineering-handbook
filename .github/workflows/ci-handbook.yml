@@ -100,6 +100,7 @@ jobs:
           - 01-react/bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/kode
           - 01-react/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/kode
           - 01-react/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/kode
+          - 01-react/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

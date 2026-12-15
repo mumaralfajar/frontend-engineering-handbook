@@ -3,7 +3,7 @@ Set-StrictMode -Version 2.0
 
 $kodeDir = $PSScriptRoot
 
-Write-Host '=== Menguji Capstone AntreRapi Console · Milestone M1-M3 ==='
+Write-Host '=== Menguji Capstone AntreRapi Console · Milestone M1-M4 ==='
 
 $nodeVer = (& node --version).Trim()
 if ($nodeVer -notmatch '^v?(\d+)\.' -or [int]$Matches[1] -lt 26) {
@@ -21,6 +21,8 @@ try {
         & pnpm install --frozen-lockfile --silent
         if ($LASTEXITCODE -ne 0) { throw 'pnpm install di capstone kode/ gagal.' }
     }
+    & pnpm run lint:boundaries
+    if ($LASTEXITCODE -ne 0) { throw 'FSD boundary lint capstone kode/ gagal.' }
     & pnpm run typecheck
     if ($LASTEXITCODE -ne 0) { throw 'Typecheck capstone kode/ gagal.' }
     & pnpm run build
@@ -32,7 +34,7 @@ try {
 } finally {
     Pop-Location
 }
-Write-Host 'LULUS  [2/7] kode/ (tsc --noEmit, vite build, bundle budget & vitest run)'
+Write-Host 'LULUS  [2/7] kode/ (lint:boundaries, tsc --noEmit, vite build, bundle budget & vitest run)'
 
 function Get-ScopedFiles {
     param(
@@ -93,7 +95,14 @@ $requiredPaths = @(
     (Join-Path $kodeDir 'pnpm-lock.yaml'),
     (Join-Path $kodeDir 'vite.config.ts'),
     (Join-Path $kodeDir 'playwright.config.ts'),
-    (Join-Path $kodeDir 'src\router.tsx')
+    (Join-Path $kodeDir 'src\router.tsx'),
+    (Join-Path $kodeDir 'Dockerfile'),
+    (Join-Path $kodeDir '.dockerignore'),
+    (Join-Path $kodeDir 'nginx\default.conf'),
+    (Join-Path $kodeDir 'nginx\40-generate-env.sh'),
+    (Join-Path $kodeDir 'public\env.js'),
+    (Join-Path $kodeDir 'public\manifest.webmanifest'),
+    (Join-Path $kodeDir 'scripts\check-capstone-boundaries.mjs')
 )
 foreach ($p in $requiredPaths) {
     if (-not (Test-Path $p)) {
@@ -115,5 +124,5 @@ foreach ($js in $jsFiles) {
     }
 }
 Write-Host 'LULUS  [6/7] Build production dengan hidden source maps terverifikasi'
-Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1-M3 lulus'
-Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone M1-M3).'
+Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1-M4 lulus'
+Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone M1-M4).'
