@@ -151,6 +151,9 @@ jobs:
           - 02-nextjs/bagian-1-fondasi-framework/05-routing-dan-navigasi/kode
           - 02-nextjs/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/kode
           - 02-nextjs/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/kode
+          - 02-nextjs/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/kode
+          - 02-nextjs/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/kode
+          - 02-nextjs/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/kode
           - 02-nextjs/capstone-nusamarket/kode
     steps:
       - name: Checkout repository

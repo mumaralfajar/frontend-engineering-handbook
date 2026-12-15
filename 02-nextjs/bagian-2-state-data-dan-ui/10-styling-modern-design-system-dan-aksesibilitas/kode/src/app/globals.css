@@ -1,0 +1,8 @@
+/* File: src/app/globals.css */
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0f766e;
+  --color-brand-foreground: #ffffff;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}

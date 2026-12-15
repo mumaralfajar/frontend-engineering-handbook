@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 7 | 1 | 23 |
+| 02 · Track Next.js | 31 | 10 | 1 | 20 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 54 | 3 | 68 |
+| **Total** | 125 | 57 | 3 | 65 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -187,11 +187,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian II · [State, data & UI](02-nextjs/bagian-2-state-data-dan-ui/README.md) · Fase 3 · ±24 jam
 
-- **[08 · Client state & state machine](02-nextjs/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/README.md)** · 5 jam · Belum ditulis
+- **[08 · Client state & state machine](02-nextjs/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/README.md)** · 5 jam · Selesai
   - Memilih URL searchParams & cookies vs Server state vs Client store di arsitektur Next.js · Pola Store Context per-tree untuk Zustand 5 di Next.js App Router agar antar-request SSR tidak bocor state global · Sinkronisasi UI checkout/keranjang bertahap dengan Finite State Machine + persistence aman hydration · Legacy Bridge: next-redux-wrapper di Pages Router lama
-- **[09 · Integrasi API, caching & anti-corruption layer](02-nextjs/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/README.md)** · 5 jam · Belum ditulis
+- **[09 · Integrasi API, caching & anti-corruption layer](02-nextjs/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/README.md)** · 5 jam · Selesai
   - Data Access Layer (DAL) di server, fetch caching & Cache Components ("use cache", cacheTag, revalidateTag, updateTag) · Route Handlers (route.ts) sebagai BFF tipis untuk webhook/third-party REST & normalisasi RFC 9457 · Kapan memadukan TanStack Query di Client island (infinite scroll interaktif) dengan data awal dari Server · Legacy Bridge: fetch cache implisit App Router v13–14 dan getStaticProps revalidate
-- **[10 · Styling modern, design system & aksesibilitas](02-nextjs/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/README.md)** · 4 jam · Belum ditulis
+- **[10 · Styling modern, design system & aksesibilitas](02-nextjs/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/README.md)** · 4 jam · Selesai
   - Tailwind CSS 4.3 + shadcn/ui di App Router tanpa mem-bundle seluruh design system ke Client · Optimasi font tanpa CLS via next/font/google & next/font/local · Dark mode bebas flash-of-unstyled-content dan audit aksesibilitas pada streaming SSR · Legacy Bridge: _document.tsx custom style injection dan CSS-in-JS SSR registry lama
 - **[11 · Real-time UI: SSE, WebSocket & backpressure](02-nextjs/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/README.md)** · 5 jam · Belum ditulis
   - Membangun SSE streaming endpoint langsung di App Router Route Handler (ReadableStream) · Menghubungkan Client island ke WebSocket eksternal/BFF NestJS dengan cleanup & auth token aman · Menyelaraskan update real-time di browser dengan Cache Components (router.refresh / revalidate) · Legacy Bridge: mengemas server Node custom di luar Next.js hanya untuk SSE sederhana
