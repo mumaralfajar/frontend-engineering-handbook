@@ -1,0 +1,113 @@
+// File: test/auth-session.test.tsx
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  buildKeycloakAuthorizeUrl,
+  deriveCodeChallengeS256,
+  generateCodeVerifier,
+} from '../src/auth/pkce.ts';
+import {
+  API_BASE_URL,
+  createAuthFetchClient,
+  createInMemoryTokenStore,
+  logoutSession,
+  refreshViaBffCookie,
+} from '../src/auth/session-client.ts';
+import { SessionConsole } from '../src/components/session-console.tsx';
+import {
+  authHandlers,
+  getRefreshCallCount,
+  resetAuthMockState,
+} from '../src/mocks/auth-handlers.ts';
+
+const server = setupServer(...authHandlers);
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+});
+
+beforeEach(() => {
+  resetAuthMockState();
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+afterEach(() => {
+  server.resetHandlers();
+  cleanup();
+});
+
+afterAll(() => {
+  server.close();
+});
+
+describe('Modul 13 · Autentikasi OIDC PKCE & Single-Flight Refresh', () => {
+  it('membangkitkan code_verifier & code_challenge S256 RFC 7636 serta URL Keycloak PKCE valid', async () => {
+    const verifier = generateCodeVerifier();
+    const challenge = await deriveCodeChallengeS256(verifier);
+
+    expect(verifier).toMatch(/^[A-Za-z0-9_-]{43,}$/);
+    expect(challenge).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(challenge).not.toBe(verifier);
+
+    const url = new URL(
+      buildKeycloakAuthorizeUrl({
+        issuerUrl: 'http://localhost:18180/realms/antrerapi',
+        clientId: 'antrerapi-console',
+        redirectUri: 'http://localhost:5173/callback',
+        codeChallenge: challenge,
+        state: 'state-123',
+      }),
+    );
+
+    expect(url.searchParams.get('response_type')).toBe('code');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(url.searchParams.get('code_challenge')).toBe(challenge);
+  });
+
+  it('menggabungkan 5 request paralel yang mendapat 401 menjadi TEPAT 1 kali refresh (Single-Flight)', async () => {
+    const tokenStore = createInMemoryTokenStore('expired-token');
+    const client = createAuthFetchClient({
+      tokenStore,
+      refreshSession: refreshViaBffCookie,
+    });
+
+    const ids = ['AR-101', 'AR-102', 'AR-103', 'AR-104', 'AR-105'];
+    const responses = await Promise.all(
+      ids.map((id) => client.authorizedFetch(`${API_BASE_URL}/bookings/${id}`)),
+    );
+
+    expect(responses.every((res) => res.status === 200)).toBe(true);
+    expect(getRefreshCallCount()).toBe(1);
+    expect(tokenStore.getAccessToken()).toBe('fresh-token-v1');
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('membersihkan token memori dan cache TanStack Query saat logout (BR-01)', async () => {
+    const user = userEvent.setup();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData(['tenant', 'salon-melati', 'bookings'], [{ id: 'AR-101' }]);
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SessionConsole />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Kirim 5 Request Paralel (401 → 1 Refresh)' }));
+    expect(await screen.findByText('AR-101: Pelanggan AR-101')).toBeTruthy();
+    expect(getRefreshCallCount()).toBe(1);
+
+    await user.click(screen.getByRole('button', { name: 'Logout & Bersihkan Sesi' }));
+    expect((await screen.findByRole('status')).textContent).toContain('dibersihkan');
+    expect(queryClient.getQueryData(['tenant', 'salon-melati', 'bookings'])).toBeUndefined();
+
+    const store = createInMemoryTokenStore('secret-token');
+    await logoutSession({ tokenStore: store, queryClient });
+    expect(store.getAccessToken()).toBeNull();
+  });
+});

@@ -1,0 +1,52 @@
+{
+  "realm": "antrerapi",
+  "enabled": true,
+  "displayName": "AntreRapi SaaS Console (Local Dev Only)",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "OWNER", "description": "Pemilik outlet AntreRapi" },
+      { "name": "ADMIN", "description": "Administrator operasional cabang" },
+      { "name": "STAFF", "description": "Resepsionis dan operator antrean" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "antrerapi-console",
+      "name": "AntreRapi Console SPA",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "owner@salon-melati.test",
+      "email": "owner@salon-melati.test",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "local-dev-owner-only", "temporary": false }
+      ],
+      "realmRoles": ["OWNER"]
+    },
+    {
+      "username": "staff@salon-melati.test",
+      "email": "staff@salon-melati.test",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "local-dev-staff-only", "temporary": false }
+      ],
+      "realmRoles": ["STAFF"]
+    }
+  ]
+}

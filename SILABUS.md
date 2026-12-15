@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 12 | 1 | 18 |
+| 01 · Track React | 31 | 14 | 1 | 16 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 28 | 4 | 93 |
+| **Total** | 125 | 30 | 4 | 91 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -106,9 +106,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian III · [Production-ready](01-react/bagian-3-production-ready/README.md) · Fase 4 · ±24 jam
 
-- **[13 · Autentikasi & manajemen sesi browser](01-react/bagian-3-production-ready/13-autentikasi-dan-manajemen-sesi-browser/README.md)** · 5 jam · Belum ditulis
+- **[13 · Autentikasi & manajemen sesi browser](01-react/bagian-3-production-ready/13-autentikasi-dan-manajemen-sesi-browser/README.md)** · 5 jam · Selesai
   - OAuth 2.0 Authorization Code + PKCE melawan Keycloak (infra/ opsional) & trade-off token di SPA · Pola BFF (HttpOnly cookie session) vs In-Memory Access Token + Refresh Cookie · Menangani silent refresh queue (Single-Flight) agar 5 API paralel tidak memicu 5 refresh token tabrakan · Legacy Bridge: bahaya menyimpan JWT di localStorage dan migrasi dari implicit flow lama
-- **[14 · Otorisasi, XSS/CSRF hardening & UU PDP](01-react/bagian-3-production-ready/14-otorisasi-xss-csrf-hardening-dan-uu-pdp/README.md)** · 5 jam · Belum ditulis
+- **[14 · Otorisasi, XSS/CSRF hardening & UU PDP](01-react/bagian-3-production-ready/14-otorisasi-xss-csrf-hardening-dan-uu-pdp/README.md)** · 5 jam · Selesai
   - RBAC/ABAC di UI React (prinsip UX saja, bukan batas keamanan sebenarnya) + protected route & conditional menu · Mencegah XSS: bahaya dangerouslySetInnerHTML, sanitasi DOMPurify, dan konfigurasi CSP + Trusted Types · Proteksi CSRF saat berbicara ke BFF dan masking data pribadi (NIK/telepon/saldo) sesuai UU PDP · Legacy Bridge: me-render HTML user langsung tanpa sanitasi di komponen rich text lama
 - **[15 · Testing piramida: unit, komponen & integrasi](01-react/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/README.md)** · 5 jam · Belum ditulis
   - Vitest 5 + React Testing Library + user-event: query berbasis aksesibilitas (getByRole/getByLabelText) · Integrasi jaringan nyata di test menggunakan MSW 3 (server.use untuk skenario error 4xx/5xx) · Menguji custom hooks (renderHook), TanStack Query cache, serta pengecekan aksesibilitas vitest-axe · Legacy Bridge: migrasi Jest + Enzyme shallow rendering ke Vitest + Testing Library

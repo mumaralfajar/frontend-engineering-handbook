@@ -252,6 +252,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [XSS](#xss), [Trusted Types](#trusted-types)
 
+<a id="dompurify"></a>**DOMPurify** — Library sanitasi HTML standar industri berbasis parser DOM browser untuk menghapus tag maupun atribut berbahaya (`<script>`, `onerror=`, URL `javascript:`) sebelum HTML eksternal disisipkan via `dangerouslySetInnerHTML`.
+
+- Lihat juga: [XSS](#xss), [CSP](#csp)
+
 ---
 
 <a id="e"></a>
@@ -737,7 +741,9 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Signal](#signal)
 
-<a id="single-flight-queue"></a>**Single-flight queue** — Pola memastikan hanya satu panggilan refresh token (atau fetch identik) yang berjalan pada satu waktu sementara pemanggil paralel lain menunggu hasil yang sama.
+<a id="single-flight-queue"></a><a id="single-flight-refresh"></a>**Single-flight queue (Single-Flight Refresh)** — Pola memastikan hanya satu panggilan refresh token (atau fetch identik) yang berjalan pada satu waktu sementara pemanggil paralel lain yang gagal `401 Unauthorized` menunggu Promise hasil yang sama.
+
+- Lihat juga: [PKCE](#pkce), [BFF](#bff)
 
 <a id="site-isolation"></a>**Site isolation** — Arsitektur keamanan browser modern yang memisahkan eksekusi memori dan proses per origin (situs) ke proses OS terpisah untuk memblokir kebocoran data lintas situs akibat eksploitasi script atau side-channel.
 
@@ -960,5 +966,5 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 | **NPWP** | Nomor Pokok Wajib Pajak (15 atau 16 digit) | Identitas pajak merchant/nasabah korporasi pada modul form kompleks dan onboarding tenant. | `npwp` |
 | **QRIS** | Quick Response Code Indonesian Standard | Simulasi pembayaran sandbox berbasis kode QR pada capstone NusaMarket. | `qrisPayload`, `qrisReference` |
 | **SNAP BI** | Standar Nasional Open API Pembayaran | Referensi konseptual integrasi dan kontrak payload pembayaran antar-sistem Indonesia. | `snapSignature`, `externalId` |
-| **UU PDP** | Undang-Undang Perlindungan Data Pribadi (UU No. 27 Tahun 2022) | Memengaruhi desain masking UI, persetujuan akses, penghapusan cache/storage browser saat logout, dan larangan menaruh PII di URL query string. | `hasConsent`, `auditReason` |
+| <a id="uu-pdp"></a>**UU PDP** | Undang-Undang Perlindungan Data Pribadi (UU No. 27 Tahun 2022) | Memengaruhi desain masking UI, persetujuan akses, penghapusan cache/storage browser saat logout, dan larangan menaruh PII di URL query string. | `hasConsent`, `auditReason` |
 | **WIB / WITA / WIT** | Waktu Indonesia Barat/Tengah/Timur (`Asia/Jakarta`, `Asia/Makassar`, `Asia/Jayapura`) | Server & API memakai UTC (ISO-8601); frontend mengonversi ke timezone outlet/cabang hanya pada saat ditampilkan. | `timeZone` (`'Asia/Jakarta'`) |
