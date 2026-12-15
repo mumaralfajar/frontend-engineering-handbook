@@ -103,7 +103,7 @@ Ketika client mengirim header `If-None-Match`, server cukup membandingkan ETag t
 
 ### Same-Origin Policy (SOP), CORS, Cookies vs Web Storage
 
-Mengapa browser melarang kode JavaScript sembarangan membaca respons API di domain berbeda? Bayangkan Anda sedang login di internet banking `bank.example` (cookie sesi tersimpan di browser), lalu membuka tab kedua ke situs blog mencurigakan `evil.test`. Tanpa proteksi, script di `evil.test` bisa mengirim `fetch('https://bank.example/api/profile')` — browser akan otomatis melampirkan cookie `bank.example`, dan script jahat tersebut membaca saldo Anda!
+Mengapa browser melarang kode JavaScript sembarangan membaca respons API di domain berbeda? Bayangkan Anda sedang login di internet banking `fincore.test` (cookie sesi tersimpan di browser), lalu membuka tab kedua ke situs blog mencurigakan `evil.test`. Tanpa proteksi, script di `evil.test` bisa mengirim `fetch('https://fincore.test/api/profile')` — browser akan otomatis melampirkan cookie `fincore.test`, dan script jahat tersebut membaca saldo Anda!
 
 Pertahanan dasar browser untuk mencegah skenario ini disebut **[Same-Origin Policy (SOP)](../../05-lampiran/glosarium.md#sop)**. Dua URL dianggap berasal dari **origin** yang sama hanya jika ketiga komponennya identik persis: **scheme** (`https`) + **host** (`nusamarket.test`) + **port efektif** (`443`). `http://127.0.0.1:3101` dan `http://127.0.0.1:3102` memiliki port berbeda sehingga keduanya **cross-origin**.
 

@@ -7,12 +7,13 @@ Project contoh untuk [materi modul ini](../README.md) guna mendemonstrasikan pen
 | Kebutuhan | Versi | Cek dengan |
 |---|---|---|
 | Node.js | 26.x LTS | `node --version` |
+| pnpm | 10.x | `pnpm --version` |
 | PowerShell | 7.x (`pwsh`) atau 5.1 | `$PSVersionTable.PSVersion` |
 
 ## Menjalankan
 
 ```powershell
-npm start
+pnpm start
 ```
 
 Buka `http://127.0.0.1:3109` di browser untuk menguji render massal 200 elemen lewat `DocumentFragment`, klik delegasi `[data-action]`, `ResizeObserver`/`IntersectionObserver`, `localStorage`, serta Web Worker `calc-worker.js`. Hentikan dengan `Ctrl+C`.
@@ -20,7 +21,7 @@ Buka `http://127.0.0.1:3109` di browser untuk menguji render massal 200 elemen l
 ## Menguji
 
 ```powershell
-npm test
+pnpm test
 pwsh -NoProfile -File .\uji.ps1
 ```
 

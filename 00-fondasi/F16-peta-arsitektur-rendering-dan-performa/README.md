@@ -260,10 +260,10 @@ export function auditInitialJsBudget(
 
 Seluruh enam belas modul di bagian **00 · Fondasi bersama** menjadi bahasa ibu yang dipakai serempak oleh tiga track utama buku pegangan ini:
 
-- **Fondasi standar web (`F01`–`F15`):** Semantik HTML dan WCAG `F02`, arsitektur CSS modern `F03`–`F04`, model asinkron Event Loop & `AbortController` `F08`, sistem tipe strict TypeScript 7.0 `F10`–`F11`, kontrak OpenAPI + ACL `F14`, serta sanitasi XSS/CSRF/CSP & BFF PKCE `F15` tetap berlaku identik di framework mana pun pilihan proyek Anda.
+- **Fondasi standar web (`F01`–`F15`):** Semantik HTML dan WCAG `F02`, arsitektur CSS modern `F03`–`F04`, model asinkron Event Loop & `AbortController` `F08`, sistem tipe strict TypeScript `F10`–`F11`, kontrak OpenAPI + ACL `F14`, serta sanitasi XSS/CSRF/CSP & BFF PKCE `F15` tetap berlaku identik di framework mana pun pilihan proyek Anda (track `01-react` dan `02-nextjs` memakai TypeScript 7.0, sedangkan `03-angular` mem-pin TypeScript 6.0 `>=6.0 <6.1` sesuai peer dependency `@angular/compiler-cli`).
 - **Track React 19.3 + Vite 8 (`01-react`):** Menjalankan Vite 8 berbasis Rolldown untuk aplikasi SPA cepat, menyusun komponen murni di atas Fiber reconciliation, mengelola server state via TanStack Query, serta memanfaatkan React 19 `<Suspense>` atau streaming API bila digabungkan dengan server Node/edge.
 - **Track Next.js 16.5 App Router (`02-nextjs`):** Menempatkan React Server Components sebagai default agar bagian UI statis tidak mengirim JavaScript hydration, memadukan `use cache` dan `revalidateTag` untuk pola SSG/ISR, serta mengalirkan slot UI dinamis memakai Streaming SSR & PPR tanpa mengorbankan TTFB.
-- **Track Angular 22 (`03-angular`):** Memanfaatkan Standalone Components + Signals + Zoneless Change Detection guna memangkas overhead main thread secara drastis, serta mengaktifkan Angular SSR lengkap dengan Event Replay dan blok `@defer (on viewport)` / `@defer (on interaction)` untuk Incremental Hydration deklaratif langsung dari template.
+- **Track Angular 22.3 (`03-angular`):** Berjalan di atas TypeScript 6.0 strict dengan memanfaatkan Standalone Components + Signals + Zoneless Change Detection guna memangkas overhead main thread secara drastis, serta mengaktifkan Angular SSR lengkap dengan Event Replay dan blok `@defer (on viewport)` / `@defer (on interaction)` untuk Incremental Hydration deklaratif langsung dari template.
 
 ## Praktik
 

@@ -273,7 +273,7 @@ listEl?.addEventListener('click', (event) => {
 
 ```powershell
 Set-Location .\00-fondasi\F09-dom-api-event-delegation-storage-dan-web-workers\kode
-npm start
+pnpm start
 ```
 
 Buka `http://127.0.0.1:3109` di browser dan uji keempat interaksi ini secara berurutan:
@@ -288,7 +288,7 @@ Hentikan server dengan menekan `Ctrl+C`.
 ### Langkah 3 · Jalankan automated test (termasuk `worker_threads`) dan pemeriksaan modul F09
 
 ```powershell
-npm test
+pnpm test
 pwsh -NoProfile -File .\uji.ps1
 ```
 

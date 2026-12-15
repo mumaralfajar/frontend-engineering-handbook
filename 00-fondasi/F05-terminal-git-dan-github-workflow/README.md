@@ -2,7 +2,7 @@
 
 > **Bagian:** 00 · Fondasi bersama · **Level:** Pemula · **Estimasi:** ±3 jam
 >
-> **Prasyarat:** [F04 · CSS arsitektur: Custom Properties, `@layer` & Container Query](../F04-css-arsitektur-custom-properties-layer-dan-container-query/README.md)
+> **Prasyarat:** [F04 · CSS arsitektur: Custom Properties, @layer & Container Query](../F04-css-arsitektur-custom-properties-layer-dan-container-query/README.md)
 
 Sebelum menulis kode React, Next.js, atau Angular bersama tim, setiap engineer wajib menguasai jalur kerja terminal dan version control yang bersih. Sebagian besar insiden hari Jumat sore di tim frontend bukan berasal dari bug CSS atau state management, melainkan berkas rahasia `.env` yang telanjur di-commit ke GitHub, diff palsu ribuan baris akibat selisih akhir baris Windows (CRLF) vs Linux (LF), atau riwayat commit rekan setim yang rusak akibat `git push --force` setelah salah memakai rebase. Modul ini membekali Anda alur terminal lintas PowerShell dan Bash, mekanisme staging serta branching Git, etika Pull Request, standar [Conventional Commits](../../05-lampiran/glosarium.md#conventional-commits), dan konfigurasi [`.gitignore`](../../05-lampiran/glosarium.md#gitignore) maupun [`.gitattributes`](../../05-lampiran/glosarium.md#gitattributes).
 
@@ -24,7 +24,7 @@ Dalam tim pengembangan multi-sistem operasi (misalnya engineer backend memakai m
 - **Kebocoran secret dan ratusan megabyte sampah ke repository:** Developer lupa mendaftarkan `.env.local` atau memaksakan wildcard `.env*` tanpa aturan negasi `!.env.example`, sehingga kredensial API terkirim ke repository jarak jauh atau contoh konfigurasi penting tidak ikut dibagikan.
 - **Konflik CRLF vs LF yang menipu code reviewer:** Editor di Windows menyimpan akhir baris sebagai CRLF (`\r\n`), lalu Git mengunggahnya mentah-mentah. Ketika rekan di Linux membuka file yang sama dan menyimpan dua baris perubahan, `git diff` melaporkan seluruh 400 baris file berubah total, menyembunyikan perubahan logika asli dari tinjauan Pull Request.
 - **Kekacauan riwayat akibat rebase sembarangan:** Seseorang menjalankan `git rebase` pada branch bersama yang sudah ditarik oleh tiga rekan kerja, mengganti seluruh SHA commit lama, lalu melakukan `git push --force` yang membuang pekerjaan teman setimnya.
-- **Riwayat commit tidak bermakna (`fix lagi`, `wip`, `update`)**: Saat rilis mingguan atau insiden bug di production, manajer rilis dan skrip CI tidak dapat melacak fitur baru, perbaikan bug, maupun breaking change dari daftar commit.
+- **Riwayat commit tidak bermakna (`fix lagi`, `wip`, `update`):** Saat rilis mingguan atau insiden bug di production, manajer rilis dan skrip CI tidak dapat melacak fitur baru, perbaikan bug, maupun breaking change dari daftar commit.
 
 Menetapkan kesepakatan konfigurasi repository dan disiplin workflow membuat masalah di atas tersingkir sebelum kode masuk ke branch `main`.
 
