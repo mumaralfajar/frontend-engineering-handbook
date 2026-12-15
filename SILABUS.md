@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 24 | 1 | 6 |
+| 02 · Track Next.js | 31 | 27 | 1 | 3 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 71 | 3 | 51 |
+| **Total** | 125 | 74 | 3 | 48 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -233,11 +233,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian VI · [Integrasi & topik khusus](02-nextjs/bagian-6-integrasi-dan-topik-khusus/README.md) · Fase 7 · ±27 jam
 
-- **[25 · Internationalization (i18n), format Indonesia & multi-timezone](02-nextjs/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/README.md)** · 4 jam · Belum ditulis
+- **[25 · Internationalization (i18n), format Indonesia & multi-timezone](02-nextjs/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/README.md)** · 4 jam · Selesai
   - i18n di Next.js App Router dengan next-intl: segment [locale], proxy locale detection, dan metadata SEO multilingual (hreflang) · Memisahkan terjemahan Server Component dari bundle client agar ukuran JS tetap minimal · Rendering timezone deterministik tanpa Hydration Mismatch antara UTC server dan WIB/WITA/WIT browser · Legacy Bridge: i18n bawaan Pages Router i18n config di next.config.js yang tidak dipakai App Router
-- **[26 · Integrasi AI/LLM di frontend (streaming, RAG UI & MCP)](02-nextjs/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/README.md)** · 5 jam · Belum ditulis
+- **[26 · Integrasi AI/LLM di frontend (streaming, RAG UI & MCP)](02-nextjs/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/README.md)** · 5 jam · Selesai
   - Route Handler AI streaming aman di Next.js: rate limiting, validasi sesi server, dan perlindungan API key LLM · Menghubungkan Server Tools / MCP (Model Context Protocol) ke backend RAG NusaMarket dan streaming UI progresif · Generative UI aman: membatasi komponen yang boleh di-render model via Zod schema whitelist · Legacy Bridge: memanggil SDK LLM langsung dari browser (membocorkan API key rahasia!)
-- **[27 · Cache Components, PPR & edge vs Node runtime](02-nextjs/bagian-6-integrasi-dan-topik-khusus/27-cache-components-ppr-dan-edge-runtime-tradeoff/README.md)** · 5 jam · Belum ditulis
+- **[27 · Cache Components, PPR & edge vs Node runtime](02-nextjs/bagian-6-integrasi-dan-topik-khusus/27-cache-components-ppr-dan-edge-runtime-tradeoff/README.md)** · 5 jam · Selesai
   - Mendalami Cache Components Next.js 16 ("use cache", cacheLife, cacheTag, updateTag) di halaman hibrid · Partial Prerendering (PPR): menggabungkan static shell CDN dengan dynamic Suspense hole personalisasi · Membandingkan Node.js runtime vs Edge runtime: cold start, kompatibilitas library Node, dan koneksi DB · Legacy Bridge: migrasi konfigurasi segment cache lama (export const dynamic/revalidate)
 - **[28 · Next.js sebagai BFF penuh dengan PostgreSQL & Drizzle/Prisma](02-nextjs/bagian-6-integrasi-dan-topik-khusus/28-nextjs-sebagai-bff-penuh-postgresql-dan-orm/README.md)** · 5 jam · Belum ditulis
   - Merancang Next.js Route Handlers & Server Actions terhubung PostgreSQL/Drizzle atau Prisma (koneksi pool aman) · Transaksi checkout NusaMarket, idempotency key QRIS sandbox, dan validasi stok di server · Kapan Next.js cukup menjadi full-stack BFF vs kapan backend terpisah (NestJS/Spring/ASP.NET Core) wajib hadir · Legacy Bridge: singleton global PrismaClient di hot-reload development lama

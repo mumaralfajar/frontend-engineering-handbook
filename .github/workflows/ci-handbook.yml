@@ -168,6 +168,9 @@ jobs:
           - 02-nextjs/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/kode
           - 02-nextjs/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/kode
           - 02-nextjs/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/kode
+          - 02-nextjs/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/kode
+          - 02-nextjs/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/kode
+          - 02-nextjs/bagian-6-integrasi-dan-topik-khusus/27-cache-components-ppr-dan-edge-runtime-tradeoff/kode
           - 02-nextjs/capstone-nusamarket/kode
     steps:
       - name: Checkout repository
