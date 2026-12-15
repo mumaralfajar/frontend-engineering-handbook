@@ -67,7 +67,7 @@ Aplikasi legacy kerap membungkus plugin jQuery atau grafik imperatif di dalam cl
 
 ## Checkpoint capstone
 
-- [ ] Pola integrasi non-React terisolasi dengan cleanup ref bersih serta navigasi keyboard + `aria-live` terverifikasi di [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
+- [x] Pola integrasi non-React terisolasi dengan cleanup ref bersih serta navigasi keyboard + `aria-live` terverifikasi di [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
 
 ---
 

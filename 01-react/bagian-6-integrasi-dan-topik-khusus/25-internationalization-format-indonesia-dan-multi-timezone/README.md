@@ -74,7 +74,7 @@ Kode React lama kerap mencampur teks UI literal, menggabung `"Rp " + angka`, ser
 
 ## Checkpoint capstone
 
-- [ ] Switch bahasa ID/EN dan konversi zona waktu lintas WIB/WITA/WIT yang deterministik diintegrasikan ke [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
+- [x] Switch bahasa ID/EN dan konversi zona waktu lintas WIB/WITA/WIT yang deterministik diintegrasikan ke [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
 
 ---
 

@@ -3,7 +3,7 @@ Set-StrictMode -Version 2.0
 
 $kodeDir = $PSScriptRoot
 
-Write-Host '=== Menguji Capstone AntreRapi Console · Milestone M1-M4 ==='
+Write-Host '=== Menguji Capstone AntreRapi Console · Milestone M1-M5 ==='
 
 $nodeVer = (& node --version).Trim()
 if ($nodeVer -notmatch '^v?(\d+)\.' -or [int]$Matches[1] -lt 26) {
@@ -102,7 +102,9 @@ $requiredPaths = @(
     (Join-Path $kodeDir 'nginx\40-generate-env.sh'),
     (Join-Path $kodeDir 'public\env.js'),
     (Join-Path $kodeDir 'public\manifest.webmanifest'),
-    (Join-Path $kodeDir 'scripts\check-capstone-boundaries.mjs')
+    (Join-Path $kodeDir 'scripts\check-capstone-boundaries.mjs'),
+    (Join-Path $kodeDir 'src\i18n\capstone-i18n.ts'),
+    (Join-Path $kodeDir 'src\ai\capstone-ai-assistant.ts')
 )
 foreach ($p in $requiredPaths) {
     if (-not (Test-Path $p)) {
@@ -124,5 +126,5 @@ foreach ($js in $jsFiles) {
     }
 }
 Write-Host 'LULUS  [6/7] Build production dengan hidden source maps terverifikasi'
-Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1-M4 lulus'
-Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone M1-M4).'
+Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1-M5 lulus'
+Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone M1-M5).'

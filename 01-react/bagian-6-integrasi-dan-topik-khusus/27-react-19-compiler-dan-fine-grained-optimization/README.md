@@ -73,7 +73,7 @@ Codebase lama umumnya memiliki ratusan `useMemo` dan `useCallback` manual dengan
 
 ## Checkpoint capstone
 
-- [ ] Audit kesiapan React Compiler bersih tanpa pelanggaran Rules of React serta bundle akhir Capstone bersih dari warning build pada [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
+- [x] Audit kesiapan React Compiler bersih tanpa pelanggaran Rules of React serta bundle akhir Capstone bersih dari warning build pada [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
 
 ---
 

@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 28 | 1 | 2 |
+| 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 44 | 4 | 77 |
+| **Total** | 125 | 47 | 3 | 75 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -147,12 +147,12 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Cara kerja build-time auto-memoization di React Compiler dan Rules of React sebagai prasyaratnya · Mengaudit komponen mana yang berhasil di-compile vs dilewati karena side effect mutasi terselubung · Menghapus boilerplate useMemo/useCallback usang sambil mengenali kasus identitas referensi khusus · Legacy Bridge: optimasi manual useMemo di mana-mana sebelum React Compiler hadir
 - **[28 · Canvas, data visualization & rich interactive editor](01-react/bagian-6-integrasi-dan-topik-khusus/28-canvas-data-visualization-dan-rich-interactive-editor/README.md)** · 5 jam · Selesai
   - Integrasi library non-React (HTML5 Canvas / chart / kalender scheduler interaktif) lewat useRef & ref cleanup · Menjaga 60fps saat drag-and-drop slot jadwal AntreRapi tanpa memicu re-render seluruh React tree · Komponen rich text / calendar dengan kontrol aksesibilitas keyboard yang baik · Legacy Bridge: manipulasi DOM jQuery/wrapper class komponen dengan componentDidUpdate
-- **[29 · Migrasi codebase React legacy (CRA/Webpack → Vite 8 & React 19)](01-react/bagian-6-integrasi-dan-topik-khusus/29-migrasi-codebase-react-legacy-ke-vite-dan-react-19/README.md)** · 4 jam · Belum ditulis
+- **[29 · Migrasi codebase React legacy (CRA/Webpack → Vite 8 & React 19)](01-react/bagian-6-integrasi-dan-topik-khusus/29-migrasi-codebase-react-legacy-ke-vite-dan-react-19/README.md)** · 4 jam · Selesai
   - Rencana bertahap keluar dari Create React App / Webpack lambat menuju Vite 8 tanpa menghentikan rilis · Codemod otomatis & audit breaking changes React 17/18 → React 19 (forwardRef, PropTypes, string refs) · Mengganti Redux/Axios/Enzyme lawas secara inkremental per fitur · Legacy Bridge: kompatibilitas sementara polyfill global dan commonjs-plugin saat transisi
-- **[30 · Headless UI architecture & publishing design system](01-react/bagian-6-integrasi-dan-topik-khusus/30-headless-ui-architecture-dan-publishing-design-system/README.md)** · 4 jam · Belum ditulis
+- **[30 · Headless UI architecture & publishing design system](01-react/bagian-6-integrasi-dan-topik-khusus/30-headless-ui-architecture-dan-publishing-design-system/README.md)** · 4 jam · Selesai
   - Merancang API komponen headless yang fleksibel: controlled vs uncontrolled state (useControllableState) · Polimorfisme asChild / Slot pattern, state attributes (data-state), dan keyboard ARIA lengkap · Mengemas & mempublikasikan paket design system ESM/TS siap tree-shaking (tsdown/Vite library mode) · Legacy Bridge: design system kaku berbasis props boolean bertumpuk dan as-prop rentan type error
 
-### Capstone · [SaaS Booking Console (AntreRapi)](01-react/capstone-saas-booking-console/README.md) · Draft
+### Capstone · [SaaS Booking Console (AntreRapi)](01-react/capstone-saas-booking-console/README.md) · Selesai
 
 | Milestone | Dikerjakan setelah | Fase | Estimasi | Isi |
 |---|---|---|---|---|

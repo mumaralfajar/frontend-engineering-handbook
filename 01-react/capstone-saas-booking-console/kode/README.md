@@ -1,7 +1,7 @@
 <!-- File: README.md -->
-# Kode Capstone · SaaS Booking Console (AntreRapi) · M1–M4
+# Kode Capstone · SaaS Booking Console (AntreRapi) · M1–M5
 
-Implementasi bertahap **Milestone M1–M4** untuk konsol operasional multi-tenant **AntreRapi** (`PT Antre Rapi Nusantara`), mencakup React 19.3, React Router v8, React Hook Form + Zod 4, TanStack Query 5, Zustand 5, Tailwind CSS 4.3, Radix UI, OIDC PKCE + Single-Flight Refresh, RBAC/ABAC + DOMPurify + UU PDP, `react-error-boundary`, hidden source maps, W3C `traceparent`, Playwright 1.66 + `@axe-core/playwright`, batas layer FSD (`pnpm run lint:boundaries`), multi-stage Dockerfile Nginx non-root + `env.js` runtime configuration, `manifest.webmanifest` PWA + antrean check-in offline IndexedDB, serta Bundle Budget CI Gate.
+Implementasi lengkap **Milestone M1–M5** untuk konsol operasional multi-tenant **AntreRapi** (`PT Antre Rapi Nusantara`), mencakup React 19.3, React Router v8, React Hook Form + Zod 4, TanStack Query 5, Zustand 5, Tailwind CSS 4.3, Radix UI, OIDC PKCE + Single-Flight Refresh, RBAC/ABAC + DOMPurify + UU PDP, `react-error-boundary`, hidden source maps, W3C `traceparent`, Playwright 1.66 + `@axe-core/playwright`, batas layer FSD (`pnpm run lint:boundaries`), multi-stage Dockerfile Nginx non-root + `env.js` runtime configuration, `manifest.webmanifest` PWA + antrean check-in offline IndexedDB, i18n ID/EN + format IDR/WIB-WITA-WIT, asisten jadwal streaming AI (`ReadableStream`) + preview tool call, serta Bundle Budget CI Gate.
 
 ## Prasyarat
 
@@ -36,5 +36,5 @@ pwsh -NoProfile -File .\uji.ps1
 
 ## Hasil yang diharapkan
 
-- `pnpm run lint:boundaries`, `pnpm run typecheck`, `pnpm run build`, `pnpm run budget`, dan `pnpm test` (suite M1, M2, M3, dan M4) seluruhnya lulus tanpa error maupun warning React.
-- `pwsh -NoProfile -File .\uji.ps1` menampilkan `SEMUA LULUS (7/7 pemeriksaan Capstone M1-M4).`.
+- `pnpm run lint:boundaries`, `pnpm run typecheck`, `pnpm run build`, `pnpm run budget`, dan `pnpm test` (suite M1–M5) seluruhnya lulus tanpa error maupun warning React.
+- `pwsh -NoProfile -File .\uji.ps1` menampilkan `SEMUA LULUS (7/7 pemeriksaan Capstone M1-M5).`.

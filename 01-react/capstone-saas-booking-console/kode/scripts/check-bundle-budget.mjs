@@ -26,11 +26,11 @@ for (const file of cssFiles) {
 }
 
 console.log(
-  `Capstone M3 Bundle · Total JS: ${(totalJsGzip / 1024).toFixed(2)} KB gzip (batas ${(MAX_TOTAL_JS_GZIP_BYTES / 1024).toFixed(0)} KB) | Total CSS: ${(totalCssGzip / 1024).toFixed(2)} KB gzip (batas ${(MAX_TOTAL_CSS_GZIP_BYTES / 1024).toFixed(0)} KB)`,
+  `Capstone M5 Bundle · Total JS: ${(totalJsGzip / 1024).toFixed(2)} KB gzip (batas ${(MAX_TOTAL_JS_GZIP_BYTES / 1024).toFixed(0)} KB) | Total CSS: ${(totalCssGzip / 1024).toFixed(2)} KB gzip (batas ${(MAX_TOTAL_CSS_GZIP_BYTES / 1024).toFixed(0)} KB)`,
 );
 
 if (totalJsGzip > MAX_TOTAL_JS_GZIP_BYTES || totalCssGzip > MAX_TOTAL_CSS_GZIP_BYTES) {
-  console.error('Gagal: ukuran bundle Capstone M3 melampaui anggaran CI.');
+  console.error('Gagal: ukuran bundle Capstone M5 melampaui anggaran CI.');
   process.exit(1);
 }
-console.log('LULUS: bundle Capstone M3 memenuhi anggaran ukuran CI.');
+console.log('LULUS: bundle Capstone M5 memenuhi anggaran ukuran CI.');

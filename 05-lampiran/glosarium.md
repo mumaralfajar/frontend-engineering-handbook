@@ -425,8 +425,6 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 <a id="i18n"></a>**i18n** (Internationalization) — Perancangan aplikasi agar teks, format tanggal, mata uang, zona waktu, pluralisasi, dan arah tata letak (`LTR`/`RTL`) dapat beradaptasi ke berbagai bahasa dan wilayah tanpa mengubah logika inti aplikasi.
 
-- Lihat juga: [IndexedDB](#indexeddb)
-
 <a id="idempotency-key"></a>**Idempotency key** — Token unik (umumnya UUID) pada request mutasi seperti checkout atau transaksi perbankan agar server menjamin eksekusi hanya terjadi satu kali meski request terkirim ulang.
 
 <a id="immutability"></a>**Immutability** — Prinsip tidak mengubah object atau array secara langsung di memori, melainkan membuat salinan baru agar perbandingan referensi `O(1)` berjalan akurat.

@@ -11,7 +11,7 @@
 Setelah menyelesaikan modul ini, Anda mampu:
 
 1. Mengonsumsi respons AI streaming real-time berbasis [ReadableStream](../../../05-lampiran/glosarium.md#readable-stream) NDJSON dengan `TextDecoder({ stream: true })` dan tombol Stop berbasis `AbortController`.
-2. Merender sitasi sumber [RAG](../../../05-lampiran/glosarium.md#rag) secara terstruktur di samping teks jawaban.
+2. Me-render sitasi sumber [RAG](../../../05-lampiran/glosarium.md#rag) secara terstruktur di samping teks jawaban.
 3. Memvalidasi proposal tool call (pola MCP / function calling) dengan Zod 4 dan menerapkan konfirmasi manusia sebelum mutasi dijalankan.
 4. Menyaring keluaran Markdown/HTML dari LLM dengan `DOMPurify` untuk menutup celah XSS.
 
@@ -38,14 +38,14 @@ Agar aman dari kebocoran stream ketika pengguna menekan tombol Stop atau pindah 
 
 Output model bahasa adalah input tidak tepercaya. Dua pertahanan wajib pada UI asisten AntreRapi:
 
-- **Validasi Skema Tool Call ([kode/src/ai/tool-call-schema.ts](kode/src/ai/tool-call-schema.ts)):** Setiap proposal tool call (`check_slots`, `propose_booking`) diparsing via `aiToolProposalSchema.safeParse(...)`. UI hanya menampilkan kartu preview untuk disetujui pengguna secara eksplisit (human-in-the-loop — atau tinjauan manual sebelum mutasi).
+- **Validasi Skema Tool Call ([kode/src/ai/tool-call-schema.ts](kode/src/ai/tool-call-schema.ts)):** Setiap proposal tool call (`check_slots`, `propose_booking`) di-parse via `aiToolProposalSchema.safeParse(...)`. UI hanya menampilkan kartu preview untuk disetujui pengguna secara eksplisit (human-in-the-loop — atau tinjauan manual sebelum mutasi).
 - **Sanitasi Markdown/HTML ([kode/src/ai/safe-markdown.ts](kode/src/ai/safe-markdown.ts)):** Karakter HTML mentah di-escape terlebih dahulu lalu disaring ulang dengan `DOMPurify.sanitize` dengan allowlist tag sempit (`strong`, `code`, `br`, `p`).
 
 > [!IMPORTANT]
 > **Di production:** Jangan pernah mengeksekusi mutasi database (seperti reschedule atau pembatalan booking) secara otomatis hanya dari event tool call LLM tanpa validasi Zod dan konfirmasi eksplisit pengguna atau server-side policy check.
 
 > [!WARNING]
-> **Jebakan:** Merender Markdown AI dengan `dangerouslySetInnerHTML` tanpa `DOMPurify` membuka celah XSS instan jika dokumen RAG atau prompt mengandung `<img onerror=...>` maupun tautan `javascript:`.
+> **Jebakan:** Me-render Markdown AI dengan `dangerouslySetInnerHTML` tanpa `DOMPurify` membuka celah XSS instan jika dokumen RAG atau prompt mengandung `<img onerror=...>` maupun tautan `javascript:`.
 
 ---
 
@@ -70,7 +70,7 @@ Pada integrasi AI generasi awal, frontend hanya memanggil `await fetch('/api/ai'
 
 ## Checkpoint capstone
 
-- [ ] Asisten jadwal streaming AI (`ReadableStream` + `AbortController`) dengan preview tool call tervalidasi Zod 4 dan sanitasi Markdown XSS terintegrasi ke [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
+- [x] Asisten jadwal streaming AI (`ReadableStream` + `AbortController`) dengan preview tool call tervalidasi Zod 4 dan sanitasi Markdown XSS terintegrasi ke [Capstone AntreRapi Milestone M5](../../capstone-saas-booking-console/README.md).
 
 ---
 

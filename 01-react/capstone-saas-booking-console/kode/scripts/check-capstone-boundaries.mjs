@@ -14,6 +14,8 @@ const FORBIDDEN_TARGETS = {
   observability: new Set(['routes', 'components']),
   security: new Set(['routes', 'components']),
   pwa: new Set(['routes', 'components']),
+  i18n: new Set(['routes', 'components']),
+  ai: new Set(['routes', 'components']),
   components: new Set(['routes']),
 };
 

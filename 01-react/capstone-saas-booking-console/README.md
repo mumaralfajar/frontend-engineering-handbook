@@ -1,4 +1,3 @@
-<!-- status:draft -->
 # Capstone · SaaS Booking Console (AntreRapi)
 
 > Track React (TypeScript 7 · Vite 8) · Spesifikasi produk dan teknis · Dibangun bertahap dalam 5 milestone (±60 jam)
@@ -14,9 +13,9 @@ Dokumen ini adalah spesifikasi capstone track React SPA. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | i18n ID/EN & zona waktu WIB/WITA/WIT, asisten AI jadwal streaming, React Compiler & publishing UI |
 
 > [!NOTE]
-> Milestone **M1–M4** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `tailwindcss@4.3.5`, `@radix-ui/react-dialog@1.3.4`, `dompurify@3.5.1`, `react-error-boundary@6.1.7`, `@playwright/test@1.66.0`, `axe-core@4.14.1`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
+> Milestone **M1–M5** sudah terimplementasi di [`kode/`](kode/README.md) (`react@19.3.1`, `react-router@8.5.4`, `react-hook-form@7.93.0`, `zod@4.6.7`, `@tanstack/react-query@5.108.7`, `zustand@5.1.0`, `tailwindcss@4.3.5`, `@radix-ui/react-dialog@1.3.4`, `dompurify@3.5.1`, `react-error-boundary@6.1.7`, `@playwright/test@1.66.0`, `axe-core@4.14.1`, `msw@3.0.11`, `vite@8.4.2`, `vitest@5.1.2`). Aturan bisnis (`BR-01`–`BR-05`) dan acceptance criteria menjadi kontrak stabil lintas fase.
 
-## Menjalankan dan menguji Milestone M1–M4
+## Menjalankan dan menguji Milestone M1–M5
 
 ```powershell
 cd 01-react/capstone-saas-booking-console/kode
@@ -83,6 +82,6 @@ Masalah UI yang harus diselesaikan **AntreRapi Console**:
 - [x] Workbox PWA dengan dukungan antrean check-in offline terbatas di IndexedDB saat koneksi terputus sementara.
 
 ### M5 · i18n, asisten AI & hardening akhir (setelah Bagian VI)
-- [ ] Switch bahasa ID/EN + konversi zona waktu lintas WIB/WITA/WIT yang deterministik di test.
-- [ ] Asisten jadwal berbasis streaming AI (`ReadableStream`) dengan preview tool call tervalidasi dan sanitasi Markdown XSS.
-- [ ] Audit React Compiler & bundle budget akhir bersih tanpa warning build.
+- [x] Switch bahasa ID/EN + konversi zona waktu lintas WIB/WITA/WIT yang deterministik di test.
+- [x] Asisten jadwal berbasis streaming AI (`ReadableStream`) dengan preview tool call tervalidasi dan sanitasi Markdown XSS.
+- [x] Audit React Compiler & bundle budget akhir bersih tanpa warning build.

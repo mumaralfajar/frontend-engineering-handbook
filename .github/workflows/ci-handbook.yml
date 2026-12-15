@@ -105,6 +105,8 @@ jobs:
           - 01-react/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/kode
           - 01-react/bagian-6-integrasi-dan-topik-khusus/27-react-19-compiler-dan-fine-grained-optimization/kode
           - 01-react/bagian-6-integrasi-dan-topik-khusus/28-canvas-data-visualization-dan-rich-interactive-editor/kode
+          - 01-react/bagian-6-integrasi-dan-topik-khusus/29-migrasi-codebase-react-legacy-ke-vite-dan-react-19/kode
+          - 01-react/bagian-6-integrasi-dan-topik-khusus/30-headless-ui-architecture-dan-publishing-design-system/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
