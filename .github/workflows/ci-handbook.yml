@@ -163,6 +163,8 @@ jobs:
           - 02-nextjs/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/kode
           - 02-nextjs/bagian-4-arsitektur-skala-besar/18-arsitektur-folder-feature-sliced-design-dan-boundaries/kode
           - 02-nextjs/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/kode
+          - 02-nextjs/bagian-4-arsitektur-skala-besar/20-monorepo-shared-design-system-dan-tooling/kode
+          - 02-nextjs/bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/kode
           - 02-nextjs/capstone-nusamarket/kode
     steps:
       - name: Checkout repository
@@ -184,6 +186,9 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: |
           pnpm install --frozen-lockfile
+          if node -e "const p=require('./package.json'); process.exit(p.scripts?.['lint:boundaries'] ? 0 : 1)"; then
+            pnpm run lint:boundaries
+          fi
           pnpm run build
           pnpm run typecheck
           pnpm test
