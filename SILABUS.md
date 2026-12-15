@@ -8,12 +8,12 @@
 | Bagian | Unit | Selesai | Draft | Belum ditulis |
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
-| 01 · Track React | 31 | 3 | 1 | 27 |
+| 01 · Track React | 31 | 5 | 1 | 25 |
 | 02 · Track Next.js | 31 | 0 | 1 | 30 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 19 | 4 | 102 |
+| **Total** | 125 | 21 | 4 | 100 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -82,9 +82,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Props, callback props, dan meneruskan ref sebagai prop biasa di React 19 (tanpa forwardRef) · Komposisi children, slot props, dan render props untuk komponen UI fleksibel · Conditional rendering (&& aman dari angka 0 vs ternary) dan list rendering + aturan key · Legacy Bridge: forwardRef dan defaultProps pada React 18 ke bawah
 - **[03 · Reactivity, lifecycle & side effect](01-react/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Selesai
   - useState, batching update, dan updater function saat state bergantung nilai sebelumnya · Membedakan render, commit phase, dan side effect: kapan TIDAK membutuhkan useEffect (derived state) · useEffect cleanup, useLayoutEffect untuk pengukuran DOM, useRef (termasuk ref cleanup function React 19), dan useSyncExternalStore · Legacy Bridge: componentDidMount/Update/Unmount vs hooks & effect dependencies
-- **[04 · Dependency sharing & code reuse](01-react/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Belum ditulis
+- **[04 · Dependency sharing & code reuse](01-react/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Selesai
   - Ekstraksi logika berulang menjadi Custom Hooks yang teruji dan terpisah dari DOM · React Context API (React 19 <Context value={...}> langsung), pemisahan state vs dispatch untuk cegah re-render massal · Pola Compound Components dan Headless UI hooks untuk design system · Legacy Bridge: Context.Provider verbose dan Higher-Order Components (HOC) di kode lama
-- **[05 · Routing & navigasi](01-react/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Belum ditulis
+- **[05 · Routing & navigasi](01-react/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Selesai
   - URL sebagai Single Source of Truth (filter, halaman, urutan di search params) · React Router v8 (import dari react-router & react-router/dom): nested routes, Outlet, loaders/actions, dan splitRouteModules · Route-based lazy loading dan pembanding cepat dengan TanStack Router type-safe · Legacy Bridge: migrasi paket react-router-dom v6 ke react-router v8
 - **[06 · Forms & validasi kompleks](01-react/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Belum ditulis
   - Controlled vs Uncontrolled form, aksesibilitas error & focus management saat submit gagal · React 19 Form Actions (useActionState, useFormStatus, action prop pada <form>) · React Hook Form + Zod 4 untuk multi-step wizard, dynamic field arrays, dan cross-field validation · Legacy Bridge: Formik / Redux Form dan uncontrolled refs manual lama
