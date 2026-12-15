@@ -103,6 +103,8 @@ jobs:
           - 01-react/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/kode
           - 01-react/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/kode
           - 01-react/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/kode
+          - 01-react/bagian-6-integrasi-dan-topik-khusus/27-react-19-compiler-dan-fine-grained-optimization/kode
+          - 01-react/bagian-6-integrasi-dan-topik-khusus/28-canvas-data-visualization-dan-rich-interactive-editor/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

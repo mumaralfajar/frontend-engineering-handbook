@@ -711,6 +711,10 @@ Aturan lengkapnya ada di [PANDUAN-PENULISAN.md bagian 2](../PANDUAN-PENULISAN.md
 
 - Lihat juga: [Server Component](#server-component), [Client component](#client-component), [App Router](#app-router)
 
+<a id="rules-of-react"></a>**Rules of React** — Kumpulan aturan kemurnian React (komponen dan hook harus idempotent saat render, tidak memutasi props/state, tidak membaca/menulis `ref.current` saat render, dan hanya memanggil hook di top-level) yang menjadi prasyarat agar React Compiler dapat melakukan auto-memoization dengan aman.
+
+- Lihat juga: [React Compiler](#react-compiler), [Immutability](#immutability)
+
 <a id="rum"></a>**RUM** (Real User Monitoring) — Pengukuran performa dan error nyata langsung dari browser pengguna (seperti `LCP`, `INP`, dan `CLS`) untuk memantau SLO aplikasi di production.
 
 - Lihat juga: [LCP](#lcp), [INP](#inp), [CLS](#cls)
