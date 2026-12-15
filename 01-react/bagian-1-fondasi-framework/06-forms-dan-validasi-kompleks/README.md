@@ -1,18 +1,8 @@
 # Modul 06 · Forms & validasi kompleks
 
-> **Track:** React (TypeScript 7 · Vite 8) · **Bagian I:** Fondasi framework · **Level:** Pemula · **Estimasi:** ±5 jam · **Prasyarat:** [Modul 05 · Routing & navigasi](../05-routing-dan-navigasi/README.md)
+> **Track:** React (TypeScript 7 · Vite 8) · **Bagian I:** Fondasi framework · **Level:** Pemula · **Estimasi:** ±5 jam · **Prasyarat:** [Modul 05 · Routing & navigasi](../05-routing-dan-navigasi/README.md), Node.js `>= 26`, dan pnpm `>= 10`
 
 Form di konsol operasional seperti **AntreRapi** (`PT Antre Rapi Nusantara`) bukan sekadar dua kotak input login. Resepsionis mengisi wizard booking bertahap, menambah atau menghapus layanan tambahan secara dinamis, menghitung uang muka (DP) dalam bilangan bulat rupiah (`BR-02`), memilih zona waktu outlet (`BR-03`), sekaligus menjaga agar klik ganda tidak memicu booking rangkap (`BR-04`). Di sisi aksesibilitas, kegagalan validasi wajib mengarahkan pembaca layar dan fokus keyboard ke ringkasan kesalahan atau input invalid pertama.
-
-Modul ini membedah spektrum manajemen form di React 19: kapan memakai controlled input vs uncontrolled input + `FormData`, bagaimana **React 19 Form Actions** (`useActionState` dan `useFormStatus`) menyederhanakan status pengiriman dan penanganan error `409 Conflict` RFC 9457, serta bagaimana **React Hook Form 7** + **Zod 4** menangani multi-step wizard, `useFieldArray`, dan validasi cross-field.
-
----
-
-## Prasyarat
-
-- Memahami rendering, `useState`, `useRef`, dan lifecycle effect di [Modul 01](../01-anatomi-project-dan-mental-model-rendering/README.md)–[Modul 03](../03-reactivity-lifecycle-dan-side-effect/README.md).
-- Memahami validasi skema di TypeScript dan kontrak `Problem Details` RFC 9457 dari `00-fondasi`.
-- Terpasang **Node.js >= 26** dan **pnpm >= 10**.
 
 ---
 
@@ -20,10 +10,10 @@ Modul ini membedah spektrum manajemen form di React 19: kapan memakai controlled
 
 Setelah menyelesaikan modul ini, Anda dapat:
 
-1. Memilih pola **controlled**, **uncontrolled** (`FormData` + ref), atau gabungan **React Hook Form** sesuai frekuensi interaksi dan kompleksitas validasi.
-2. Membangun **accessible error summary** (`role="alert"`, `tabIndex={-1}`, `aria-invalid`, `aria-describedby`) dan memindahkan fokus keyboard secara deterministik saat submit gagal.
-3. Mengimplementasikan **React 19 Form Actions** menggunakan `useActionState` dan `useFormStatus` (di komponen tombol anak) beserta `Idempotency-Key` dan pemulihan `409 Conflict`.
-4. Merancang **multi-step wizard** dan **dynamic field arrays** (`useFieldArray`) memakai React Hook Form 7 + Zod 4 (`{ error: '...' }` dan `.superRefine()`).
+1. Memilih pola [controlled vs uncontrolled component](../../../05-lampiran/glosarium.md#controlled-vs-uncontrolled) (`FormData` + ref), atau gabungan **React Hook Form** sesuai frekuensi interaksi dan kompleksitas validasi.
+2. Membangun **accessible error summary** (`role="alert"`, `tabIndex={-1}`, [ARIA](../../../05-lampiran/glosarium.md#aria) `aria-invalid`, `aria-describedby`) dan memindahkan fokus keyboard secara deterministik saat submit gagal.
+3. Mengimplementasikan **React 19 [Form Actions](../../../05-lampiran/glosarium.md#form-actions)** menggunakan `useActionState` dan `useFormStatus` (di komponen tombol anak) beserta [Idempotency key](../../../05-lampiran/glosarium.md#idempotency-key) dan pemulihan `409 Conflict` berformat [Problem Details (RFC 9457)](../../../05-lampiran/glosarium.md#problem-details).
+4. Merancang **multi-step wizard** dan **dynamic field arrays** (`useFieldArray`) memakai React Hook Form 7 + [Zod](../../../05-lampiran/glosarium.md#zod) 4 (`{ error: '...' }` dan `.superRefine()`).
 5. Membaca dan memigrasi kode form legacy berbasis **Formik**, **Redux Form**, atau **uncontrolled ref manual** ke pola React 19 modern.
 
 ---
@@ -41,35 +31,37 @@ flowchart TD
     F --> G
 ```
 
+### Masalah yang diselesaikan
+
+Validasi form di aplikasi SaaS operasional tidak cukup hanya mengecek string kosong. Tanpa strategi yang tepat, form panjang memicu re-render di setiap ketikan, kehilangan input ketika user kembali ke langkah sebelumnya pada wizard, tidak memberi tahu pembaca layar bagian mana yang salah, dan berisiko mengirim transaksi booking ganda (`BR-04`) saat resepsionis menekan tombol dua kali di jaringan lambat.
+
 ### 1. Controlled vs Uncontrolled & Focus Management
 
 Pada mode **controlled**, setiap perubahan nilai input melewati state React (`value` + `onChange`). Pola ini cocok saat UI perlu bereaksi instan di setiap ketikan—misalnya menghitung total tagihan langsung atau mengaktifkan tombol khusus. Sebaliknya, pada mode **uncontrolled**, DOM menyimpan nilai input sendiri dan React hanya membaca nilainya saat form di-submit lewat `new FormData(event.currentTarget)` atau ref.
 
-Masalah klasik form panjang di SPA adalah pengguna menekan tombol submit di bagian bawah halaman, lalu validasi gagal secara diam-diam tanpa memberi tahu pembaca layar atau memindahkan fokus. Standar aksesibilitas mensyaratkan tiga hal:
+Standar aksesibilitas saat validasi gagal mensyaratkan tiga langkah nyata:
 
 1. Hubungkan pesan error ke input memakai `aria-invalid={Boolean(error)}` dan `aria-describedby`.
 2. Sediakan **error summary** dengan `role="alert"` dan `tabIndex={-1}` agar dapat menerima fokus terprogram lewat `errorSummaryRef.current?.focus()`.
-3. Sediakan daftar tombol atau tautan di dalam error summary yang memanggil `setFocus(fieldName)` (atau `ref.current?.focus()`) untuk langsung melompat ke input yang perlu diperbaiki.
+3. Sediakan daftar tombol di dalam error summary yang memanggil `setFocus(fieldName)` (atau `ref.current?.focus()`) untuk langsung melompat ke input yang perlu diperbaiki.
 
 ### 2. React 19 Form Actions (`useActionState` dan `useFormStatus`)
 
-React 19 memperkenalkan dukungan asli `action={formAction}` pada elemen `<form>`. Dua hook pasangannya menyelesaikan boilerplate loading dan error state yang selama ini ditulis manual:
+React 19 memperkenalkan dukungan asli `action={formAction}` pada elemen `<form>`. Dua hook pasangannya menyelesaikan boilerplate loading dan error state:
 
-- **`useActionState(actionFn, initialState)`** (diimpor dari `'react'`) membungkus fungsi asinkron yang menerima `(prevState, formData)` dan mengembalikan tuple `[state, formAction, isPending]`. React otomatis melacak siklus eksekusi asinkron tanpa perlu `useState` terpisah untuk `isLoading` dan `error`.
-- **`useFormStatus()`** (diimpor dari `'react-dom'`) membaca `{ pending, data, method, action }` dari `<form>` induk terdekat. **Aturan penting:** `useFormStatus()` wajib dipanggil di dalam **komponen anak** yang di-render di dalam `<form>`, bukan di komponen yang me-render `<form>` itu sendiri. Jika dipanggil di level induk, nilai `pending` akan selalu `false`.
+- **`useActionState(actionFn, initialState)`** (diimpor dari `'react'`) membungkus fungsi asinkron `(prevState, formData)` dan mengembalikan `[state, formAction, isPending]`.
+- **`useFormStatus()`** (diimpor dari `'react-dom'`) membaca `{ pending, data, method, action }` dari `<form>` induk terdekat. Hook ini wajib dipanggil di dalam **komponen anak** yang di-render di dalam `<form>`, bukan di komponen yang me-render `<form>` itu sendiri.
 
-Untuk memenuhi aturan `BR-04` (anti double-submit dan conflict handling), form aksi check-in membangkitkan `Idempotency-Key` UUID per pengiriman, menonaktifkan tombol saat `pending === true`, lalu merotasi UUID setelah respons selesai agar pengiriman ulang berikutnya setelah perbaikan slot memakai kunci baru. Bila server membalas `409 Conflict` (`ProblemDetails`), UI me-render banner pemulihan beserta tombol slot alternatif.
+Untuk memenuhi `BR-04` (anti double-submit dan conflict handling), form aksi check-in membangkitkan `Idempotency-Key` UUID per pengiriman, menonaktifkan tombol saat `pending === true`, lalu merotasi UUID setelah respons selesai. Bila server membalas `409 Conflict` (`ProblemDetails`), UI me-render banner pemulihan beserta tombol slot alternatif.
 
 ### 3. React Hook Form 7 + Zod 4 (Multi-step Wizard, Field Arrays & Cross-field)
 
-Untuk form kompleks seperti pembuatan booking multi-step, kombinasi **React Hook Form 7** (`useForm` + `useFieldArray`) dan **Zod 4** menjaga re-render tetap minimal sekaligus memastikan tipe TypeScript tetap sinkron lewat `zodResolver`.
+Kombinasi **React Hook Form 7** (`useForm` + `useFieldArray`) dan **Zod 4** menjaga re-render tetap minimal sekaligus memastikan tipe TypeScript sinkron lewat `zodResolver`:
 
-Beberapa hal teknis penting di stack React 19 + Zod 4 + TypeScript 7:
-
-- **Sintaks error Zod 4:** Zod 4 menyederhanakan kustomisasi pesan error menjadi satu properti `{ error: '...' }` alih-alih `required_error` atau `invalid_type_error`.
-- **Keselarasan tipe angka:** Gunakan `{ valueAsNumber: true }` pada `register('dpRupiah', { valueAsNumber: true })` dengan skema `z.number().int()` agar tipe input dan output Zod identik tanpa konversi implisit yang memicu ketidaksesuaian tipe di `strict` TypeScript.
-- **Validasi cross-field dengan `.superRefine()`:** Validasi yang melibatkan lebih dari satu field—misalnya `dpRupiah <= basePrice + sum(addons)` (`BR-02`) dan `endMinute > startMinute`—ditulis di tingkat objek memakai `.superRefine((data, ctx) => { ... })` dengan `ctx.addIssue({ code: 'custom', path: ['dpRupiah'], message: '...' })` agar error menempel tepat ke field sasaran.
-- **Multi-step dengan `trigger()`:** Simpan state multi-step dalam satu instance `useForm` (`shouldUnregister: false` adalah default di RHF 7, atau simpan seluruh field saat berpindah step) dan panggil `await trigger(['serviceId', 'addons', 'dpRupiah'])` sebelum menaikkan step ke Langkah 2.
+- **Sintaks error Zod 4:** Zod 4 memakai satu properti `{ error: '...' }` alih-alih `required_error` atau `invalid_type_error`.
+- **Keselarasan tipe angka:** Gunakan `{ valueAsNumber: true }` pada `register('dpRupiah', { valueAsNumber: true })` dengan skema `z.number().int()` agar tipe input dan output Zod identik di TypeScript `strict`.
+- **Validasi cross-field dengan `.superRefine()`:** Validasi lintas field—misalnya `dpRupiah <= basePrice + sum(addons)` (`BR-02`) dan `endMinute > startMinute`—ditulis di tingkat objek dengan `ctx.addIssue({ code: 'custom', path: ['dpRupiah'], message: '...' })`.
+- **Multi-step dengan `trigger()`:** Simpan seluruh field dalam satu `useForm`, pertahankan DOM tiap langkah dengan `hidden={step !== 1}`, dan panggil `await trigger(['serviceId', 'addons', 'dpRupiah'])` sebelum naik ke Langkah 2.
 
 ### Legacy Bridge Note
 
@@ -87,7 +79,7 @@ Tim yang merawat aplikasi React generasi 2018–2023 sering menjumpai tiga pola 
 
 Proyek pendamping di direktori [`kode/`](kode/README.md) (`antrerapi-m06-forms-validation`) menampilkan dua komponen utama AntreRapi: `QuickCheckinForm` berbasis React 19 Form Actions dan `BookingWizardForm` berbasis React Hook Form 7 + Zod 4.
 
-### Skema Zod 4 & aturan bisnis AntreRapi
+### Langkah 1 · Skema Zod 4 & aturan bisnis AntreRapi
 
 ```ts
 // File: src/schemas/booking-schema.ts
@@ -145,7 +137,7 @@ export const bookingWizardSchema = z
   });
 ```
 
-### React 19 Form Actions untuk check-in cepat
+### Langkah 2 · React 19 Form Actions untuk check-in cepat
 
 ```tsx
 // File: src/components/quick-checkin-form.tsx
@@ -200,7 +192,7 @@ function SubmitCheckinButton() {
   );
 ```
 
-### Wizard multi-step & error summary aksesibel
+### Langkah 3 · Wizard multi-step & error summary aksesibel
 
 ```tsx
 // File: src/components/booking-wizard-form.tsx
@@ -241,17 +233,6 @@ pwsh -NoProfile -File .\uji.ps1
 
 ---
 
-## Latihan
-
-Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`, masing-masing sebagai proyek Vite + Vitest mandiri:
-
-1. **Latihan 1 — Form kontak aksesibel & pemindahan fokus:** Validasi nama dan nomor telepon memakai `FormData`, tampilkan ringkasan `role="alert"`, lalu pindahkan fokus ke input invalid pertama (`solusi/latihan-1/`).
-2. **Latihan 2 — React 19 `useActionState` & `useFormStatus`:** Implementasikan form reschedule booking yang mengirim `Idempotency-Key`, menonaktifkan tombol submit anak saat `pending`, dan memulihkan error `409 Conflict` (`solusi/latihan-2/`).
-3. **Latihan 3 — `useFieldArray` & validasi cross-field DP:** Bangun daftar layanan tambahan dinamis memakai `useFieldArray` + Zod 4 `.superRefine()` untuk menjamin `dpRupiah <= totalRupiah` dalam integer rupiah (`solusi/latihan-3/`).
-4. **Latihan 4 — Multi-step wizard dengan `trigger()`:** Validasi Langkah 1 memakai `trigger(['serviceName', 'stylistName'])` sebelum pindah ke Langkah 2 dan pertahankan seluruh nilai input saat pengguna menekan Kembali (`solusi/latihan-4/`).
-
----
-
 ## Konvensi & best practice production
 
 > [!IMPORTANT]
@@ -268,15 +249,51 @@ Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`, m
 > [!WARNING]
 > **Jebakan:** Memanggil `useFormStatus()` di komponen yang sama dengan `<form action={formAction}>` akan selalu mengembalikan `pending: false`. Hook tersebut wajib dipanggil di **komponen anak** yang di-render di dalam `<form>`.
 
-- **Unmounting field multi-step tanpa menjaga state DOM/register:** Membongkar `<input>` langkah sebelumnya dengan `{step === 1 ? ... : ...}` membuat input uncontrolled reset saat user menekan Kembali; gunakan `hidden={step !== 1}` atau pertahankan nilai lewat state RHF.
-- **Memakai opsi Zod 3 (`required_error` / `invalid_type_error`):** Di Zod 4, opsi tersebut digantikan oleh `{ error: '...' }`.
-- **Menghitung DP dengan angka desimal floating-point:** Selalu simpan nominal rupiah dalam integer dan validasi `dpRupiah <= totalRupiah` lewat `.superRefine()`.
+### 1. Memanggil `useFormStatus()` di komponen induk `<form>`
+
+```tsx
+// Pseudo-code, tidak untuk dijalankan
+function SalahForm() {
+  const { pending } = useFormStatus(); // Selalu false karena berada di luar anak <form>
+  return <form action={submitAction}><button disabled={pending}>Kirim</button></form>;
+}
+```
+
+**Akibatnya:** Tombol tidak pernah nonaktif saat mutasi berjalan, membuka celah double-submit. **Perbaikannya:** Pindahkan `useFormStatus()` ke komponen tombol anak seperti `SubmitCheckinButton` di dalam `<form>`.
+
+### 2. Membongkar DOM step wizard tanpa menjaga nilai input
+
+```tsx
+// Pseudo-code, tidak untuk dijalankan
+{step === 1 ? <input {...register('serviceName')} /> : <input {...register('customerName')} />}
+```
+
+**Akibatnya:** Saat user menekan Kembali ke langkah 1, `<input>` uncontrolled di-mount ulang dengan nilai kosong. **Perbaikannya:** Pertahankan elemen langkah memakai `<div hidden={step !== 1}>` atau gunakan controlled `Controller`.
+
+### 3. Memakai opsi error Zod 3 dan angka floating-point untuk rupiah
+
+**Akibatnya:** Opsi `required_error` ditolak tipe Zod 4, dan angka desimal berisiko menimbulkan galat pembulatan DP (`BR-02`). **Perbaikannya:** Gunakan `{ error: '...' }` di Zod 4, `{ valueAsNumber: true }` pada `register`, dan `.int()` untuk seluruh nominal rupiah.
 
 ---
 
 ## Di dunia nyata
 
-Di konsol SaaS multi-tenant, layanan admin reservasi dan pembayaran sering menghadapi klik ganda pada jaringan seluler lambat serta bentrokan dua resepsionis yang memesan slot yang sama secara bersamaan. Kombinasi React 19 `useActionState` + `useFormStatus`, `Idempotency-Key`, banner pemulihan `409 Conflict` RFC 9457, dan validasi Zod 4 menjadi fondasi sebelum terhubung ke endpoint backend pada bagian berikutnya.
+Di konsol SaaS multi-tenant, layanan admin reservasi dan pembayaran sering menghadapi klik ganda pada jaringan seluler lambat serta bentrokan dua resepsionis yang memesan slot yang sama secara bersamaan. Kombinasi React 19 `useActionState` + `useFormStatus`, `Idempotency-Key`, banner pemulihan `409 Conflict` RFC 9457, dan validasi Zod 4 menjadi fondasi sebelum terhubung ke endpoint backend pada Bagian II.
+
+---
+
+## Latihan
+
+Seluruh latihan berada di folder `solusi/latihan-1` sampai `solusi/latihan-4`, masing-masing sebagai proyek Vite + Vitest mandiri:
+
+1. **[Dasar]** Bangun form kontak aksesibel tanpa library eksternal memakai `FormData`, tampilkan ringkasan `role="alert"`, dan pindahkan fokus ke input invalid pertama (`solusi/latihan-1/`).
+   - *Kriteria selesai:* Submit kosong memindahkan `document.activeElement` ke input nama; submit valid menampilkan status tersimpan dan lulus `pnpm test`.
+2. **[Menengah]** Implementasikan form reschedule booking dengan React 19 `useActionState` + `useFormStatus` di komponen tombol anak, pengiriman `Idempotency-Key`, dan pemulihan `409 Conflict` (`solusi/latihan-2/`).
+   - *Kriteria selesai:* Tombol nonaktif saat `pending`, banner `409` menawarkan slot alternatif `14:00`, dan dua percobaan mengirim UUID berbeda.
+3. **[Menengah]** Bangun daftar layanan tambahan dinamis memakai `useFieldArray` + Zod 4 `.superRefine()` untuk menjamin `dpRupiah <= totalRupiah` dalam integer rupiah (`solusi/latihan-3/`).
+   - *Kriteria selesai:* Menambah/menghapus baris memperbarui subtotal `id-ID` dan DP melebihi total ditolak dengan error aksesibel.
+4. **[Tantangan]** Buat wizard multi-step dengan `trigger(['serviceName', 'stylistName'])` sebelum pindah ke Langkah 2 dan pertahankan seluruh nilai input saat pengguna menekan Kembali (`solusi/latihan-4/`).
+   - *Kriteria selesai:* Langkah 2 gagal dibuka jika Langkah 1 invalid, dan nilai `Hair Spa` tetap utuh setelah Kembali lalu Lanjut.
 
 ---
 
@@ -289,11 +306,22 @@ Di konsol SaaS multi-tenant, layanan admin reservasi dan pembayaran sering mengh
 
 ---
 
+## Referensi resmi
+
+- [React 19 `useActionState`](https://react.dev/reference/react/useActionState)
+- [React DOM `useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus)
+- [React Hook Form Documentation](https://react-hook-form.com/docs)
+- [Zod 4 Error Customization](https://zod.dev/error-customization)
+
+---
+
 ## Checkpoint capstone
 
-- [x] Skema Zod 4 dan wizard multi-step AntreRapi (`BookingWizardForm`) memvalidasi harga integer rupiah (`BR-02`), zona waktu outlet (`BR-03`), dan DP cross-field.
-- [x] `QuickCheckinForm` menggunakan `useActionState` + `useFormStatus` + `Idempotency-Key` per pengiriman serta pemulihan slot alternatif untuk `409 Conflict` (`BR-04`).
-- [x] Error summary aksesibel memindahkan fokus saat validasi gagal dan lulus seluruh pengujian Vitest (`kode/uji.ps1`).
+Terapkan modul ini ke [capstone AntreRapi Console](../../capstone-saas-booking-console/README.md) (Milestone M1):
+
+- [ ] Skema Zod 4 dan wizard multi-step AntreRapi memvalidasi harga integer rupiah (`BR-02`), zona waktu outlet (`BR-03`), dan DP cross-field.
+- [ ] Mutasi booking mengirim `Idempotency-Key` per pengiriman serta memulihkan error `409 Conflict` RFC 9457 dengan slot alternatif (`BR-04`).
+- [ ] Error summary aksesibel memindahkan fokus saat validasi gagal pada pengiriman form.
 
 ---
 
