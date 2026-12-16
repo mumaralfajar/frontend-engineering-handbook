@@ -82,7 +82,7 @@ Kesalahan paling mahal di portal perbankan bukan crash UI, melainkan **impossibl
 
 ## Checkpoint capstone
 
-- [ ] State portal FinCore memakai `@ngrx/signals` `SignalStore` dengan state machine otorisasi (`BR-01`) dan derived state pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
+- [x] State portal FinCore memakai `@ngrx/signals` `SignalStore` dengan state machine otorisasi (`BR-01`) dan derived state pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
 
 ---
 

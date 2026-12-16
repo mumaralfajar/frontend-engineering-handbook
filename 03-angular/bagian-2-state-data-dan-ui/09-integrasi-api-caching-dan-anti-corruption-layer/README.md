@@ -84,7 +84,7 @@ Di proyek integrasi core banking Indonesia, API lama sering mengirim angka saldo
 
 ## Checkpoint capstone
 
-- [ ] Integrasi API portal FinCore memakai `FetchBackend`, `HttpInterceptorFn` (RFC 9457), `httpResource()`, dan Anti-Corruption Layer pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
+- [x] Integrasi API portal FinCore memakai `FetchBackend`, `HttpInterceptorFn` (RFC 9457), `httpResource()`, dan Anti-Corruption Layer pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
 
 ---
 

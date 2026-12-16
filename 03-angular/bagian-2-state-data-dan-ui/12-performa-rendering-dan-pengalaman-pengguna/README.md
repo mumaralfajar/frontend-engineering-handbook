@@ -44,7 +44,7 @@ Di Angular 22, satu aplikasi bisa menggabungkan mode render per rute:
 
 ### Legacy Bridge Note
 
-Pada project Angular lama berbasis `Zone.js` dan `NgModule`, tim performa biasanya menyetel `__Zone_disable_requestAnimationFrame = true` di `zone-flags.ts` serta mengatur `PreloadAllModules` di `RouterModule.forRoot(...)`. Di Angular 22 Zoneless, `zone-flags.ts` tidak lagi relevan, dan lazy loading per komponen maupun `@defer` jauh lebih presisi.
+Pada project Angular lama berbasis Zone.js dan `NgModule`, tim performa biasanya menyetel `__Zone_disable_requestAnimationFrame = true` di `zone-flags.ts` serta mengatur `PreloadAllModules` di `RouterModule.forRoot(...)`. Di Angular 22 Zoneless, `zone-flags.ts` tidak lagi relevan, dan lazy loading per komponen maupun `@defer` jauh lebih presisi.
 
 ---
 
@@ -80,7 +80,7 @@ Perangkat PC teller di kantor cabang bank sering memiliki RAM terbatas. Tanpa [V
 
 ## Checkpoint capstone
 
-- [ ] Portal mutasi FinCore memakai `@defer` untuk panel non-kritis dan/atau virtual scrolling untuk daftar panjang pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
+- [x] Portal mutasi FinCore memakai `@defer` untuk panel non-kritis dan/atau virtual scrolling untuk daftar panjang pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
 
 ---
 

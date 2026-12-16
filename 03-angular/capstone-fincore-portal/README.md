@@ -14,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track Angular 22. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | Lokalisasi `id-ID` + input nominal rupiah, approval workflow & data grid enterprise, asisten CS berbasis SOP streaming |
 
 > [!NOTE]
-> Milestone **M1** sudah terimplementasi di [`kode/`](kode/README.md) (`@angular/core@22.3.3`, `typescript@6.0.3`, `rxjs@7.8.2`, `vitest@5.1.2`). Milestone M2–M5 masih berstatus draft bertahap.
+> Milestone **M1** & **M2** sudah terimplementasi di [`kode/`](kode/README.md) (`@angular/core@22.3.3`, `@ngrx/signals@22.0.1`, `@angular/material@22.3.3`, `@angular/cdk@22.3.3`, `typescript@6.0.3`, `rxjs@7.8.2`, `vitest@5.1.2`). Milestone M3–M5 masih berstatus draft bertahap.
 
 ---
 
@@ -60,9 +60,9 @@ Kebutuhan kritis aplikasi enterprise perbankan:
 - [x] Seluruh service menggunakan `inject()` / `@Service()` DI modern tanpa boilerplate `NgModule`.
 
 ### M2 · SignalStore, HttpClient, Material M3 & Live Stream (setelah Bagian II)
-- [ ] State portal dikelola lewat `@ngrx/signals` SignalStore + `httpResource()` & `HttpInterceptorFn` (`FetchBackend`, mapping RFC 9457, Anti-Corruption Layer DTO).
-- [ ] Komponen UI tabel, dialog konfirmasi, dan drawer detail menggunakan Angular Material 22 M3 + Angular CDK dengan pengujian CDK `ComponentHarness`.
-- [ ] Stream antrean mutasi berfrekuensi tinggi diredam memakai `bufferTime`/`auditTime` sebelum memperbarui SignalStore + `@defer` menunda komponen panel non-kritis.
+- [x] State portal dikelola lewat `@ngrx/signals` SignalStore + `httpResource()` & `HttpInterceptorFn` (`FetchBackend`, mapping RFC 9457, Anti-Corruption Layer DTO).
+- [x] Komponen UI tabel, dialog konfirmasi, dan drawer detail menggunakan Angular Material 22 M3 + Angular CDK dengan pengujian CDK `ComponentHarness`.
+- [x] Stream antrean mutasi berfrekuensi tinggi diredam memakai `bufferTime`/`auditTime` sebelum memperbarui SignalStore + `@defer` menunda komponen panel non-kritis.
 
 ### M3 · Keamanan Perbankan, Vitest & Playwright (setelah Bagian III)
 - [ ] Autentikasi OIDC PKCE / BFF Keycloak dengan silent refresh single-flight dan `CanMatchFn` untuk pemisahan portal maker vs checker (`BR-01`).

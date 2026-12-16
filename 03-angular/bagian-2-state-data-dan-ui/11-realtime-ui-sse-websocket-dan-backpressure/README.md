@@ -77,7 +77,7 @@ Saat ribuan nasabah korporat membuka dashboard mutasi bersamaan setelah jam tutu
 
 ## Checkpoint capstone
 
-- [ ] Antrean mutasi live FinCore meredam burst event dengan `bufferTime`/`auditTime` sebelum memperbarui `SignalStore` pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
+- [x] Antrean mutasi live FinCore meredam burst event dengan `bufferTime`/`auditTime` sebelum memperbarui `SignalStore` pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
 
 ---
 

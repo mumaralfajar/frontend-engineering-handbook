@@ -32,4 +32,11 @@ export const routes: Routes = [
         (m) => m.TransferComponent
       ),
   },
+  {
+    path: 'mutations',
+    loadComponent: () =>
+      import('./features/mutations/mutation-queue.component').then(
+        (m) => m.MutationQueueComponent
+      ),
+  },
 ];

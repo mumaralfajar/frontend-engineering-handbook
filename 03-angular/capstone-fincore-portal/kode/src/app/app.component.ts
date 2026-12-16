@@ -13,7 +13,8 @@ import { FINCORE_PORTAL_CONFIG } from './core/fincore.tokens';
         <h1>FinCore Portal · {{ config.bankName }} ({{ config.domain }})</h1>
         <nav aria-label="Navigasi FinCore">
           <a routerLink="/cif">Pencarian CIF</a> |
-          <a routerLink="/transfer">Pemindahbukuan</a>
+          <a routerLink="/transfer">Pemindahbukuan</a> |
+          <a routerLink="/mutations">Antrean Mutasi</a>
         </nav>
       </header>
       <router-outlet />

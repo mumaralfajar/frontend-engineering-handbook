@@ -78,7 +78,7 @@ Setiap kali tim desain mengganti komponen tombol atau meng-upgrade versi Angular
 
 ## Checkpoint capstone
 
-- [ ] Komponen dialog konfirmasi FinCore memakai Angular Material 22 M3, Angular CDK A11y, dan diuji dengan `ComponentHarness` pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
+- [x] Komponen dialog konfirmasi FinCore memakai Angular Material 22 M3, Angular CDK A11y, dan diuji dengan `ComponentHarness` pada [Capstone FinCore Portal Milestone M2](../../capstone-fincore-portal/README.md).
 
 ---
 

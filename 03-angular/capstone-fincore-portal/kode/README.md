@@ -1,22 +1,13 @@
-# Kode Capstone FinCore Portal (Angular 22) · Milestone M1
+# Kode Capstone · FinCore Portal (Angular 22 · Milestone M1 + M2)
 
-Implementasi bertahap portal back-office perbankan **FinCore Portal** (`Bank Nusantara Digital`, `fincore.test`) menggunakan **Angular 22.3.3** (Standalone default, `OnPush`, Zoneless), **TypeScript 6.0.3**, **RxJS 7.8.2**, dan **Vitest 5** (`@angular/build:unit-test`).
+Implementasi **Milestone M1** (Portal CIF, Signal Forms + CVA Rupiah `BR-02`, `MaskNikPipe` `BR-04`, `switchMap`/`exhaustMap` `BR-03`, `CanDeactivateFn`) dan **Milestone M2** (`@ngrx/signals` `FinCorePortalStore` `BR-01`, `httpResource()` + `HttpInterceptorFn` RFC 9457 + ACL, Angular Material 22 M3 + CDK A11y + `ComponentHarness`, stream `bufferTime`, dan `@defer`).
 
-## Cakupan Milestone
-
-- **M1 (Bagian I):** Shell portal Zoneless dengan lazy routing `loadComponent` (`provideRouter`, `withComponentInputBinding()`, `withViewTransitions()`), pencarian nasabah CIF bebas race condition (`switchMap`, `BR-03`), masking NIK UU PDP (`MaskNikPipe`, `BR-04`), form transfer Signal Forms (`@angular/forms/signals`) + Typed Reactive Forms dengan input nominal Rupiah integer CVA (`BR-02`), proteksi double submit (`exhaustMap` + `Idempotency-Key`, `BR-03`), `CanDeactivateFn` unsaved draft guard, serta DI modern berbasis `inject()` dan `InjectionToken` tanpa `NgModule`.
-
-## Menjalankan Pengujian
+## Perintah verifikasi
 
 ```powershell
-pnpm install --frozen-lockfile
+pnpm install
 pnpm run build
 pnpm run typecheck
 pnpm test
-```
-
-Atau jalankan seluruh verifikasi capstone:
-
-```powershell
-.\uji.ps1
+pwsh -NoProfile -File ./uji.ps1
 ```
