@@ -117,7 +117,7 @@ Pada `fincore.test`, `CanMatchFn` memisahkan layar persetujuan supervisor dari m
 
 ## Checkpoint capstone
 
-- [ ] Portal FinCore memakai `provideRouter` dengan lazy routing `loadComponent`, `withComponentInputBinding()`, dan `CanDeactivateFn` pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
+- [x] Portal FinCore memakai `provideRouter` dengan lazy routing `loadComponent`, `withComponentInputBinding()`, dan `CanDeactivateFn` pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
 
 ---
 

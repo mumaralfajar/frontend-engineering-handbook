@@ -26,7 +26,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 
 Pemilihan operator flattening menentukan kebenaran data di aplikasi perbankan:
 - **`switchMap` (Pencarian CIF):** Membatalkan inner observable lama secara otomatis jika ketikan baru masuk, mencegah respons lambat menimpa hasil terbaru (anti-race-condition).
-- **`exhaustMap` (Submit Transfer):** Mengabaikan klik ganda selama request transaksi masih berlangsung (*in-flight*), dipadukan dengan [Idempotency key](../../../05-lampiran/glosarium.md#idempotency-key) (`BR-03`).
+- **`exhaustMap` (Submit Transfer):** Mengabaikan klik ganda selama request transaksi masih berlangsung (in-flight), dipadukan dengan [Idempotency key](../../../05-lampiran/glosarium.md#idempotency-key) (`BR-03`).
 - **`concatMap` (Antrean Berurutan):** Menunggu task sebelumnya selesai sebelum memulai berikutnya.
 
 ```mermaid
@@ -115,7 +115,7 @@ Pada meja CS dan teller `fincore.test`, kombinasi `switchMap` di kotak pencarian
 
 ## Checkpoint capstone
 
-- [ ] Pencarian CIF bebas race condition (`switchMap`) dan submit transfer anti-double-submit (`exhaustMap` + `Idempotency-Key`, `BR-03`) diterapkan pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
+- [x] Pencarian CIF bebas race condition (`switchMap`) dan submit transfer anti-double-submit (`exhaustMap` + `Idempotency-Key`, `BR-03`) diterapkan pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
 
 ---
 

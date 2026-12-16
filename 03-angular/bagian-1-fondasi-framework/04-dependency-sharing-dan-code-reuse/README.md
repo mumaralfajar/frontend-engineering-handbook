@@ -117,7 +117,7 @@ Pada `fincore.test`, puluhan modul fitur berbagi `AuditLogService` dan `MaskNikP
 
 ## Checkpoint capstone
 
-- [ ] Seluruh service menggunakan `inject()` DI modern dan masking NIK (`BR-04`) tersedia sebagai pure Pipe pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
+- [x] Seluruh service menggunakan `inject()` DI modern dan masking NIK (`BR-04`) tersedia sebagai pure Pipe pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
 
 ---
 

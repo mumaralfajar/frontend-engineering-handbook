@@ -5,7 +5,7 @@
 **Estimasi:** ±4 jam  
 **Prasyarat:** Menguasai TypeScript strict (Modul F01–F06) serta arsitektur web dasar.
 
-> **Ringkasan singkat:** Memahami struktur project **Angular 22** modern (`angular.json`, `TypeScript 6.0`, `main.ts`, `app.config.ts`), arsitektur [Standalone Component](../../../05-lampiran/glosarium.md#standalone-component) sebagai default tanpa `NgModule`, template compiler [AOT](../../../05-lampiran/glosarium.md#aot), serta mental model [Signals](../../../05-lampiran/glosarium.md#signal) + [Zoneless](../../../05-lampiran/glosarium.md#zoneless) [Change detection](../../../05-lampiran/glosarium.md#change-detection).
+> **Ringkasan singkat:** Memahami struktur project **Angular 22** modern (`angular.json`, TypeScript 6.0, `main.ts`, `app.config.ts`), arsitektur [Standalone Component](../../../05-lampiran/glosarium.md#standalone-component) sebagai default tanpa `NgModule`, template compiler [AOT](../../../05-lampiran/glosarium.md#aot), serta mental model [Signals](../../../05-lampiran/glosarium.md#signal) + [Zoneless](../../../05-lampiran/glosarium.md#zoneless) [Change detection](../../../05-lampiran/glosarium.md#change-detection).
 
 ---
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ### 2. Mental Model Signals + OnPush + Zoneless
 
-Pada Angular klasik, pustaka `Zone.js` mem-patch seluruh API asinkron browser (`setTimeout`, `Promise`, event DOM) lalu memeriksa pohon komponen dari atas ke bawah setiap kali ada event. Di Angular 22:
+Pada Angular klasik, library `Zone.js` mem-patch seluruh API asinkron browser (`setTimeout`, `Promise`, event DOM) lalu memeriksa pohon komponen dari atas ke bawah setiap kali ada event. Di Angular 22:
 - **Zoneless** menjadi standar: tidak ada monkey-patching global `Zone.js`, ukuran bundel awal lebih kecil, dan stack trace jauh lebih bersih.
 - **Signals (`signal()`, `computed()`)** memberi tahu Angular secara presisi view mana yang membaca nilai tertentu sehingga update DOM berjalan terlokalisasi.
 
@@ -119,7 +119,7 @@ Portal perbankan seperti FinCore (`Bank Nusantara Digital`) menjalankan ratusan 
 
 ## Checkpoint capstone
 
-- [ ] Aplikasi Angular 22 (`TypeScript 6.0`, Standalone default, `OnPush`, Zoneless) dengan struktur portal FinCore siap pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
+- [x] Aplikasi Angular 22 (TypeScript 6.0, Standalone default, `OnPush`, Zoneless) dengan struktur portal FinCore siap pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
 
 ---
 

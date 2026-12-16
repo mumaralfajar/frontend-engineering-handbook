@@ -114,7 +114,7 @@ Pada meja teller FinCore (`fincore.test`), ketika supervisor berpindah dari caba
 
 ## Checkpoint capstone
 
-- [ ] State portal FinCore memakai `signal`, `computed`, `linkedSignal`, serta `DestroyRef` tanpa `Zone.js` pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
+- [x] State portal FinCore memakai `signal`, `computed`, `linkedSignal`, serta `DestroyRef` tanpa `Zone.js` pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
 
 ---
 

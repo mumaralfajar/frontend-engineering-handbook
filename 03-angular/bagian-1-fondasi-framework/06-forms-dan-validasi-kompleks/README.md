@@ -115,7 +115,7 @@ Formulir pemindahbukuan teller di `fincore.test` memanfaatkan cross-field valida
 
 ## Checkpoint capstone
 
-- [ ] Form transaksi FinCore memakai Signal Forms + Typed Reactive Forms dengan input nominal Rupiah CVA (`BR-02`) pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
+- [x] Form transaksi FinCore memakai Signal Forms + Typed Reactive Forms dengan input nominal Rupiah CVA (`BR-02`) pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
 
 ---
 

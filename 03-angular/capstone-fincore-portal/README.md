@@ -14,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track Angular 22. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | Lokalisasi `id-ID` + input nominal rupiah, approval workflow & data grid enterprise, asisten CS berbasis SOP streaming |
 
 > [!NOTE]
-> Spesifikasi ini berstatus draft. Detail package dikunci saat M1 ditulis di Fase 2; aturan bisnis dan acceptance criteria berikut bersifat stabil.
+> Milestone **M1** sudah terimplementasi di [`kode/`](kode/README.md) (`@angular/core@22.3.3`, `typescript@6.0.3`, `rxjs@7.8.2`, `vitest@5.1.2`). Milestone M2–M5 masih berstatus draft bertahap.
 
 ---
 
@@ -55,9 +55,9 @@ Kebutuhan kritis aplikasi enterprise perbankan:
 ## 4. Acceptance criteria bertahap (M1–M5)
 
 ### M1 · Portal CIF & Form Transaksi Aman (setelah Bagian I)
-- [ ] Aplikasi Angular 22 (`TypeScript 6.0`, Standalone default, `OnPush`, Zoneless) dengan fitur lazy routing `loadComponent`.
-- [ ] Pencarian CIF nasabah real-time bebas race condition (`switchMap`) dan input transaksi divalidasi Signal Forms + Typed Reactive Forms lengkap dengan pesan error inline yang mudah dibaca.
-- [ ] Seluruh service menggunakan `inject()` / `@Service()` DI modern tanpa boilerplate `NgModule`.
+- [x] Aplikasi Angular 22 (TypeScript 6.0, Standalone default, `OnPush`, Zoneless) dengan fitur lazy routing `loadComponent`.
+- [x] Pencarian CIF nasabah real-time bebas race condition (`switchMap`) dan input transaksi divalidasi Signal Forms + Typed Reactive Forms lengkap dengan pesan error inline yang mudah dibaca.
+- [x] Seluruh service menggunakan `inject()` / `@Service()` DI modern tanpa boilerplate `NgModule`.
 
 ### M2 · SignalStore, HttpClient, Material M3 & Live Stream (setelah Bagian II)
 - [ ] State portal dikelola lewat `@ngrx/signals` SignalStore + `httpResource()` & `HttpInterceptorFn` (`FetchBackend`, mapping RFC 9457, Anti-Corruption Layer DTO).

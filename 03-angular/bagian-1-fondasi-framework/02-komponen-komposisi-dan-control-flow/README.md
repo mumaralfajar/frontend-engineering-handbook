@@ -119,7 +119,7 @@ Pada layar daftar CIF dan mutasi rekening FinCore (`fincore.test`), mengganti `*
 
 ## Checkpoint capstone
 
-- [ ] Komponen portal FinCore memakai Signal Inputs (`input()`, `output()`), `<ng-content select>`, serta `@if`/`@for ...; track` tanpa `NgModule` pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
+- [x] Komponen portal FinCore memakai Signal Inputs (`input()`, `output()`), `<ng-content select>`, serta `@if`/`@for ...; track` tanpa `NgModule` pada [Capstone FinCore Portal Milestone M1](../../capstone-fincore-portal/README.md).
 
 ---
 

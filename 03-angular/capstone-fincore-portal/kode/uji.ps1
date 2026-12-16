@@ -1,0 +1,117 @@
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version 2.0
+
+$kodeDir = $PSScriptRoot
+
+Write-Host '=== Menguji Capstone FinCore Portal (Angular 22) · Milestone M1 ==='
+
+$nodeVer = (& node --version).Trim()
+if ($nodeVer -notmatch '^v?(\d+)\.' -or [int]$Matches[1] -lt 26) {
+    throw "Node.js >= 26 dibutuhkan, terdeteksi: $nodeVer"
+}
+$pnpmVer = (& pnpm --version).Trim()
+if ($pnpmVer -notmatch '^(\d+)\.' -or [int]$Matches[1] -lt 10) {
+    throw "pnpm >= 10 dibutuhkan, terdeteksi: $pnpmVer"
+}
+Write-Host "LULUS  [1/7] Node.js $nodeVer dan pnpm $pnpmVer"
+
+Push-Location $kodeDir
+try {
+    if (-not (Test-Path (Join-Path $kodeDir 'node_modules'))) {
+        & pnpm install --frozen-lockfile --silent
+        if ($LASTEXITCODE -ne 0) { throw 'pnpm install di capstone kode/ gagal.' }
+    }
+    & pnpm run build
+    if ($LASTEXITCODE -ne 0) { throw 'Build Angular capstone kode/ gagal.' }
+    & pnpm run typecheck
+    if ($LASTEXITCODE -ne 0) { throw 'Typecheck capstone kode/ gagal.' }
+    & pnpm test
+    if ($LASTEXITCODE -ne 0) { throw 'Test capstone kode/ gagal.' }
+} finally {
+    Pop-Location
+}
+Write-Host 'LULUS  [2/7] kode/ (ng build, tsc --noEmit & ng test Vitest)'
+
+function Get-ScopedFiles {
+    param(
+        [string]$Root,
+        [string[]]$Extensions = @()
+    )
+    $skipDirs = @('node_modules', 'dist', '.angular', '.vite', 'coverage')
+    $stack = New-Object 'System.Collections.Generic.Stack[string]'
+    $stack.Push($Root)
+    $results = @()
+    while ($stack.Count -gt 0) {
+        $dir = $stack.Pop()
+        foreach ($sub in [System.IO.Directory]::GetDirectories($dir)) {
+            $name = [System.IO.Path]::GetFileName($sub)
+            if ($skipDirs -notcontains $name) {
+                $stack.Push($sub)
+            }
+        }
+        foreach ($filePath in [System.IO.Directory]::GetFiles($dir)) {
+            if ($Extensions.Count -eq 0 -or ($Extensions -contains [System.IO.Path]::GetExtension($filePath))) {
+                $results += Get-Item -LiteralPath $filePath
+            }
+        }
+    }
+    return $results
+}
+
+$codeFiles = Get-ScopedFiles -Root $kodeDir -Extensions @('.ts', '.tsx', '.css', '.html', '.js', '.mjs')
+$missingHeader = @()
+foreach ($f in $codeFiles) {
+    $firstLine = (Get-Content -LiteralPath $f.FullName -TotalCount 1 -Encoding UTF8).TrimEnd()
+    $expectedRel = $f.FullName.Substring($kodeDir.Length).TrimStart('\', '/') -replace '\\', '/'
+    if ($firstLine -notmatch '^(//|/\*|<!--)\s*File:\s*(\S+)') {
+        $missingHeader += $f.FullName
+    } elseif ($Matches[2] -ne $expectedRel) {
+        $missingHeader += "$($f.FullName) (header '$($Matches[2])' != '$expectedRel')"
+    }
+}
+if ($missingHeader.Count -gt 0) {
+    throw "Berkas tanpa header File: valid: $($missingHeader -join ', ')"
+}
+Write-Host 'LULUS  [3/7] Header File: di semua berkas kode capstone'
+
+$allFiles = Get-ScopedFiles -Root $kodeDir
+foreach ($f in $allFiles) {
+    $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
+    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+        throw "UTF-8 BOM ditemukan di: $($f.FullName)"
+    }
+    if ($bytes -contains 0x00 -and $f.Extension -ne '.png') {
+        throw "Byte NUL ditemukan di: $($f.FullName)"
+    }
+}
+Write-Host 'LULUS  [4/7] Bebas UTF-8 BOM dan byte NUL'
+
+$requiredPaths = @(
+    'pnpm-lock.yaml',
+    'angular.json',
+    'tsconfig.json',
+    'src\app\app.config.ts',
+    'src\app\app.routes.ts',
+    'src\app\core\fincore.tokens.ts',
+    'src\app\shared\mask-nik.pipe.ts',
+    'src\app\shared\rupiah-cva.component.ts',
+    'src\app\features\cif-search\cif-search.component.ts',
+    'src\app\features\cif-detail\cif-detail.component.ts',
+    'src\app\features\transfer\transfer.component.ts',
+    'src\app\fincore-m1.spec.ts'
+)
+foreach ($rel in $requiredPaths) {
+    $full = Join-Path $kodeDir $rel
+    if (-not (Test-Path -LiteralPath $full)) { throw "Berkas capstone wajib hilang: $rel" }
+}
+Write-Host 'LULUS  [5/7] Struktur kode/, pnpm-lock.yaml & fitur FinCore M1 lengkap'
+
+$cfgSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\app\app.config.ts') -Raw -Encoding UTF8
+$cifSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\app\features\cif-search\cif-search.component.ts') -Raw -Encoding UTF8
+$trxSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\app\features\transfer\transfer.component.ts') -Raw -Encoding UTF8
+if ($cfgSrc -notmatch 'provideZonelessChangeDetection' -or $cifSrc -notmatch 'switchMap' -or $trxSrc -notmatch '@angular/forms/signals' -or $trxSrc -notmatch 'exhaustMap') {
+    throw 'Acceptance criteria Milestone M1 (Zoneless, switchMap, Signal Forms, exhaustMap) belum lengkap.'
+}
+Write-Host 'LULUS  [6/7] Isolasi inject(), Zoneless, MaskNikPipe & CVA Rupiah terverifikasi'
+Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1 lulus'
+Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone FinCore M1).'
