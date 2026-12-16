@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 14 | 1 | 16 |
+| 03 · Track Angular | 31 | 17 | 1 | 13 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 92 | 2 | 31 |
+| **Total** | 125 | 95 | 2 | 28 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -298,11 +298,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Integrasi OIDC PKCE / BFF Keycloak di Angular dengan route guard (CanActivateFn / CanMatchFn) · Auth HttpInterceptorFn dengan antrean single-flight token refresh dan pembersihan sesi on-401 · Menyinkronkan status auth lintas tab (BroadcastChannel / storage event) untuk FinCore · Legacy Bridge: class-based AuthInterceptor dengan BehaviorSubject klasik
 - **[14 · Otorisasi, XSS/CSRF hardening & UU PDP](03-angular/bagian-3-production-ready/14-otorisasi-xss-csrf-hardening-dan-uu-pdp/README.md)** · 5 jam · Selesai
   - Otorisasi RBAC + ABAC (alur maker-checker FinCore) lewat CanMatchFn guard & permission directive · Security context bawaan Angular: DomSanitizer, auto-escaping template, CSP nonce & Trusted Types · Proteksi XSRF bawaan HttpClient (withXsrfConfiguration) serta masking NIK & audit action UU PDP · Legacy Bridge: bypassSecurityTrustHtml berlebihan tanpa audit sanitizer
-- **[15 · Testing piramida: unit, komponen & integrasi](03-angular/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/README.md)** · 5 jam · Belum ditulis
+- **[15 · Testing piramida: unit, komponen & integrasi](03-angular/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/README.md)** · 5 jam · Selesai
   - Vitest 5 sebagai default test runner Angular 22 + TestBed mode Zoneless · Menulis test komponen tangguh menggunakan Angular Testing Library dan CDK ComponentHarness · Mocking HTTP dengan provideHttpClientTesting() + HttpTestingController dan uji SignalStore · Legacy Bridge: migrasi test Karma/Jasmine & fixture.detectChanges() berbasis Zone.js ke Vitest Zoneless
-- **[16 · End-to-end testing, visual regression & CI gates](03-angular/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/README.md)** · 5 jam · Belum ditulis
+- **[16 · End-to-end testing, visual regression & CI gates](03-angular/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/README.md)** · 5 jam · Selesai
   - Playwright melawan production build Angular (ng build & server preview) pada alur maker-checker FinCore · Menegakkan budget ukuran bundle langsung lewat angular.json (budgets: initial, anyComponentStyle) · Coverage gate Vitest dan audit WCAG otomatis dengan axe-core di setiap PR · Legacy Bridge: migrasi Protractor lama ke Playwright modern
-- **[17 · Error handling, observability & monitoring web](03-angular/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/README.md)** · 4 jam · Belum ditulis
+- **[17 · Error handling, observability & monitoring web](03-angular/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/README.md)** · 4 jam · Selesai
   - Global ErrorHandler kustom + HttpInterceptorFn terpusat untuk logging terstruktur & retry UX · Propagasi header W3C traceparent dan X-Correlation-Id ke API perbankan Spring Boot · Integrasi OpenTelemetry Web + Sentry Angular serta pelacakan Web Vitals ke otel-lgtm Grafana · Legacy Bridge: menangkap error secara senyap di subscribe() tanpa handler error terpusat
 
 ### Bagian IV · [Arsitektur skala besar](03-angular/bagian-4-arsitektur-skala-besar/README.md) · Fase 5 · ±19 jam
