@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 24 | 1 | 6 |
+| 03 · Track Angular | 31 | 27 | 1 | 3 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 102 | 2 | 21 |
+| **Total** | 125 | 105 | 2 | 18 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -327,11 +327,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian VI · [Integrasi & topik khusus](03-angular/bagian-6-integrasi-dan-topik-khusus/README.md) · Fase 7 · ±27 jam
 
-- **[25 · Internationalization (i18n), format Indonesia & multi-timezone](03-angular/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/README.md)** · 4 jam · Belum ditulis
+- **[25 · Internationalization (i18n), format Indonesia & multi-timezone](03-angular/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/README.md)** · 4 jam · Selesai
   - Memilih @angular/localize (compile-time multi-build cepat) vs Transloco (runtime dynamic switch bahasa) · Konfigurasi LOCALE_ID id-ID, registerLocaleData, CurrencyPipe/DatePipe untuk IDR & WIB/WITA/WIT · Menangani formatting input nominal rupiah yang ramah keyboard tanpa merusak Signal model angka integer · Legacy Bridge: ng2-translate lama atau library Moment.js raksasa di codebase enterprise
-- **[26 · Integrasi AI/LLM di frontend (streaming, RAG UI & MCP)](03-angular/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/README.md)** · 5 jam · Belum ditulis
+- **[26 · Integrasi AI/LLM di frontend (streaming, RAG UI & MCP)](03-angular/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/README.md)** · 5 jam · Selesai
   - Membaca stream token AI ke Signal / RxJS stream di Angular 22 untuk asisten CS internal FinCore berbasis SOP · Sanitasi Markdown hasil LLM menggunakan DomSanitizer/DOMPurify + Trusted Types agar bebas prompt-injection XSS · Menampilkan audit log referensi dokumen RAG dan status konfirmasi manusia (human-in-the-loop) sebelum aksi finansial · Legacy Bridge: polling berulang endpoint AI job lama untuk mengambil hasil respons
-- **[27 · RxJS & Reactive Architecture mendalam untuk finansial](03-angular/bagian-6-integrasi-dan-topik-khusus/27-rxjs-dan-reactive-architecture-mendalam-finansial/README.md)** · 5 jam · Belum ditulis
+- **[27 · RxJS & Reactive Architecture mendalam untuk finansial](03-angular/bagian-6-integrasi-dan-topik-khusus/27-rxjs-dan-reactive-architecture-mendalam-finansial/README.md)** · 5 jam · Selesai
   - Arsitektur reaktif tingkat lanjut untuk ticker kurs, order book, dan antrean mutasi FinCore · Kombinasi operator multi-stream (combineLatest, withLatestFrom, scan, shareReplay(1)) tanpa glitch/race condition · Sinergi murni Signals (synchronous derived UI) vs RxJS (asynchronous event orchestration) · Legacy Bridge: nested .subscribe() ("callback hell RxJS") dan memory leak tanpa shareReplay refCount
 - **[28 · Dynamic Forms, approval workflow UI & enterprise data grid](03-angular/bagian-6-integrasi-dan-topik-khusus/28-dynamic-forms-approval-workflow-dan-enterprise-data-grid/README.md)** · 5 jam · Belum ditulis
   - Membangun JSON-driven Dynamic Forms berbasis Signal Forms / Typed Reactive Forms untuk konfigurasi produk bank · Desain UI workflow persetujuan multi-tahap (Maker-Checker-Verifier) yang auditable · Arsitektur enterprise data grid: server-side pagination/sorting, pinned columns, inline edit, dan keyboard nav · Legacy Bridge: form generator kaku berbasis string template atau library grid komersial berlisensi berat
