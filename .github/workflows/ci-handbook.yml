@@ -201,3 +201,37 @@ jobs:
           pnpm run build
           pnpm run typecheck
           pnpm test
+
+  verify-angular-code:
+    name: Verify Angular Modules & Capstone Code
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - 03-angular/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/kode
+          - 03-angular/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/kode
+          - 03-angular/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/kode
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: '10.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+          cache-dependency-path: '${{ matrix.project }}/pnpm-lock.yaml'
+
+      - name: Install, Build, Typecheck & Test
+        working-directory: ${{ matrix.project }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+          pnpm run typecheck
+          pnpm test

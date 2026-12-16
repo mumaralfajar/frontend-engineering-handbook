@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 0 | 1 | 30 |
+| 03 · Track Angular | 31 | 3 | 1 | 27 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 78 | 2 | 45 |
+| **Total** | 125 | 81 | 2 | 42 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -264,11 +264,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian I · [Fondasi framework](03-angular/bagian-1-fondasi-framework/README.md) · Fase 2 · ±30 jam
 
-- **[01 · Anatomi project & mental model rendering](03-angular/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/README.md)** · 4 jam · Belum ditulis
+- **[01 · Anatomi project & mental model rendering](03-angular/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/README.md)** · 4 jam · Selesai
   - Anatomi project Angular 22 (angular.json, TypeScript 6.0, main.ts, app.config.ts) · Standalone Components by default (tanpa NgModule) dan AOT template compiler · Mental model Signals + OnPush + Zoneless change detection sebagai default v22 · Legacy Bridge: struktur NgModule (AppModule, declarations/imports) pada codebase lama
-- **[02 · Komponen, komposisi & control flow](03-angular/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/README.md)** · 4 jam · Belum ditulis
+- **[02 · Komponen, komposisi & control flow](03-angular/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/README.md)** · 4 jam · Selesai
   - Signal Inputs (input(), input.required()), outputs (output()), dan two-way model() · Content projection (<ng-content select>, multi-slot) dan ngTemplateOutlet · Built-in control flow (@if, @for ...; track ..., @empty, @switch, @let) dan fitur template v22 · ViewEncapsulation (Emulated vs None vs ShadowDom) dan Legacy Bridge (@Input/@Output, *ngIf/*ngFor)
-- **[03 · Reactivity, lifecycle & side effect](03-angular/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Belum ditulis
+- **[03 · Reactivity, lifecycle & side effect](03-angular/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Selesai
   - Signals inti (signal, computed, linkedSignal, untracked) dan grafik reaktivitas halus · effect() yang aman, cleanup onCleanup, serta DestroyRef + takeUntilDestroyed() · Arsitektur Zoneless & OnPush (vs ChangeDetectionStrategy.Eager lama) tanpa Zone.js overhead · Legacy Bridge: ngOnInit, ngOnChanges, ngOnDestroy, dan markForCheck() pada codebase Zone.js
 - **[04 · Dependency sharing & code reuse](03-angular/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Belum ditulis
   - Hierarchical Dependency Injection (root injector, environment injector, component providers/viewProviders) · inject() function, @Service(), InjectionToken, dan resolution modifiers (optional, self, skipSelf, host) · Directives, HostBinding/host object, hostDirectives (Directive Composition API), dan Pipes murni · Legacy Bridge: constructor injection tradisional dan NgModule.forRoot()

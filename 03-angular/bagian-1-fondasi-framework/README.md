@@ -7,9 +7,9 @@ Mental model rendering, komponen, reactivity, dependency sharing, routing, forms
 
 | # | Modul | Estimasi | Status |
 |---|---|---|---|
-| 01 | [Anatomi project & mental model rendering](01-anatomi-project-dan-mental-model-rendering/README.md) | 4 jam | Belum ditulis |
-| 02 | [Komponen, komposisi & control flow](02-komponen-komposisi-dan-control-flow/README.md) | 4 jam | Belum ditulis |
-| 03 | [Reactivity, lifecycle & side effect](03-reactivity-lifecycle-dan-side-effect/README.md) | 5 jam | Belum ditulis |
+| 01 | [Anatomi project & mental model rendering](01-anatomi-project-dan-mental-model-rendering/README.md) | 4 jam | Selesai |
+| 02 | [Komponen, komposisi & control flow](02-komponen-komposisi-dan-control-flow/README.md) | 4 jam | Selesai |
+| 03 | [Reactivity, lifecycle & side effect](03-reactivity-lifecycle-dan-side-effect/README.md) | 5 jam | Selesai |
 | 04 | [Dependency sharing & code reuse](04-dependency-sharing-dan-code-reuse/README.md) | 4 jam | Belum ditulis |
 | 05 | [Routing & navigasi](05-routing-dan-navigasi/README.md) | 4 jam | Belum ditulis |
 | 06 | [Forms & validasi kompleks](06-forms-dan-validasi-kompleks/README.md) | 5 jam | Belum ditulis |
