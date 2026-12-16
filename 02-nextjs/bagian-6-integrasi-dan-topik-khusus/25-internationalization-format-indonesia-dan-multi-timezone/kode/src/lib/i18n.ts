@@ -82,11 +82,15 @@ export function formatZonedDateTime(
   return `${formatted} ${zone}`;
 }
 
-export function buildHreflangAlternates(baseUrl: string, pathname = '') {
+export function buildHreflangAlternates(
+  baseUrl: string,
+  pathname = '',
+  activeLocale: AppLocale = 'id'
+) {
   const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
   const suffix = cleanPath === '/' ? '' : cleanPath;
   return {
-    canonical: `${baseUrl}/id${suffix}`,
+    canonical: `${baseUrl}/${activeLocale}${suffix}`,
     languages: {
       'id-ID': `${baseUrl}/id${suffix}`,
       'en-US': `${baseUrl}/en${suffix}`,

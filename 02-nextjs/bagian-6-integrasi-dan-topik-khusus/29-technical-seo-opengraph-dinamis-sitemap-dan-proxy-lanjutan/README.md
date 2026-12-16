@@ -27,7 +27,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 Di App Router, seluruh konfigurasi SEO menempel langsung pada konvensi berkas rute:
 - **`generateMetadata`:** Menghasilkan `<title>`, `description`, `openGraph`, dan `alternates.canonical` per slug produk.
 - **JSON-LD Schema.org:** Disisipkan lewat `<script type="application/ld+json">`. Karena nilai berasal dari deskripsi produk di database, string JSON wajib di-escape (`replace(/</g, '\\u003c')`) agar karakter `</script>` tidak memutus tag HTML.
-- **`opengraph-image.tsx`:** Merender gambar PNG `1200x630` di server memakai `ImageResponse` dari `next/og` untuk setiap slug produk.
+- **`opengraph-image.tsx`:** Me-render gambar PNG `1200x630` di server memakai `ImageResponse` dari `next/og` untuk setiap slug produk.
 
 ```mermaid
 flowchart LR
@@ -63,7 +63,7 @@ cd 02-nextjs/bagian-6-integrasi-dan-topik-khusus/29-technical-seo-opengraph-dina
 .\uji.ps1
 ```
 
-Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (4/4 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
+Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (3/3 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
 
 ---
 
@@ -96,6 +96,12 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ---
 
+## Di dunia nyata
+
+Katalog produk dengan ribuan SKU mengandalkan JSON-LD `Product` dan gambar OpenGraph dinamis agar tautan yang dibagikan di media sosial serta hasil pencarian Google Rich Snippets menampilkan harga dan ketersediaan terkini.
+
+---
+
 ## Ringkasan
 
 - Metadata API, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx` menyatukan kebutuhan Technical SEO secara native di App Router.
@@ -112,7 +118,7 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ## Checkpoint capstone
 
-- [ ] Metadata multilingual, JSON-LD Schema.org aman XSS, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx` diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
+- [x] Metadata multilingual, JSON-LD Schema.org aman XSS, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx` diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
 
 ---
 

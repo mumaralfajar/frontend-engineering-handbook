@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 30 | 1 | 0 |
+| 02 · Track Next.js | 31 | 31 | 0 | 0 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 77 | 3 | 45 |
+| **Total** | 125 | 78 | 2 | 45 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -246,7 +246,7 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 - **[30 · Migrasi Pages Router → App Router & multi-zone scaling](02-nextjs/bagian-6-integrasi-dan-topik-khusus/30-migrasi-pages-router-ke-app-router-dan-multi-zone-scaling/README.md)** · 4 jam · Selesai
   - Checklist migrasi bertahap Pages Router (pages/) berdampingan dengan App Router (app/) · Memindahkan getServerSideProps/getStaticProps dan _app/_document ke layout/Server Components modern · Pola penskalaan organisasi besar dengan Multi-Zones dan pemantauan cache hit ratio CDN · Legacy Bridge: menjaga kesamaan header, footer, dan sesi cookie saat pages/ dan app/ hidup bersama
 
-### Capstone · [Consumer E-Commerce & Editorial (NusaMarket)](02-nextjs/capstone-nusamarket/README.md) · Draft
+### Capstone · [Consumer E-Commerce & Editorial (NusaMarket)](02-nextjs/capstone-nusamarket/README.md) · Selesai
 
 | Milestone | Dikerjakan setelah | Fase | Estimasi | Isi |
 |---|---|---|---|---|

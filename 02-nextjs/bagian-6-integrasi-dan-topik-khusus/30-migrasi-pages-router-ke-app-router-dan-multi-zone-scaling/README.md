@@ -63,7 +63,7 @@ cd 02-nextjs/bagian-6-integrasi-dan-topik-khusus/30-migrasi-pages-router-ke-app-
 .\uji.ps1
 ```
 
-Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (4/4 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
+Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (3/3 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
 
 ---
 
@@ -96,6 +96,12 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ---
 
+## Di dunia nyata
+
+Perusahaan dengan ratusan halaman legacy Pages Router memigrasikan rute satu per satu ke App Router selama beberapa kuartal tanpa mengganggu konversi checkout harian.
+
+---
+
 ## Ringkasan
 
 - Migrasi `pages/` → `app/` berjalan mulus secara bertahap selama tidak ada konflik URL dan sesi cookie berbagi domain yang sama.
@@ -112,7 +118,7 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ## Checkpoint capstone
 
-- [ ] Kesiapan migrasi bertahap, pemisahan domain antar-zona, dan integrasi akhir seluruh milestone M1–M5 tervalidasi pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
+- [x] Kesiapan migrasi bertahap, pemisahan domain antar-zona, dan integrasi akhir seluruh milestone M1–M5 tervalidasi pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
 
 ---
 

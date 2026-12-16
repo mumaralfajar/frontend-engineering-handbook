@@ -24,7 +24,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 
 ### 1. Routing `[locale]` & Pemisahan Kamus Server vs Client
 
-Di App Router, i18n tidak lagi bergantung pada konfigurasi `i18n` bawaan `next.config.js` seperti pada era Pages Router. Sebagai gantinya, kita memakai segment dinamis `[locale]` (umumnya diintegrasikan bersama pustaka seperti `next-intl`; pada lab ini diimplementasikan dengan utilitas zero-dependency berpola `next-intl` di `src/lib/i18n.ts` agar mudah diaudit).
+Di App Router, i18n tidak lagi bergantung pada konfigurasi `i18n` bawaan `next.config.js` seperti pada era Pages Router. Sebagai gantinya, kita memakai segment dinamis `[locale]` (umumnya diintegrasikan bersama library seperti `next-intl`; pada lab ini diimplementasikan dengan utilitas zero-dependency berpola `next-intl` di `src/lib/i18n.ts` agar mudah diaudit).
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ Agar ukuran bundel JavaScript browser tidak membengkak oleh ribuan kunci terjema
 
 Server produksi umumnya berjalan pada zona waktu `UTC`, sedangkan pengguna di Indonesia tersebar di **WIB** (`Asia/Jakarta`), **WITA** (`Asia/Makassar`), dan **WIT** (`Asia/Jayapura`). Memanggil `new Date().toLocaleString()` tanpa parameter `timeZone` eksplisit akan menghasilkan string berbeda antara server UTC dan browser WIB, memicu [Hydration mismatch](../../../05-lampiran/glosarium.md#hydration-mismatch).
 
-Solusinya: selalu tentukan `timeZone` secara eksplisit di `Intl.DateTimeFormat` (`Asia/Jakarta`, `Asia/Makassar`, atau `Asia/Jayapura`) baik saat merender di server maupun di klien.
+Solusinya: selalu tentukan `timeZone` secara eksplisit di `Intl.DateTimeFormat` (`Asia/Jakarta`, `Asia/Makassar`, atau `Asia/Jayapura`) baik saat me-render di server maupun di klien.
 
 ### Legacy Bridge Note
 
@@ -94,6 +94,12 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ---
 
+## Di dunia nyata
+
+Pada platform e-commerce nasional seperti NusaMarket, pemisahan kamus Server Component dan penguncian zona waktu WIB/WITA/WIT mencegah lonjakan ukuran JS browser sekaligus menjaga akurasi jam batas pengiriman (cut-off) di berbagai daerah Indonesia.
+
+---
+
 ## Ringkasan
 
 - Gunakan segment `[locale]` + `proxy.ts` sebagai pengganti `i18n` Pages Router lama.
@@ -111,7 +117,7 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ## Checkpoint capstone
 
-- [ ] Routing multilingual `next-intl` (`[locale]` ID/EN) lengkap dengan JSON-LD Schema.org, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx` diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
+- [x] Routing multilingual `next-intl` (`[locale]` ID/EN) lengkap dengan JSON-LD Schema.org, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx` diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
 
 ---
 

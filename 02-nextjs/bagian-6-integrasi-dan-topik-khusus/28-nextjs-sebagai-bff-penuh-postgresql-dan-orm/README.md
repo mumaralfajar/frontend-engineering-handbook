@@ -63,7 +63,7 @@ cd 02-nextjs/bagian-6-integrasi-dan-topik-khusus/28-nextjs-sebagai-bff-penuh-pos
 .\uji.ps1
 ```
 
-Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (4/4 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
+Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (3/3 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
 
 ---
 
@@ -96,6 +96,12 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ---
 
+## Di dunia nyata
+
+Banyak startup ritel memulai dengan Next.js sebagai BFF penuh ke PostgreSQL sebelum memisahkan layanan pembayaran atau gudang ke microservice terpisah saat tim backend bertambah besar.
+
+---
+
 ## Ringkasan
 
 - Gunakan singleton `globalThis` untuk menjaga connection pool PostgreSQL tetap stabil di development maupun serverless/container.
@@ -112,7 +118,7 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ## Checkpoint capstone
 
-- [ ] Integrasi database PostgreSQL (`infra/` profile `nextjs`) + transaksi checkout idempotent di Route Handler / Action BFF diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
+- [x] Integrasi database PostgreSQL (`infra/` profile `nextjs`) + transaksi checkout idempotent di Route Handler / Action BFF diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
 
 ---
 

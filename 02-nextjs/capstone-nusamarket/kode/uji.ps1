@@ -3,7 +3,7 @@ Set-StrictMode -Version 2.0
 
 $kodeDir = $PSScriptRoot
 
-Write-Host '=== Menguji Capstone NusaMarket (Next.js 16) · Milestone M1–M4 ==='
+Write-Host '=== Menguji Capstone NusaMarket (Next.js 16) · Milestone M1–M5 ==='
 
 $nodeVer = (& node --version).Trim()
 if ($nodeVer -notmatch '^v?(\d+)\.' -or [int]$Matches[1] -lt 26) {
@@ -98,6 +98,7 @@ $requiredPaths = @(
     'playwright.config.ts',
     'e2e\nusamarket-m3.spec.ts',
     'e2e\nusamarket-m4.spec.ts',
+    'e2e\nusamarket-m5.spec.ts',
     'public\images\hero-nusamarket.png',
     'public\sw.js',
     'scripts\check-boundaries.mjs',
@@ -112,15 +113,26 @@ $requiredPaths = @(
     'src\server\qris-checkout-dal.ts',
     'src\server\session-dal.ts',
     'src\server\dal\runtime-config-dal.ts',
+    'src\server\dal\postgres-checkout-dal.ts',
+    'src\lib\i18n.ts',
+    'src\lib\seo-schema.ts',
+    'src\lib\ai-assistant.ts',
     'src\app\error.tsx',
     'src\app\global-error.tsx',
     'src\app\not-found.tsx',
     'src\app\account\page.tsx',
+    'src\app\[locale]\page.tsx',
+    'src\app\sitemap.ts',
+    'src\app\robots.ts',
+    'src\app\opengraph-image.tsx',
     'src\app\manifest.ts',
     'src\app\offline\page.tsx',
     'src\app\api\health\route.ts',
     'src\app\api\v1\public-catalog\route.ts',
-    'test\capstone-nusamarket-m4.test.tsx'
+    'src\app\api\v1\checkout-bff\route.ts',
+    'src\app\api\ai\assistant\route.ts',
+    'test\capstone-nusamarket-m4.test.tsx',
+    'test\capstone-nusamarket-m5.test.tsx'
 )
 foreach ($rel in $requiredPaths) {
     $full = Join-Path $kodeDir $rel
@@ -145,5 +157,10 @@ $m4E2eSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'e2e\nusamarket-m4.spec
 if ($instSrc -notmatch 'onRequestError' -or $m3TestSrc -notmatch 'msw/node' -or $cfgSrc -notmatch "output:\s*'standalone'" -or $cfgSrc -notmatch 'transpilePackages' -or $dockerSrc -notmatch 'USER nextjs' -or $swSrc -notmatch '/api/auth' -or $swSrc -notmatch '/offline' -or $m4E2eSrc -notmatch 'public-catalog') {
     throw 'Acceptance criteria Milestone M3/M4 belum lengkap.'
 }
-Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1–M4 lulus'
-Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone NusaMarket M1–M4).'
+$m5TestSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'test\capstone-nusamarket-m5.test.tsx') -Raw -Encoding UTF8
+$pgDalSrc = Get-Content -LiteralPath (Join-Path $kodeDir 'src\server\dal\postgres-checkout-dal.ts') -Raw -Encoding UTF8
+if ($m5TestSrc -notmatch 'serializeSafeJsonLd' -or $pgDalSrc -notmatch "import 'server-only'") {
+    throw 'Acceptance criteria Milestone M5 belum lengkap.'
+}
+Write-Host 'LULUS  [7/7] Acceptance criteria Milestone M1–M5 lulus'
+Write-Host 'SEMUA LULUS (7/7 pemeriksaan Capstone NusaMarket M1–M5).'

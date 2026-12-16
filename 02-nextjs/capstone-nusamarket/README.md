@@ -1,4 +1,3 @@
-<!-- status:draft -->
 # Capstone · Consumer E-Commerce & Editorial (NusaMarket)
 
 > Track Next.js (TypeScript 7 · App Router) · Spesifikasi produk dan teknis · Dibangun bertahap dalam 5 milestone (±60 jam)
@@ -14,7 +13,7 @@ Dokumen ini adalah spesifikasi capstone track Next.js 16 App Router. Setiap modu
 | M5 | Bagian VI | 25–30 | 12 jam | `next-intl` `[locale]`, Technical SEO & dynamic OpenGraph, PostgreSQL full-stack checkout, asisten belanja AI |
 
 > [!NOTE]
-> Milestone **M1–M4** sudah terimplementasi di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `zustand@5.1.0`, `server-only@0.0.1`, `zod@4.6.7`, `msw@3.0.11`, `@playwright/test@1.66.0`, `vitest@5.1.2`, `@nusamarket/contracts`, `@nusamarket/ui`). Milestone M5 masih berstatus draft bertahap.
+> Milestone **M1–M5 (Final)** sudah terimplementasi lengkap di [`kode/`](kode/README.md) (`next@16.5.1`, `react@19.3.1`, `zustand@5.1.0`, `server-only@0.0.1`, `zod@4.6.7`, `msw@3.0.11`, `@playwright/test@1.66.0`, `vitest@5.1.2`, `@nusamarket/contracts`, `@nusamarket/ui`). Seluruh acceptance criteria M1–M5 telah terverifikasi.
 
 ---
 
@@ -75,6 +74,6 @@ Kebutuhan teknis yang menjadikan **Next.js 16 App Router** tepat untuk domain in
 - [x] Offline app-shell dasar via Serwist PWA serta audit header `Cache-Control` lulus di Playwright.
 
 ### M5 · Technical SEO, DB BFF & Asisten Belanja AI (setelah Bagian VI)
-- [ ] Routing multilingual `next-intl` (`[locale]` ID/EN) lengkap dengan JSON-LD Schema.org, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx`.
-- [ ] Integrasi database PostgreSQL (`infra/` profile `nextjs`) + transaksi checkout idempotent di Route Handler / Action BFF.
-- [ ] Asisten belanja AI streaming dengan Server Tool pencarian katalog produk & sanitasi Markdown aman XSS.
+- [x] Routing multilingual `next-intl` (`[locale]` ID/EN) lengkap dengan JSON-LD Schema.org, `sitemap.ts`, `robots.ts`, dan `opengraph-image.tsx`.
+- [x] Integrasi database PostgreSQL (`infra/` profile `nextjs`) + transaksi checkout idempotent di Route Handler / Action BFF.
+- [x] Asisten belanja AI streaming dengan Server Tool pencarian katalog produk & sanitasi Markdown aman XSS.

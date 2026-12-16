@@ -24,7 +24,7 @@ export async function generateMetadata({
   const dict = getMessages(activeLocale);
   return {
     title: dict['hero.title'],
-    alternates: buildHreflangAlternates('https://nusamarket.test'),
+    alternates: buildHreflangAlternates('https://nusamarket.test', '', activeLocale),
   };
 }
 

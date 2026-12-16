@@ -40,7 +40,7 @@ flowchart LR
 
 Mengizinkan LLM menghasilkan HTML mentah atau nama komponen sembarangan membuka celah [XSS](../../../05-lampiran/glosarium.md#xss) dan injeksi UI. Terapkan dua lapisan pertahanan:
 1. **Zod Schema Whitelist:** Validasi payload terstruktur dari model hanya untuk tipe komponen yang terdaftar (`product_card`, `comparison_table`, `text`). Payload di luar whitelist ditolak secara eksplisit.
-2. **Sanitasi Markdown:** Bersihkan `<script>`, inline event handler (`onerror=`, `onload=`), dan URI `javascript:` sebelum teks dirender di antarmuka chat.
+2. **Sanitasi Markdown:** Bersihkan `<script>`, inline event handler (`onerror=`, `onload=`), dan URI `javascript:` sebelum teks di-render di UI chat.
 
 ### Legacy Bridge Note
 
@@ -61,7 +61,7 @@ cd 02-nextjs/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend
 .\uji.ps1
 ```
 
-Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (4/4 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
+Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (3/3 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
 
 ---
 
@@ -75,7 +75,7 @@ Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (4/4 test), da
 ## Kesalahan umum (anti-pattern)
 
 > [!WARNING]
-> **Jebakan:** Merender output Markdown dari LLM menggunakan `dangerouslySetInnerHTML` tanpa sanitasi terlebih dahulu memungkinkan prompt injection mengeksekusi skrip berbahaya di sesi pengguna.
+> **Jebakan:** Me-render output Markdown dari LLM menggunakan `dangerouslySetInnerHTML` tanpa sanitasi terlebih dahulu memungkinkan prompt injection mengeksekusi skrip berbahaya di sesi pengguna.
 
 ---
 
@@ -91,6 +91,12 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
    Tulis parser `parseGenerativeUiBlock(input)` yang hanya meloloskan tipe `product_card` dan `text` sesuai skema ketat Zod.
 4. **Latihan 4 — Pembersih Markdown Anti-XSS (`solusi/latihan-4/`):**
    Bangun `sanitizeAiMarkdown(raw)` yang menghapus tag `<script>`, atribut `on*=`, dan tautan `javascript:`.
+
+---
+
+## Di dunia nyata
+
+Di produksi, asisten belanja AI pada marketplace memakai arsitektur Server Tool agar model hanya merujuk harga dan stok yang benar-benar ada di database, sementara streaming SSE menjaga persepsi kecepatan respons.
 
 ---
 
@@ -110,7 +116,7 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ## Checkpoint capstone
 
-- [ ] Asisten belanja AI streaming dengan Server Tool pencarian katalog produk & sanitasi Markdown aman XSS diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
+- [x] Asisten belanja AI streaming dengan Server Tool pencarian katalog produk & sanitasi Markdown aman XSS diterapkan pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
 
 ---
 

@@ -1,7 +1,12 @@
 // File: src/app/api/ai/chat/route.ts
 import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
 import { parseGenerativeUiBlock, sanitizeAiMarkdown } from '@/lib/generative-ui';
 import { checkRateLimit, searchCatalogTool } from '@/server/ai-tools';
+
+const ChatRequestSchema = z.object({
+  prompt: z.string().max(500).optional(),
+});
 
 const chatBuckets = new Map<string, number[]>();
 
@@ -16,8 +21,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Batas permintaan AI tercapai.' }, { status: 429 });
   }
 
-  const body = (await request.json()) as { prompt?: string };
-  const prompt = body.prompt?.trim() ?? 'kopi';
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Body JSON tidak valid.' }, { status: 400 });
+  }
+
+  const parsedBody = ChatRequestSchema.safeParse(rawBody);
+  if (!parsedBody.success) {
+    return NextResponse.json({ error: 'Parameter prompt tidak valid.' }, { status: 400 });
+  }
+  const prompt = parsedBody.data.prompt?.trim() || 'kopi';
   const items = searchCatalogTool(prompt, 2);
 
   const safeTextBlock = parseGenerativeUiBlock({

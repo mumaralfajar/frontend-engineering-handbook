@@ -12,7 +12,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1–M4)',
+  metadataBase: new URL('https://nusamarket.test'),
+  title: 'NusaMarket — Consumer E-Commerce & Editorial (M1–M5)',
   description: 'Katalog produk lokal kurasi dan artikel editorial nusamarket.test',
 };
 

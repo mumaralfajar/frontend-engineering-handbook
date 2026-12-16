@@ -15,7 +15,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 
 1. Mengaktifkan `cacheComponents: true` di `next.config.ts` dan memakai direktif `"use cache"`, `cacheLife()`, serta `cacheTag()` untuk komponen dan fungsi server.
 2. Menyusun halaman [Partial Prerendering (PPR)](../../../05-lampiran/glosarium.md#ppr) dengan static shell yang langsung disajikan CDN sementara bagian dinamis terpersonalisasi dialirkan via `<Suspense>`.
-3. Memilih secara tepat antara **Node.js runtime** dan **Edge runtime** berdasarkan kebutuhan pustaka Node (`fs`, `crypto`), latensi cold start, serta koneksi TCP ke PostgreSQL/Redis.
+3. Memilih secara tepat antara **Node.js runtime** dan **Edge runtime** berdasarkan kebutuhan library Node (`fs`, `crypto`), latensi cold start, serta koneksi TCP ke PostgreSQL/Redis.
 4. Memigrasi konfigurasi cache segment lama (`export const dynamic`, `export const revalidate`) ke model [Cache Components](../../../05-lampiran/glosarium.md#cache-components).
 
 ---
@@ -64,7 +64,7 @@ cd 02-nextjs/bagian-6-integrasi-dan-topik-khusus/27-cache-components-ppr-dan-edg
 .\uji.ps1
 ```
 
-Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (4/4 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
+Hasil yang diharapkan: `next build`, `tsc --noEmit`, `vitest run` (3/3 test), dan `solusi/latihan-1..4` seluruhnya lulus (`7/7`).
 
 ---
 
@@ -97,6 +97,12 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ---
 
+## Di dunia nyata
+
+Halaman storefront bertrafik tinggi menggabungkan shell katalog yang di-cache berjam-jam dengan slot keranjang dan stok personalisasi di dalam `<Suspense>` agar TTFB tetap di bawah 50 ms dari edge CDN.
+
+---
+
 ## Ringkasan
 
 - `cacheComponents: true` dan `"use cache"` memisahkan shell statis dari hole `<Suspense>` dinamis di PPR.
@@ -113,7 +119,7 @@ Seluruh latihan berada di folder [`kode/`](kode/README.md) dan kunci jawabannya 
 
 ## Checkpoint capstone
 
-- [ ] Strategi Cache Components (`"use cache"`, `cacheTag`), PPR `<Suspense>`, dan pemilihan runtime Node.js untuk DAL database konsisten pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
+- [x] Strategi Cache Components (`"use cache"`, `cacheTag`), PPR `<Suspense>`, dan pemilihan runtime Node.js untuk DAL database konsisten pada [Capstone NusaMarket Milestone M5](../../capstone-nusamarket/README.md).
 
 ---
 

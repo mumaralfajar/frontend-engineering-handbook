@@ -20,7 +20,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = BodySchema.safeParse(await request.json());
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Body JSON tidak valid.' }, { status: 400 });
+  }
+
+  const parsed = BodySchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'Payload checkout tidak valid.' },
