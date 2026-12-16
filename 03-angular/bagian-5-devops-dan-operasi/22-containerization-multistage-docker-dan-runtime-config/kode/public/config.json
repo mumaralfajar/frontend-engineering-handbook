@@ -1,0 +1,5 @@
+{
+  "apiBaseUrl": "https://api.fincore.internal",
+  "environment": "staging",
+  "branchRegion": "Asia/Jakarta"
+}

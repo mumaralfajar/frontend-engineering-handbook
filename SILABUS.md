@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 21 | 1 | 9 |
+| 03 · Track Angular | 31 | 24 | 1 | 6 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 99 | 2 | 24 |
+| **Total** | 125 | 102 | 2 | 21 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -318,11 +318,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ### Bagian V · [DevOps & operasi](03-angular/bagian-5-devops-dan-operasi/README.md) · Fase 6 · ±13 jam
 
-- **[22 · Containerization, multi-stage Docker & runtime config](03-angular/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/README.md)** · 4 jam · Belum ditulis
+- **[22 · Containerization, multi-stage Docker & runtime config](03-angular/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/README.md)** · 4 jam · Selesai
   - Dua topologi Docker Angular 22: Nginx non-root untuk SPA murni vs Node non-root untuk server @angular/ssr · Injeksi konfigurasi runtime environment sebelum aplikasi boot via provideAppInitializer() memuat /config.json · Reverse proxy headers, gzip/brotli pre-compression, dan non-root hardening container · Legacy Bridge: file-replacements build per environment (environment.staging.ts/environment.prod.ts) yang melanggar "build once, deploy anywhere"
-- **[23 · CI/CD, supply chain security & feature flags](03-angular/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/README.md)** · 4 jam · Belum ditulis
+- **[23 · CI/CD, supply chain security & feature flags](03-angular/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/README.md)** · 4 jam · Selesai
   - Pipeline CI Angular + Nx affected: hanya build/test library yang terdampak sambil menegakkan CLI budgets · Audit security dependency, CSP strict verification, dan artefact signing untuk rilis portal perbankan · Feature flags berbasis OpenFeature terhubung ke route guards (CanMatchFn) dan Signal service · Legacy Bridge: pipeline monolitik yang me-rebuild seluruh suite 45 menit di setiap commit kecil
-- **[24 · Hosting, CDN caching & PWA / offline-first](03-angular/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/README.md)** · 5 jam · Belum ditulis
+- **[24 · Hosting, CDN caching & PWA / offline-first](03-angular/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/README.md)** · 5 jam · Selesai
   - Strategi caching Nginx/CDN untuk bundle Angular hashed + fallback app shell dan penanganan versi baru (SwUpdate) · Membangun PWA enterprise menggunakan @angular/service-worker (ngsw-config.json) + notifikasi update versi · Antrean draf offline terenkripsi/terbatas di IndexedDB untuk input cabang di daerah jaringan lemah · Legacy Bridge: Application Cache (AppCache) HTML lama atau cache-busting query string manual
 
 ### Bagian VI · [Integrasi & topik khusus](03-angular/bagian-6-integrasi-dan-topik-khusus/README.md) · Fase 7 · ±27 jam

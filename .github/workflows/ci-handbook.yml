@@ -230,6 +230,9 @@ jobs:
           - 03-angular/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/kode
           - 03-angular/bagian-4-arsitektur-skala-besar/20-monorepo-shared-design-system-dan-tooling/kode
           - 03-angular/bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/kode
+          - 03-angular/bagian-5-devops-dan-operasi/22-containerization-multistage-docker-dan-runtime-config/kode
+          - 03-angular/bagian-5-devops-dan-operasi/23-cicd-supply-chain-security-dan-feature-flags/kode
+          - 03-angular/bagian-5-devops-dan-operasi/24-hosting-cdn-caching-dan-pwa-offline-first/kode
           - 03-angular/capstone-fincore-portal/kode
     steps:
       - name: Checkout repository
