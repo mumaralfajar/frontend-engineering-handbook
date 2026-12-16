@@ -226,6 +226,8 @@ jobs:
           - 03-angular/bagian-3-production-ready/15-testing-piramida-unit-komponen-dan-integrasi/kode
           - 03-angular/bagian-3-production-ready/16-end-to-end-testing-visual-regression-dan-ci-gates/kode
           - 03-angular/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/kode
+          - 03-angular/bagian-4-arsitektur-skala-besar/18-arsitektur-folder-feature-sliced-design-dan-boundaries/kode
+          - 03-angular/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/kode
           - 03-angular/capstone-fincore-portal/kode
     steps:
       - name: Checkout repository
@@ -247,6 +249,9 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: |
           pnpm install --frozen-lockfile
+          if node -e "const p=require('./package.json'); process.exit(p.scripts?.['lint:boundaries'] ? 0 : 1)"; then
+            pnpm run lint:boundaries
+          fi
           pnpm run build
           pnpm run typecheck
           pnpm test
