@@ -114,7 +114,7 @@ Detail stack lengkap tersedia di [RENCANA-KURIKULUM.md bagian 4](RENCANA-KURIKUL
 
 ## Status pengerjaan
 
-Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SILABUS.md](SILABUS.md). Total **125 unit materi**: 16 fondasi, 3 × 31 unit track (30 modul + capstone), 9 perbandingan, dan 7 lampiran (saat ini **118 Selesai**, **1 Draft**, dan **6 Belum ditulis**).
+Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SILABUS.md](SILABUS.md). Total **125 unit materi**: 16 fondasi, 3 × 31 unit track (30 modul + capstone), 9 perbandingan, dan 7 lampiran (saat ini **125 Selesai**, **0 Draft**, dan **0 Belum ditulis**).
 
 | Fase | Isi | Unit ditulis | Status |
 |---|---|---|---|
@@ -126,7 +126,7 @@ Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SI
 | 5 | Bagian IV × 3 track | 12 modul | Selesai (React 4/4; Next.js 4/4; Angular 4/4) |
 | 6 | Bagian V × 3 track (+ Capstone M4) | 9 modul | Selesai (React 3/3 + Capstone M4; Next.js 3/3 + Capstone M4; Angular 3/3 + Capstone M4) |
 | 7 | Bagian VI × 3 track (+ Capstone M5 final) | 18 modul | Selesai (React 6/6 + Capstone M5 final; Next.js 6/6 + Capstone M5 final; Angular 6/6 + Capstone M5 final) |
-| 8 | `04-perbandingan` & sisa `05-lampiran` + audit konsistensi menyeluruh | 9 modul + 6 lampiran | Sedang dikerjakan (04-perbandingan 9/9 selesai) |
+| 8 | `04-perbandingan` & sisa `05-lampiran` + audit konsistensi menyeluruh | 9 modul + 6 lampiran | Selesai (04-perbandingan 9/9; 05-lampiran 7/7; audit menyeluruh lulus) |
 
 ---
 

@@ -12,8 +12,8 @@
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
 | 03 · Track Angular | 31 | 31 | 0 | 0 |
 | 04 · Perbandingan | 9 | 9 | 0 | 0 |
-| 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 118 | 1 | 6 |
+| 05 · Lampiran | 7 | 7 | 0 | 0 |
+| **Total** | 125 | 125 | 0 | 0 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -375,10 +375,10 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ## 05 · [Lampiran](05-lampiran/README.md)
 
-- **[Glosarium istilah](05-lampiran/glosarium.md)** · Fase 0 · Draft
-- **[Cheat sheet CLI](05-lampiran/cheat-sheet-cli.md)** · Fase 8 · Belum ditulis
-- **[Troubleshooting Windows](05-lampiran/troubleshooting-windows.md)** · Fase 8 · Belum ditulis
-- **[Bank soal interview: React](05-lampiran/soal-interview-react.md)** · Fase 8 · Belum ditulis
-- **[Bank soal interview: Next.js](05-lampiran/soal-interview-nextjs.md)** · Fase 8 · Belum ditulis
-- **[Bank soal interview: Angular](05-lampiran/soal-interview-angular.md)** · Fase 8 · Belum ditulis
-- **[Daftar referensi resmi](05-lampiran/referensi.md)** · Fase 8 · Belum ditulis
+- **[Glosarium istilah](05-lampiran/glosarium.md)** · Fase 0 · Selesai
+- **[Cheat sheet CLI](05-lampiran/cheat-sheet-cli.md)** · Fase 8 · Selesai
+- **[Troubleshooting Windows](05-lampiran/troubleshooting-windows.md)** · Fase 8 · Selesai
+- **[Bank soal interview: React](05-lampiran/soal-interview-react.md)** · Fase 8 · Selesai
+- **[Bank soal interview: Next.js](05-lampiran/soal-interview-nextjs.md)** · Fase 8 · Selesai
+- **[Bank soal interview: Angular](05-lampiran/soal-interview-angular.md)** · Fase 8 · Selesai
+- **[Daftar referensi resmi](05-lampiran/referensi.md)** · Fase 8 · Selesai

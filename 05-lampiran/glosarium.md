@@ -1,7 +1,6 @@
-<!-- status:draft -->
 # Glosarium istilah
 
-> Glosarium awal (Fase 0) · Diperbarui setiap kali sebuah modul memperkenalkan istilah baru
+> Glosarium lengkap (Fase 0–8) · Mencakup Fondasi, React 19, Next.js 16, Angular 22, Capstone, dan Perbandingan
 
 ← [Lampiran](README.md) · [Silabus](../SILABUS.md)
 

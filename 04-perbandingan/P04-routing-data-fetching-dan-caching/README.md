@@ -13,7 +13,7 @@
 
 Setelah mempelajari modul ini, Anda mampu:
 
-1. Membandingkan mekanisme caching dan invalidasi antara client cache (`TanStack Query`), server cache (`"use cache"` + `cacheTag`), dan reactive resource Angular (`httpResource` + `HttpInterceptorFn`).
+1. Membandingkan mekanisme caching dan invalidasi antara client cache (TanStack Query), server cache (`"use cache"` + `cacheTag`), dan reactive resource Angular (`httpResource` + `HttpInterceptorFn`).
 2. Mencegah request waterfall melalui loader paralel, nested `Suspense`, atau route resolver + `CanMatchFn`.
 3. Menerapkan pemetaan error terstandar RFC 9457 dan [ACL](../../05-lampiran/glosarium.md#acl) secara konsisten di ketiga framework.
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ## Latihan refleksi
 
-1. Mengapa `TanStack Query` melakukan background refetch ketika tab browser kembali aktif, sedangkan `"use cache"` Next.js berfokus pada invalidasi berbasis tag di server?
+1. Mengapa TanStack Query melakukan background refetch ketika tab browser kembali aktif, sedangkan `"use cache"` Next.js berfokus pada invalidasi berbasis tag di server?
 2. Bagaimana cara mencegah request waterfall jika komponen induk dan anak sama-sama membutuhkan data dari dua endpoint berbeda?
 3. Di Angular, kapan `httpResource()` lebih tepat dipakai daripada `HttpClient.post()`?
 

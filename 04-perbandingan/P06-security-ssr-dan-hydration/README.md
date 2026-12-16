@@ -46,7 +46,7 @@ flowchart LR
 
 ## Di dunia nyata
 
-- **AntreRapi (React):** Memakai BFF untuk menyembunyikan token OAuth2 dari JavaScript browser serta `DOMPurify` saat menampilkan catatan layanan HTML.
+- **AntreRapi (React):** Memakai BFF untuk menyembunyikan token OAuth2 dari JavaScript browser serta DOMPurify saat menampilkan catatan layanan HTML.
 - **NusaMarket (Next.js):** `proxy.ts` memvalidasi cookie dan menyematkan header CSP nonce per request, sementara DAL memproyeksikan hanya field publik saat mengirim props ke Client Component.
 - **FinCore Portal (Angular):** Menggunakan `CSP_NONCE`, `withXsrfConfiguration`, `MaskNikPipe`, serta redaksi PII pada `FinCoreGlobalErrorHandler` agar kepatuhan UU PDP (`BR-04`) terjaga penuh.
 
