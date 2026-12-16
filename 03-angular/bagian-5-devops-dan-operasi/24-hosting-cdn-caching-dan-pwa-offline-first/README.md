@@ -77,7 +77,7 @@ Kantor cabang pembantu di wilayah kepulauan sering mengalami putus koneksi VSAT 
 
 ## Checkpoint capstone
 
-- [ ] `@angular/service-worker` dan antrean outbox offline tervalidasi terpasang pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
+- [x] `@angular/service-worker` dan antrean outbox offline tervalidasi terpasang pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
 
 ---
 

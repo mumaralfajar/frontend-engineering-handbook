@@ -33,7 +33,7 @@ flowchart LR
 
 Memisahkan **deploy** (mengirim kode ke server) dari **release** (mengaktifkan fitur untuk user) memakai feature flag mencegah tim harus melakukan rollback Docker image darurat ketika ada anomali bisnis di satu cabang.
 
-### 2. Integrasi `OpenFeature` dengan `CanMatchFn`
+### 2. Integrasi OpenFeature dengan `CanMatchFn`
 
 Dengan `featureFlagCanMatch('fincore.biFastBatch')`, rute fitur eksperimental bahkan tidak akan di-download bundel chunk-nya oleh browser jika flag untuk kode cabang tersebut masih `false`.
 
@@ -75,7 +75,7 @@ Serangan rantai pasok (dependency confusion atau paket npm yang disusupi) serta 
 
 ## Checkpoint capstone
 
-- [ ] Pipeline CI FinCore menegakkan bundle budgets, lockfile ketat, dan feature flags `CanMatchFn` pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
+- [x] Pipeline CI FinCore menegakkan bundle budgets, lockfile ketat, dan feature flags `CanMatchFn` pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
 
 ---
 

@@ -1,0 +1,9 @@
+{
+  "apiBaseUrl": "/api/v1",
+  "environment": "production",
+  "branchCode": "JKT-001",
+  "featureFlags": {
+    "offlineOutbox": true,
+    "pwaCache": true
+  }
+}

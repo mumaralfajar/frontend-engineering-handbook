@@ -77,7 +77,7 @@ Saat Bank Indonesia mengubah skema biaya atau menambah kanal kliring baru, codeb
 
 ## Checkpoint capstone
 
-- [ ] Domain FinCore memisahkan model/strategy murni dari infrastructure/adapter dan memakai `Facade` + `InjectionToken` secara proporsional pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
+- [x] Domain FinCore memisahkan model/strategy murni dari infrastructure/adapter dan memakai `Facade` + `InjectionToken` secara proporsional pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
 
 ---
 

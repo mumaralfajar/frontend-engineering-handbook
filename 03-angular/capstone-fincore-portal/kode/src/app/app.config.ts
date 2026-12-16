@@ -9,6 +9,9 @@ import {
   type ApplicationConfig,
   CSP_NONCE,
   ErrorHandler,
+  inject,
+  isDevMode,
+  provideAppInitializer,
   provideZonelessChangeDetection,
 } from '@angular/core';
 import {
@@ -16,12 +19,14 @@ import {
   withComponentInputBinding,
   withViewTransitions,
 } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { fincoreRfc9457Interceptor } from './core/fincore-http.interceptor';
 import {
   FinCoreGlobalErrorHandler,
   traceAndAuthInterceptor,
 } from './core/observability.service';
+import { RuntimeConfigService } from './core/runtime-config.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -37,5 +42,10 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([fincoreRfc9457Interceptor, traceAndAuthInterceptor])
     ),
     provideRouter(routes, withComponentInputBinding(), withViewTransitions()),
+    provideAppInitializer(() => inject(RuntimeConfigService).loadConfig()),
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

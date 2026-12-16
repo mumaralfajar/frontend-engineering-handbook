@@ -85,7 +85,7 @@ Ketika 4 skuad developer bekerja paralel di satu repositori bank (skuad CIF, sku
 
 ## Checkpoint capstone
 
-- [ ] Portal FinCore terpecah menjadi library terstruktur (`feature`, `data-access`, `ui`, `util`) dengan pengecekan boundary hijau pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
+- [x] Portal FinCore terpecah menjadi library terstruktur (`feature`, `data-access`, `ui`, `util`) dengan pengecekan boundary hijau pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
 
 ---
 

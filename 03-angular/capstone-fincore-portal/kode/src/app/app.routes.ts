@@ -1,6 +1,7 @@
 // File: src/app/app.routes.ts
 import type { CanDeactivateFn, Routes } from '@angular/router';
 import { checkerPortalCanMatch } from './core/checker-portal.guard';
+import { featureFlagCanMatch } from './core/feature-flag.guard';
 import type { TransferComponent } from './features/transfer/transfer.component';
 
 export const unsavedDraftGuard: CanDeactivateFn<TransferComponent> = (
@@ -46,6 +47,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/mutations/mutation-queue.component').then(
         (m) => m.MutationQueueComponent
+      ),
+  },
+  {
+    path: 'outbox',
+    canMatch: [featureFlagCanMatch('offlineOutbox')],
+    loadComponent: () =>
+      import('./libs/outbox/feature/outbox-status.component').then(
+        (m) => m.OutboxStatusComponent
       ),
   },
 ];

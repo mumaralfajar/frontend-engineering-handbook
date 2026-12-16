@@ -76,7 +76,7 @@ Di lingkungan perbankan yang diaudit OJK, image container yang lolos pengujian U
 
 ## Checkpoint capstone
 
-- [ ] Image Docker Nginx non-root dan `provideAppInitializer` pemuat `/config.json` terpasang di [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
+- [x] Image Docker Nginx non-root dan `provideAppInitializer` pemuat `/config.json` terpasang di [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
 
 ---
 

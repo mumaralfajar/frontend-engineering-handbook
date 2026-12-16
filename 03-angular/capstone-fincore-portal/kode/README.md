@@ -1,11 +1,12 @@
-# Kode Capstone · FinCore Portal (Angular 22 · Milestone M1 + M2 + M3)
+# Kode Capstone · FinCore Portal (Angular 22 · Milestone M1 + M2 + M3 + M4)
 
-Implementasi **Milestone M1** (Portal CIF, Signal Forms + CVA Rupiah `BR-02`, `MaskNikPipe` `BR-04`, `switchMap`/`exhaustMap` `BR-03`, `CanDeactivateFn`), **Milestone M2** (`@ngrx/signals` `FinCorePortalStore` `BR-01`, `httpResource()` + `HttpInterceptorFn` RFC 9457 + ACL, Material 22 M3 + CDK A11y + `ComponentHarness`, stream `bufferTime`, `@defer`), dan **Milestone M3** (single-flight refresh, `CanMatchFn` maker vs checker `BR-01`, `CSP_NONCE`, XSRF, `FinCoreGlobalErrorHandler` + redaksi PII `BR-04`, propagasi `traceparent` + `X-Correlation-Id`, Playwright E2E).
+Implementasi **Milestone M1** (Portal CIF, Signal Forms + CVA Rupiah `BR-02`, `MaskNikPipe` `BR-04`, `switchMap`/`exhaustMap` `BR-03`, `CanDeactivateFn`), **Milestone M2** (`@ngrx/signals` `FinCorePortalStore` `BR-01`, `httpResource()` + `HttpInterceptorFn` RFC 9457 + ACL, Material 22 M3 + CDK A11y + `ComponentHarness`, stream `bufferTime`, `@defer`), **Milestone M3** (single-flight refresh, `CanMatchFn` maker vs checker `BR-01`, `CSP_NONCE`, XSRF, `FinCoreGlobalErrorHandler` + redaksi PII `BR-04`, propagasi `traceparent` + `X-Correlation-Id`, Playwright E2E), dan **Milestone M4** (batas modul Nx `src/app/libs/*` + `lint:boundaries`, Docker multi-stage non-root Nginx + `public/config.json` via `provideAppInitializer`, budget `angular.json`, dan `@angular/service-worker` + `OfflineOutboxService` `BR-03`/`BR-04`).
 
 ## Perintah verifikasi
 
 ```powershell
 pnpm install
+pnpm run lint:boundaries
 pnpm run build
 pnpm run typecheck
 pnpm test

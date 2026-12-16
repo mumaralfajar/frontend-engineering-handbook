@@ -96,5 +96,8 @@ $cfgSrc = Get-Content -Path (Join-Path $PSScriptRoot "src\app\app.config.ts") -R
 if ($cfgSrc -notmatch 'provideServiceWorker') {
   throw "provideServiceWorker wajib terdaftar di app.config.ts"
 }
+if (-not (Test-Path (Join-Path $PSScriptRoot "dist\fincore-m24\browser\ngsw.json")) -or -not (Test-Path (Join-Path $PSScriptRoot "dist\fincore-m24\browser\ngsw-worker.js"))) {
+  throw "Artefak Service Worker (ngsw.json dan ngsw-worker.js) wajib dihasilkan oleh ng build"
+}
 Write-Host "LULUS  [7/7] Service Worker & Offline Outbox BR-03/BR-04 terverifikasi" -ForegroundColor Green
 Write-Host "SEMUA LULUS (7/7 pemeriksaan Modul 24 Angular)." -ForegroundColor Cyan

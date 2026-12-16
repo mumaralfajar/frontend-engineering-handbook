@@ -79,7 +79,7 @@ Ketika Bank Nusantara Digital memiliki 3 portal internal (Teller, Customer Servi
 
 ## Checkpoint capstone
 
-- [ ] Shared design tokens, validation schema, dan konfigurasi workspace monorepo FinCore siap pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
+- [x] Shared design tokens, validation schema, dan konfigurasi workspace monorepo FinCore siap pada [Capstone FinCore Portal Milestone M4](../../capstone-fincore-portal/README.md).
 
 ---
 
