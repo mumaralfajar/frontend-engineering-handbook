@@ -5,7 +5,7 @@
 **Estimasi:** ±5 jam  
 **Prasyarat:** Menguasai Angular Signals, `AbortController`, sanitasi XSS, dan kepatuhan PII (`BR-01`, `BR-04`) dari Modul 07, 11, dan 14.
 
-> **Ringkasan singkat:** Merancang antarmuka asisten CS internal FinCore berbasis AI/LLM yang membaca token respons secara bertahap lewat `ReadableStream` / [Server-Sent Events (SSE)](../../../05-lampiran/glosarium.md#sse) ke [Signal](../../../05-lampiran/glosarium.md#signal) dengan dukungan pembatalan [AbortController](../../../05-lampiran/glosarium.md#abort-controller), membersihkan HTML hasil LLM menggunakan [DomSanitizer](../../../05-lampiran/glosarium.md#dom-sanitizer) / [DOMPurify](../../../05-lampiran/glosarium.md#dompurify) + [Trusted Types](../../../05-lampiran/glosarium.md#trusted-types) agar kebal [XSS](../../../05-lampiran/glosarium.md#xss), menampilkan sitasi [RAG](../../../05-lampiran/glosarium.md#rag), serta mewajibkan konfirmasi human-in-the-loop sebelum eksekusi tool MCP melalui BFF.
+> **Ringkasan singkat:** Merancang UI asisten CS internal FinCore berbasis AI/LLM yang membaca token respons secara bertahap lewat `ReadableStream` / [Server-Sent Events (SSE)](../../../05-lampiran/glosarium.md#sse) ke [Signal](../../../05-lampiran/glosarium.md#signal) dengan dukungan pembatalan [AbortController](../../../05-lampiran/glosarium.md#abort-controller), membersihkan HTML hasil LLM menggunakan [DomSanitizer](../../../05-lampiran/glosarium.md#dom-sanitizer) / [DOMPurify](../../../05-lampiran/glosarium.md#dompurify) + [Trusted Types](../../../05-lampiran/glosarium.md#trusted-types) agar kebal [XSS](../../../05-lampiran/glosarium.md#xss), menampilkan sitasi [RAG](../../../05-lampiran/glosarium.md#rag), serta mewajibkan konfirmasi human-in-the-loop sebelum eksekusi tool MCP melalui BFF.
 
 ---
 
@@ -72,7 +72,7 @@ Pada portal layanan nasabah FinCore, asisten CS membantu petugas mencari prosedu
 
 ## Checkpoint capstone
 
-- [ ] Asisten CS streaming `ReadableStream` + Signal, sanitasi Markdown bebas XSS, sitasi RAG, dan konfirmasi human-in-the-loop terpasang di [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
+- [x] Asisten CS streaming `ReadableStream` + Signal, sanitasi Markdown bebas XSS, sitasi RAG, dan konfirmasi human-in-the-loop terpasang di [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
 
 ---
 

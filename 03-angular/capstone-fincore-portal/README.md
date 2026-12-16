@@ -1,4 +1,3 @@
-<!-- status:draft -->
 # Capstone · Enterprise Core Banking Portal (FinCore)
 
 > Track Angular (TypeScript 6 · Signals/Zoneless) · Spesifikasi produk dan teknis · Dibangun bertahap dalam 5 milestone (±60 jam)
@@ -14,7 +13,7 @@ Dokumen ini adalah spesifikasi capstone track Angular 22. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | Lokalisasi `id-ID` + input nominal rupiah, approval workflow & data grid enterprise, asisten CS berbasis SOP streaming |
 
 > [!NOTE]
-> Milestone **M1**, **M2**, **M3**, & **M4** sudah terimplementasi di [`kode/`](kode/README.md) (`@angular/core@22.3.3`, `@ngrx/signals@22.0.1`, `@angular/material@22.3.3`, `@angular/cdk@22.3.3`, `@angular/service-worker@22.3.3`, `@playwright/test@1.66.0`, `typescript@6.0.3`, `rxjs@7.8.2`, `vitest@5.1.2`). Milestone M5 masih berstatus draft bertahap.
+> Milestone **M1–M5 (Final)** sudah terimplementasi lengkap di [`kode/`](kode/README.md) (`@angular/core@22.3.3`, `@ngrx/signals@22.0.1`, `@angular/material@22.3.3`, `@angular/cdk@22.3.3`, `@angular/service-worker@22.3.3`, `@playwright/test@1.66.0`, `typescript@6.0.3`, `rxjs@7.8.2`, `vitest@5.1.2`). Seluruh acceptance criteria M1–M5 telah terverifikasi.
 
 ---
 
@@ -75,6 +74,6 @@ Kebutuhan kritis aplikasi enterprise perbankan:
 - [x] `@angular/service-worker` aktif untuk asset portal + draft antrean input tervalidasi saat koneksi cabang terputus sementara.
 
 ### M5 · Data Grid Enterprise, Lokalisasi & Asisten CS AI (setelah Bagian VI)
-- [ ] `LOCALE_ID: 'id-ID'`, custom CVA input rupiah, serta workflow persetujuan multi-tahap di enterprise data grid dengan keyboard navigation penuh.
-- [ ] Asisten CS internal membaca streaming SOP/RAG via `ReadableStream` + Signal, dengan sanitasi Markdown bebas XSS dan konfirmasi human-in-the-loop sebelum aksi.
-- [ ] Hardening akhir & Native Federation demo (ekstraksi micro-frontend modul laporan opsional) lulus tanpa warning compiler.
+- [x] `LOCALE_ID: 'id-ID'`, custom CVA input rupiah, serta workflow persetujuan multi-tahap di enterprise data grid dengan keyboard navigation penuh.
+- [x] Asisten CS internal membaca streaming SOP/RAG via `ReadableStream` + Signal, dengan sanitasi Markdown bebas XSS dan konfirmasi human-in-the-loop sebelum aksi.
+- [x] Hardening akhir & Native Federation demo (ekstraksi micro-frontend modul laporan opsional) lulus tanpa warning compiler.

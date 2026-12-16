@@ -41,7 +41,7 @@ flowchart LR
 
 ### Legacy Bridge Note
 
-Aplikasi AngularJS/Angular lama sering memakai `ng2-translate` atau mengimpor library `Moment.js` beserta seluruh file locale-nya ke dalam bundel utama (menambah ratusan kilobyte). Di Angular 22, cukup daftarkan `@angular/common/locales/id` untuk pipe bawaan serta manfaatkan API standar browser `Intl.NumberFormat` dan `Intl.DateTimeFormat` tanpa library pihak ketiga tambahan.
+Aplikasi AngularJS/Angular lama sering memakai `ng2-translate` atau mengimpor library Moment.js beserta seluruh file locale-nya ke dalam bundel utama (menambah ratusan kilobyte). Di Angular 22, cukup daftarkan `@angular/common/locales/id` untuk pipe bawaan serta manfaatkan API standar browser `Intl.NumberFormat` dan `Intl.DateTimeFormat` tanpa library pihak ketiga tambahan.
 
 ---
 
@@ -71,7 +71,7 @@ Pada sistem perbankan nasional seperti FinCore dengan kantor cabang dari Sabang 
 
 ## Checkpoint capstone
 
-- [ ] `LOCALE_ID: 'id-ID'`, input rupiah CVA aman `BR-02`, serta tampilan multi-timezone cabang `WIB`/`WITA`/`WIT` terpasang di [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
+- [x] `LOCALE_ID: 'id-ID'`, input rupiah CVA aman `BR-02`, serta tampilan multi-timezone cabang `WIB`/`WITA`/`WIT` terpasang di [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
 
 ---
 

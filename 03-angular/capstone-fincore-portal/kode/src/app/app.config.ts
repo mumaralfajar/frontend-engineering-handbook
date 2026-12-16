@@ -1,16 +1,19 @@
 // File: src/app/app.config.ts
+import { registerLocaleData } from '@angular/common';
 import {
   provideHttpClient,
   withFetch,
   withInterceptors,
   withXsrfConfiguration,
 } from '@angular/common/http';
+import localeId from '@angular/common/locales/id';
 import {
   type ApplicationConfig,
   CSP_NONCE,
   ErrorHandler,
   inject,
   isDevMode,
+  LOCALE_ID,
   provideAppInitializer,
   provideZonelessChangeDetection,
 } from '@angular/core';
@@ -28,9 +31,12 @@ import {
 } from './core/observability.service';
 import { RuntimeConfigService } from './core/runtime-config.service';
 
+registerLocaleData(localeId);
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
+    { provide: LOCALE_ID, useValue: 'id-ID' },
     { provide: CSP_NONCE, useValue: 'fincore-m3-csp-nonce' },
     { provide: ErrorHandler, useClass: FinCoreGlobalErrorHandler },
     provideHttpClient(

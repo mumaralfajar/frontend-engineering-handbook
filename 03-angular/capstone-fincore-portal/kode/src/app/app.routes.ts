@@ -57,4 +57,11 @@ export const routes: Routes = [
         (m) => m.OutboxStatusComponent
       ),
   },
+  {
+    path: 'approval-grid',
+    loadComponent: () =>
+      import('./libs/approval/feature/approval-grid.component').then(
+        (m) => m.ApprovalGridComponent
+      ),
+  },
 ];

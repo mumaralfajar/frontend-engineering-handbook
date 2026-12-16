@@ -73,7 +73,7 @@ Pada meja treasury dan portal valas FinCore, puluhan pembaruan kurs `USD/IDR` ma
 
 ## Checkpoint capstone
 
-- [ ] Arsitektur reaktif kurs & order book (`scan`, `withLatestFrom`, `shareReplay({ bufferSize: 1, refCount: true })`, `toSignal`) terpasang di [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
+- [x] Arsitektur reaktif kurs & order book (`scan`, `withLatestFrom`, `shareReplay({ bufferSize: 1, refCount: true })`, `toSignal`) terpasang di [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
 
 ---
 

@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 27 | 1 | 3 |
+| 03 · Track Angular | 31 | 31 | 0 | 0 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 105 | 2 | 18 |
+| **Total** | 125 | 109 | 1 | 15 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -333,14 +333,14 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Membaca stream token AI ke Signal / RxJS stream di Angular 22 untuk asisten CS internal FinCore berbasis SOP · Sanitasi Markdown hasil LLM menggunakan DomSanitizer/DOMPurify + Trusted Types agar bebas prompt-injection XSS · Menampilkan audit log referensi dokumen RAG dan status konfirmasi manusia (human-in-the-loop) sebelum aksi finansial · Legacy Bridge: polling berulang endpoint AI job lama untuk mengambil hasil respons
 - **[27 · RxJS & Reactive Architecture mendalam untuk finansial](03-angular/bagian-6-integrasi-dan-topik-khusus/27-rxjs-dan-reactive-architecture-mendalam-finansial/README.md)** · 5 jam · Selesai
   - Arsitektur reaktif tingkat lanjut untuk ticker kurs, order book, dan antrean mutasi FinCore · Kombinasi operator multi-stream (combineLatest, withLatestFrom, scan, shareReplay(1)) tanpa glitch/race condition · Sinergi murni Signals (synchronous derived UI) vs RxJS (asynchronous event orchestration) · Legacy Bridge: nested .subscribe() ("callback hell RxJS") dan memory leak tanpa shareReplay refCount
-- **[28 · Dynamic Forms, approval workflow UI & enterprise data grid](03-angular/bagian-6-integrasi-dan-topik-khusus/28-dynamic-forms-approval-workflow-dan-enterprise-data-grid/README.md)** · 5 jam · Belum ditulis
+- **[28 · Dynamic Forms, approval workflow UI & enterprise data grid](03-angular/bagian-6-integrasi-dan-topik-khusus/28-dynamic-forms-approval-workflow-dan-enterprise-data-grid/README.md)** · 5 jam · Selesai
   - Membangun JSON-driven Dynamic Forms berbasis Signal Forms / Typed Reactive Forms untuk konfigurasi produk bank · Desain UI workflow persetujuan multi-tahap (Maker-Checker-Verifier) yang auditable · Arsitektur enterprise data grid: server-side pagination/sorting, pinned columns, inline edit, dan keyboard nav · Legacy Bridge: form generator kaku berbasis string template atau library grid komersial berlisensi berat
-- **[29 · Migrasi Angular klasik (NgModules/Zone.js → Standalone/Signals/Zoneless)](03-angular/bagian-6-integrasi-dan-topik-khusus/29-migrasi-angular-klasik-ke-standalone-signals-dan-zoneless/README.md)** · 4 jam · Belum ditulis
+- **[29 · Migrasi Angular klasik (NgModules/Zone.js → Standalone/Signals/Zoneless)](03-angular/bagian-6-integrasi-dan-topik-khusus/29-migrasi-angular-klasik-ke-standalone-signals-dan-zoneless/README.md)** · 4 jam · Selesai
   - Menjalankan schematic resmi Angular CLI (standalone, control flow, inject(), signal inputs) · Menghilangkan ketergantungan Zone.js secara bertahap dan mengetes kompatibilitas library pihak ketiga · Peta peningkatan bertahap Angular v16–18 → v22 tanpa big-bang rewrite · Legacy Bridge: koeksistensi aplikasi hibrid selama fase transisi
-- **[30 · Angular CLI schematics, custom builders & CDK overlay architecture](03-angular/bagian-6-integrasi-dan-topik-khusus/30-angular-cli-schematics-custom-builders-dan-cdk-overlay/README.md)** · 4 jam · Belum ditulis
+- **[30 · Angular CLI schematics, custom builders & CDK overlay architecture](03-angular/bagian-6-integrasi-dan-topik-khusus/30-angular-cli-schematics-custom-builders-dan-cdk-overlay/README.md)** · 4 jam · Selesai
   - Membuat custom Angular Schematics untuk menegakkan standar generator fitur di tim perbankan besar · Memahami arsitektur Angular Architect / esbuild application builder & custom esbuild plugins · Menguasai CDK Portal & Overlay (posisi dinamis, scroll strategy, stacking modal kompleks) · Legacy Bridge: webpack-custom-builder konvensional di workspace lama
 
-### Capstone · [Enterprise Core Banking Portal (FinCore)](03-angular/capstone-fincore-portal/README.md) · Draft
+### Capstone · [Enterprise Core Banking Portal (FinCore)](03-angular/capstone-fincore-portal/README.md) · Selesai
 
 | Milestone | Dikerjakan setelah | Fase | Estimasi | Isi |
 |---|---|---|---|---|

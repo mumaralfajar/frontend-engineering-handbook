@@ -236,6 +236,9 @@ jobs:
           - 03-angular/bagian-6-integrasi-dan-topik-khusus/25-internationalization-format-indonesia-dan-multi-timezone/kode
           - 03-angular/bagian-6-integrasi-dan-topik-khusus/26-integrasi-ai-llm-di-frontend-streaming-rag-ui-dan-mcp/kode
           - 03-angular/bagian-6-integrasi-dan-topik-khusus/27-rxjs-dan-reactive-architecture-mendalam-finansial/kode
+          - 03-angular/bagian-6-integrasi-dan-topik-khusus/28-dynamic-forms-approval-workflow-dan-enterprise-data-grid/kode
+          - 03-angular/bagian-6-integrasi-dan-topik-khusus/29-migrasi-angular-klasik-ke-standalone-signals-dan-zoneless/kode
+          - 03-angular/bagian-6-integrasi-dan-topik-khusus/30-angular-cli-schematics-custom-builders-dan-cdk-overlay/kode
           - 03-angular/capstone-fincore-portal/kode
     steps:
       - name: Checkout repository

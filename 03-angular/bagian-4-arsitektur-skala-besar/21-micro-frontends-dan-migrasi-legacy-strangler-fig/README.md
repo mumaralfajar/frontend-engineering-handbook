@@ -76,7 +76,7 @@ Banyak bank daerah maupun BUMN masih mengoperasikan portal internal berusia 10 t
 
 ## Checkpoint capstone
 
-- [ ] Ekstraksi modul opsional Native Federation / Web Component FinCore siap diuji pada [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
+- [x] Ekstraksi modul opsional Native Federation / Web Component FinCore siap diuji pada [Capstone FinCore Portal Milestone M5](../../capstone-fincore-portal/README.md).
 
 ---
 
