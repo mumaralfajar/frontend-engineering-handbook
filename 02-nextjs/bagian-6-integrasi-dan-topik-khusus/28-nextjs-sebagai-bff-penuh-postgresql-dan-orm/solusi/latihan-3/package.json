@@ -1,0 +1,15 @@
+{
+  "name": "nusamarket-m28-latihan-3",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

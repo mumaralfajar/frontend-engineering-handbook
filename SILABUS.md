@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
-| 02 · Track Next.js | 31 | 27 | 1 | 3 |
+| 02 · Track Next.js | 31 | 30 | 1 | 0 |
 | 03 · Track Angular | 31 | 0 | 1 | 30 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 74 | 3 | 48 |
+| **Total** | 125 | 77 | 3 | 45 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -239,11 +239,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Route Handler AI streaming aman di Next.js: rate limiting, validasi sesi server, dan perlindungan API key LLM · Menghubungkan Server Tools / MCP (Model Context Protocol) ke backend RAG NusaMarket dan streaming UI progresif · Generative UI aman: membatasi komponen yang boleh di-render model via Zod schema whitelist · Legacy Bridge: memanggil SDK LLM langsung dari browser (membocorkan API key rahasia!)
 - **[27 · Cache Components, PPR & edge vs Node runtime](02-nextjs/bagian-6-integrasi-dan-topik-khusus/27-cache-components-ppr-dan-edge-runtime-tradeoff/README.md)** · 5 jam · Selesai
   - Mendalami Cache Components Next.js 16 ("use cache", cacheLife, cacheTag, updateTag) di halaman hibrid · Partial Prerendering (PPR): menggabungkan static shell CDN dengan dynamic Suspense hole personalisasi · Membandingkan Node.js runtime vs Edge runtime: cold start, kompatibilitas library Node, dan koneksi DB · Legacy Bridge: migrasi konfigurasi segment cache lama (export const dynamic/revalidate)
-- **[28 · Next.js sebagai BFF penuh dengan PostgreSQL & Drizzle/Prisma](02-nextjs/bagian-6-integrasi-dan-topik-khusus/28-nextjs-sebagai-bff-penuh-postgresql-dan-orm/README.md)** · 5 jam · Belum ditulis
+- **[28 · Next.js sebagai BFF penuh dengan PostgreSQL & Drizzle/Prisma](02-nextjs/bagian-6-integrasi-dan-topik-khusus/28-nextjs-sebagai-bff-penuh-postgresql-dan-orm/README.md)** · 5 jam · Selesai
   - Merancang Next.js Route Handlers & Server Actions terhubung PostgreSQL/Drizzle atau Prisma (koneksi pool aman) · Transaksi checkout NusaMarket, idempotency key QRIS sandbox, dan validasi stok di server · Kapan Next.js cukup menjadi full-stack BFF vs kapan backend terpisah (NestJS/Spring/ASP.NET Core) wajib hadir · Legacy Bridge: singleton global PrismaClient di hot-reload development lama
-- **[29 · Technical SEO, OpenGraph dinamis, sitemap & proxy.ts lanjutan](02-nextjs/bagian-6-integrasi-dan-topik-khusus/29-technical-seo-opengraph-dinamis-sitemap-dan-proxy-lanjutan/README.md)** · 4 jam · Belum ditulis
+- **[29 · Technical SEO, OpenGraph dinamis, sitemap & proxy.ts lanjutan](02-nextjs/bagian-6-integrasi-dan-topik-khusus/29-technical-seo-opengraph-dinamis-sitemap-dan-proxy-lanjutan/README.md)** · 4 jam · Selesai
   - Metadata API dinamis (generateMetadata), JSON-LD Schema.org produk/artikel NusaMarket · Generasi gambar OpenGraph dinamis (opengraph-image.tsx), sitemap.ts bertahap, dan robots.ts · Pola lanjutan proxy.ts: geo/AB split header, rate limit ringan, dan canonical redirect SEO-safe · Legacy Bridge: react-helmet / next/head manual di Pages Router
-- **[30 · Migrasi Pages Router → App Router & multi-zone scaling](02-nextjs/bagian-6-integrasi-dan-topik-khusus/30-migrasi-pages-router-ke-app-router-dan-multi-zone-scaling/README.md)** · 4 jam · Belum ditulis
+- **[30 · Migrasi Pages Router → App Router & multi-zone scaling](02-nextjs/bagian-6-integrasi-dan-topik-khusus/30-migrasi-pages-router-ke-app-router-dan-multi-zone-scaling/README.md)** · 4 jam · Selesai
   - Checklist migrasi bertahap Pages Router (pages/) berdampingan dengan App Router (app/) · Memindahkan getServerSideProps/getStaticProps dan _app/_document ke layout/Server Components modern · Pola penskalaan organisasi besar dengan Multi-Zones dan pemantauan cache hit ratio CDN · Legacy Bridge: menjaga kesamaan header, footer, dan sesi cookie saat pages/ dan app/ hidup bersama
 
 ### Capstone · [Consumer E-Commerce & Editorial (NusaMarket)](02-nextjs/capstone-nusamarket/README.md) · Draft
