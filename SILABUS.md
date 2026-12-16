@@ -11,9 +11,9 @@
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
 | 03 · Track Angular | 31 | 31 | 0 | 0 |
-| 04 · Perbandingan | 9 | 0 | 0 | 9 |
+| 04 · Perbandingan | 9 | 9 | 0 | 0 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 109 | 1 | 15 |
+| **Total** | 125 | 118 | 1 | 6 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -354,23 +354,23 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
 
 ## 04 · [Perbandingan](04-perbandingan/README.md) · Fase 8
 
-- **[P01 · Filosofi, ekosistem & pasar kerja frontend Indonesia](04-perbandingan/P01-filosofi-ekosistem-dan-pasar-kerja-frontend-indonesia/README.md)** · 3 jam · Belum ditulis
+- **[P01 · Filosofi, ekosistem & pasar kerja frontend Indonesia](04-perbandingan/P01-filosofi-ekosistem-dan-pasar-kerja-frontend-indonesia/README.md)** · 3 jam · Selesai
   - Library fleksibel (React) vs Full-stack Meta-framework (Next.js) vs Platform Batteries-Included (Angular) · Peta lowongan, ukuran tim, dan kecenderungan sektor industri di Indonesia · Kematangan ekosistem, siklus upgrade (v19/v16/v22), dan biaya onboarding developer
-- **[P02 · Rosetta Stone: pola UI & kode di tiga framework](04-perbandingan/P02-rosetta-stone-pola-ui-dan-kode-di-tiga-framework/README.md)** · 4 jam · Belum ditulis
+- **[P02 · Rosetta Stone: pola UI & kode di tiga framework](04-perbandingan/P02-rosetta-stone-pola-ui-dan-kode-di-tiga-framework/README.md)** · 4 jam · Selesai
   - Menyandingkan fitur identik (daftar filterable + detail modal + form mutasi) di React 19, Next.js 16, dan Angular 22 · Pemetaan konsep satu-ke-satu (Props/Signals, Context/DI, Router/App Router, Actions/Reactive Forms) · Panduan cepat pindah track bagi developer yang sudah menguasai salah satu framework
-- **[P03 · Reactivity & rendering model (Fiber vs RSC vs Signals)](04-perbandingan/P03-reactivity-dan-rendering-model/README.md)** · 4 jam · Belum ditulis
+- **[P03 · Reactivity & rendering model (Fiber vs RSC vs Signals)](04-perbandingan/P03-reactivity-dan-rendering-model/README.md)** · 4 jam · Selesai
   - Perbandingan top-down re-render Fiber (+ React Compiler) vs eksekusi server-client RSC vs Signal graph lokal Angular 22 · Kompleksitas mental model stale closure, rules of hooks, dan efek reaktif · Dampak terhadap INP pada UI tabel & form berskala besar
-- **[P04 · Routing, data fetching & caching](04-perbandingan/P04-routing-data-fetching-dan-caching/README.md)** · 4 jam · Belum ditulis
+- **[P04 · Routing, data fetching & caching](04-perbandingan/P04-routing-data-fetching-dan-caching/README.md)** · 4 jam · Selesai
   - React Router v8 + TanStack Query vs Next.js App Router + Cache Components vs Angular Router + HttpClient/httpResource · Strategi invalidasi cache, deduplikasi, dan pencegahan waterfall · Penanganan error HTTP RFC 9457 dan batas Anti-Corruption Layer
-- **[P05 · Forms, validasi & state management](04-perbandingan/P05-forms-validasi-dan-state-management/README.md)** · 4 jam · Belum ditulis
+- **[P05 · Forms, validasi & state management](04-perbandingan/P05-forms-validasi-dan-state-management/README.md)** · 4 jam · Selesai
   - React Hook Form + Zod + Form Actions vs Next.js Server Actions vs Angular Signal Forms + Typed Reactive Forms · Zustand 5 vs URL State vs NgRx SignalStore · Kapan cukup state lokal/URL dan kapan butuh state machine formal
-- **[P06 · Security, SSR & hydration model](04-perbandingan/P06-security-ssr-dan-hydration/README.md)** · 4 jam · Belum ditulis
+- **[P06 · Security, SSR & hydration model](04-perbandingan/P06-security-ssr-dan-hydration/README.md)** · 4 jam · Selesai
   - SPA CSR + BFF/PKCE vs Next.js BFF RSC + proxy.ts vs Angular SSR Hybrid Rendering + Event Replay · Perbandingan mitigasi XSS, CSRF, CSP nonce, dan Trusted Types bawaan · Risiko kebocoran data sensitif lewat serialized payload HTML/RSC/TransferState
-- **[P07 · Testing, DX & build toolchain](04-perbandingan/P07-testing-dx-dan-build-toolchain/README.md)** · 3 jam · Belum ditulis
+- **[P07 · Testing, DX & build toolchain](04-perbandingan/P07-testing-dx-dan-build-toolchain/README.md)** · 3 jam · Selesai
   - Vite 8 vs Turbopack/Webpack Next.js vs Angular CLI esbuild Application Builder · Kecepatan HMR, Strict TypeScript (TS 7 vs TS 6 di Angular), dan ekosistem testing Vitest + Playwright · Pengaturan monorepo Turborepo vs Nx pada tim multi-squad
-- **[P08 · Benchmark bundle size, Core Web Vitals & memory footprint](04-perbandingan/P08-benchmark-bundle-size-cwv-dan-footprint/README.md)** · 4 jam · Belum ditulis
+- **[P08 · Benchmark bundle size, Core Web Vitals & memory footprint](04-perbandingan/P08-benchmark-bundle-size-cwv-dan-footprint/README.md)** · 4 jam · Selesai
   - Cara merancang dan membaca benchmark frontend yang jujur (First Load JS, TTFB, LCP, INP, memori runtime) · Eksperimen mengukur ketiga capstone pada skenario cold load, navigasi SPA, dan tabel padat · Membedakan biaya baseline framework vs kesalahan aplikasi sendiri
-- **[P09 · Scorecard & ADR: kapan memilih React, Next.js, atau Angular](04-perbandingan/P09-scorecard-dan-adr-kapan-memilih-yang-mana/README.md)** · 3 jam · Belum ditulis
+- **[P09 · Scorecard & ADR: kapan memilih React, Next.js, atau Angular](04-perbandingan/P09-scorecard-dan-adr-kapan-memilih-yang-mana/README.md)** · 3 jam · Selesai
   - Matriks keputusan 20+ dimensi (SEO, interaktivitas, komposisi tim, regulasi, hosting) · Skenario nyata kapan memilih React Vite SPA, kapan wajib Next.js, kapan Angular paling hemat risiko · Template Architecture Decision Record (ADR) siap pakai untuk presentasi ke VP/CTO
 
 ## 05 · [Lampiran](05-lampiran/README.md)
