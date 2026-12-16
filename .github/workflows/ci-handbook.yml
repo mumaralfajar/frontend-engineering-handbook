@@ -216,6 +216,8 @@ jobs:
           - 03-angular/bagian-1-fondasi-framework/05-routing-dan-navigasi/kode
           - 03-angular/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/kode
           - 03-angular/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/kode
+          - 03-angular/bagian-2-state-data-dan-ui/08-client-state-dan-state-machine/kode
+          - 03-angular/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/kode
           - 03-angular/capstone-fincore-portal/kode
     steps:
       - name: Checkout repository
