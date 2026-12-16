@@ -1,0 +1,29 @@
+/* File: src/styles.css */
+@layer base, material, utilities;
+
+@layer base {
+  :root {
+    font-family: system-ui, -apple-system, sans-serif;
+    --mat-sys-primary: #0b4f6c;
+    --mat-sys-on-primary: #ffffff;
+    --mat-sys-surface: #f8fafc;
+    --mat-sys-on-surface: #0f172a;
+  }
+}
+
+@layer material {
+  .fc-dialog-panel {
+    background: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+}
+
+@layer utilities {
+  .fc-gap-3 {
+    display: flex;
+    gap: 0.75rem;
+  }
+}

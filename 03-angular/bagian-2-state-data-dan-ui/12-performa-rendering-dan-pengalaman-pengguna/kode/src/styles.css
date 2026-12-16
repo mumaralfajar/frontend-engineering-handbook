@@ -1,0 +1,17 @@
+/* File: src/styles.css */
+:root {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.fc-viewport {
+  height: 240px;
+  width: 100%;
+  border: 1px solid #cbd5e1;
+}
+
+.fc-row {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+}

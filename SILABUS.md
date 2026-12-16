@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 9 | 1 | 21 |
+| 03 · Track Angular | 31 | 12 | 1 | 18 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 87 | 2 | 36 |
+| **Total** | 125 | 90 | 2 | 33 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -285,11 +285,11 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Signal Service ringan sebagai default untuk shared state fitur lokal · @ngrx/signals SignalStore 22 (withState, withComputed, withMethods, rxMethod) untuk domain terstruktur · Pemodelan state machine dengan Discriminated Union dan computed selectors · Legacy Bridge: membaca NgRx Store klasik (Actions, Reducers, Effects, Feature Selectors)
 - **[09 · Integrasi API, caching & anti-corruption layer](03-angular/bagian-2-state-data-dan-ui/09-integrasi-api-caching-dan-anti-corruption-layer/README.md)** · 5 jam · Selesai
   - HttpClient dengan FetchBackend (default v22) dan functional HttpInterceptorFn (base URL, retry, mapping RFC 9457) · Data fetching deklaratif stabil di v22: resource(), rxResource(), dan httpResource() berbasis Signals · Anti-Corruption Layer service untuk memetakan DTO backend core banking ke model domain FinCore · Legacy Bridge: class-based HttpInterceptor, XMLHttpRequest backend, dan manual pipe(catchError) per komponen
-- **[10 · Styling modern, design system & aksesibilitas](03-angular/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/README.md)** · 4 jam · Belum ditulis
+- **[10 · Styling modern, design system & aksesibilitas](03-angular/bagian-2-state-data-dan-ui/10-styling-modern-design-system-dan-aksesibilitas/README.md)** · 4 jam · Selesai
   - Tailwind CSS 4.3 berdampingan dengan Angular Material 22 (M3 theming tokens) dan Angular CDK · Membangun dialog, overlay, dan listbox aksesibel dengan Angular CDK (Dialog, Overlay, A11yModule) · Menguji komponen Material/CDK dengan ComponentHarness tanpa ketergantungan selector DOM internal · Legacy Bridge: Angular Material v14 ke bawah (MDC migration) & custom SCSS global tanpa @layer
-- **[11 · Real-time UI: SSE, WebSocket & backpressure](03-angular/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/README.md)** · 5 jam · Belum ditulis
+- **[11 · Real-time UI: SSE, WebSocket & backpressure](03-angular/bagian-2-state-data-dan-ui/11-realtime-ui-sse-websocket-dan-backpressure/README.md)** · 5 jam · Selesai
   - Stream real-time deklaratif dengan RxJS webSocket & Observable SSE dari EventSource · Menangani backpressure trafik tinggi di FinCore (bufferTime, auditTime, sampleTime) sebelum update Signal · Menggabungkan snapshot awal httpResource() dengan delta stream real-time ke SignalStore · Legacy Bridge: manual WebSocket wrapper berbasis NgZone.run()
-- **[12 · Performa rendering & pengalaman pengguna](03-angular/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/README.md)** · 5 jam · Belum ditulis
+- **[12 · Performa rendering & pengalaman pengguna](03-angular/bagian-2-state-data-dan-ui/12-performa-rendering-dan-pengalaman-pengguna/README.md)** · 5 jam · Selesai
   - Deferred views (@defer (on viewport; on interaction; on idle) dengan @placeholder/@loading) · Menurunkan INP lewat Zoneless + OnPush profiling serta Angular CDK Virtual Scrolling · Pengantar @angular/ssr (Hybrid Rendering per route, Event Replay, TransferState, Incremental Hydration) · Legacy Bridge: zone-flags.ts tuning dan preloading module berat di startup aplikasi
 
 ### Bagian III · [Production-ready](03-angular/bagian-3-production-ready/README.md) · Fase 4 · ±24 jam
