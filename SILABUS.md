@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 19 | 1 | 11 |
+| 03 · Track Angular | 31 | 21 | 1 | 9 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 97 | 2 | 26 |
+| **Total** | 125 | 99 | 2 | 24 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -311,9 +311,9 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Arsitektur modular enterprise Angular: feature, data-access, ui, dan util libraries per domain · Menegakkan dependency graph searah otomatis memakai @nx/enforce-module-boundaries · Disiplin barrel file agar tidak mematahkan tree-shaking atau memicu circular dependency · Legacy Bridge: CoreModule/SharedModule raksasa di arsitektur NgModule lama menjadi feature libs tipis
 - **[19 · Design patterns & clean architecture di frontend](03-angular/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/README.md)** · 4 jam · Selesai
   - Penerapan Clean Architecture proporsional di FinCore: Domain models murni vs Infrastructure/Data-Access services · Facade dengan SignalStore/RxJS, Strategy pattern via InjectionToken multi: true, dan Adapter mapper · Kapan membiarkan komponen mengakses Store langsung vs menambahkan Facade service · Legacy Bridge: over-engineering ala Java enterprise lama (10 layer wrapper untuk 1 form CRUD)
-- **[20 · Monorepo, shared design system & tooling](03-angular/bagian-4-arsitektur-skala-besar/20-monorepo-shared-design-system-dan-tooling/README.md)** · 5 jam · Belum ditulis
+- **[20 · Monorepo, shared design system & tooling](03-angular/bagian-4-arsitektur-skala-besar/20-monorepo-shared-design-system-dan-tooling/README.md)** · 5 jam · Selesai
   - Nx Workspace untuk enterprise FinCore: project graph, nx affected di CI, dan generator tim internal · Berbagi library UI Angular Material/Tailwind, auth, dan validation schema lintas banyak portal bank · Membangun library dapat-distribusi dengan ng-packagr (Angular Package Format) & Storybook · Legacy Bridge: angular.json multi-project tanpa task caching atau batas dependency
-- **[21 · Micro-frontends & migrasi legacy (Strangler Fig)](03-angular/bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/README.md)** · 5 jam · Belum ditulis
+- **[21 · Micro-frontends & migrasi legacy (Strangler Fig)](03-angular/bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/README.md)** · 5 jam · Selesai
   - Native Federation berbasis ES Modules & Import Maps di ekosistem Angular (esbuild friendly, tanpa Webpack) · Membungkus komponen Angular sebagai Web Components lewat @angular/elements untuk halaman host non-Angular · Strategi Strangler Fig untuk portal perbankan lama (JSP/ASP.NET WebForms/AngularJS) menuju Angular 22 · Legacy Bridge: Webpack Module Federation lama yang mengunci versi Angular seluruh remote bersamaan
 
 ### Bagian V · [DevOps & operasi](03-angular/bagian-5-devops-dan-operasi/README.md) · Fase 6 · ±13 jam

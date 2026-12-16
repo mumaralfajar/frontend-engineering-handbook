@@ -228,6 +228,8 @@ jobs:
           - 03-angular/bagian-3-production-ready/17-error-handling-observability-dan-monitoring-web/kode
           - 03-angular/bagian-4-arsitektur-skala-besar/18-arsitektur-folder-feature-sliced-design-dan-boundaries/kode
           - 03-angular/bagian-4-arsitektur-skala-besar/19-design-patterns-dan-clean-architecture-di-frontend/kode
+          - 03-angular/bagian-4-arsitektur-skala-besar/20-monorepo-shared-design-system-dan-tooling/kode
+          - 03-angular/bagian-4-arsitektur-skala-besar/21-micro-frontends-dan-migrasi-legacy-strangler-fig/kode
           - 03-angular/capstone-fincore-portal/kode
     steps:
       - name: Checkout repository
