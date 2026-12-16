@@ -1,11 +1,11 @@
 # Modul 15 · Testing Piramida: Unit, Komponen & Integrasi
 
 **Track:** Angular (TypeScript 6 · Signals/Zoneless) · **Bagian III:** Production-Ready  
-**Level:** Menengah–Lanjut  
+**Level:** Menengah  
 **Estimasi:** ±5 jam  
 **Prasyarat:** Menguasai SignalStore, `HttpTestingController`, dan `ComponentHarness` (Modul 08–10).
 
-> **Ringkasan singkat:** Membangun strategi pengujian [Testing trophy](../../../05-lampiran/glosarium.md#testing-trophy) untuk aplikasi **Angular 22** [Zoneless](../../../05-lampiran/glosarium.md#zoneless) menggunakan [Vitest](../../../05-lampiran/glosarium.md#vitest) 5 sebagai test runner default, `TestBed` tanpa `Zone.js`, pengujian komponen tangguh berbasis perilaku user + [Component harness](../../../05-lampiran/glosarium.md#component-harness), mocking API via `provideHttpClientTesting()`, serta verifikasi `@ngrx/signals` `SignalStore`.
+> **Ringkasan singkat:** Membangun strategi pengujian [Testing trophy](../../../05-lampiran/glosarium.md#testing-trophy) untuk aplikasi **Angular 22** [Zoneless](../../../05-lampiran/glosarium.md#zoneless) menggunakan [Vitest](../../../05-lampiran/glosarium.md#vitest) 5 sebagai test runner default, `TestBed` tanpa Zone.js, pengujian komponen tangguh berbasis perilaku user + [Component harness](../../../05-lampiran/glosarium.md#component-harness), mocking API via `provideHttpClientTesting()`, serta verifikasi `@ngrx/signals` `SignalStore`.
 
 ---
 
@@ -17,7 +17,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 2. Menjalankan suite [Vitest](../../../05-lampiran/glosarium.md#vitest) 5 pada `TestBed` mode [Zoneless](../../../05-lampiran/glosarium.md#zoneless) memakai `await fixture.whenStable()` alih-alih `fixture.detectChanges()` berulang.
 3. Menguji komponen Angular Material 22 / CDK memakai [Component harness](../../../05-lampiran/glosarium.md#component-harness) tanpa ketergantungan pada detail struktur DOM internal.
 4. Memverifikasi kontrak request/respons HTTP dengan `provideHttpClientTesting()` dan `HttpTestingController.verify()`.
-5. Memigrasi test suite legacy Karma/Jasmine + `fakeAsync`/`tick` berbasis `Zone.js` ke Vitest Zoneless modern.
+5. Memigrasi test suite legacy Karma/Jasmine + `fakeAsync`/`tick` berbasis Zone.js ke Vitest Zoneless modern.
 
 ---
 
@@ -77,7 +77,7 @@ Test suite yang rapuh karena memanggil metode private komponen atau meng-query `
 
 ## Checkpoint capstone
 
-- [ ] Seluruh unit/integration test FinCore lulus di Vitest 5 mode Zoneless dan memakai `ComponentHarness` pada [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
+- [x] Seluruh unit/integration test FinCore lulus di Vitest 5 mode Zoneless dan memakai `ComponentHarness` pada [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
 
 ---
 

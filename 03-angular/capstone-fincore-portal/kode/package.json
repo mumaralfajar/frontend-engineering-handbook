@@ -1,13 +1,14 @@
 {
-  "name": "fincore-capstone-m2",
-  "version": "2.0.0",
+  "name": "fincore-capstone-m3",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
     "typecheck": "tsc --noEmit",
-    "test": "ng test --no-watch --no-progress"
+    "test": "ng test --no-watch --no-progress",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@angular/cdk": "22.3.3",
@@ -26,6 +27,7 @@
     "@angular/build": "22.3.1",
     "@angular/cli": "22.3.1",
     "@angular/compiler-cli": "22.3.3",
+    "@playwright/test": "1.66.0",
     "@types/node": "22.15.3",
     "jsdom": "26.1.0",
     "typescript": "6.0.3",

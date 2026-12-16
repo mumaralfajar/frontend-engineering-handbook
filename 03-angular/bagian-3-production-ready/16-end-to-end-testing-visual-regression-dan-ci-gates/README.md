@@ -1,7 +1,7 @@
 # Modul 16 · End-to-End Testing, Visual Regression & CI Gates
 
 **Track:** Angular (TypeScript 6 · Signals/Zoneless) · **Bagian III:** Production-Ready  
-**Level:** Menengah–Lanjut  
+**Level:** Menengah  
 **Estimasi:** ±5 jam  
 **Prasyarat:** Menguasai Vitest 5, Testing Trophy, dan alur maker-checker FinCore (Modul 13–15).
 
@@ -77,7 +77,7 @@ Di tim perbankan yang merilis fitur setiap minggu, satu regresi CSS atau impor l
 
 ## Checkpoint capstone
 
-- [ ] Suite Playwright E2E, budget bundel `angular.json`, dan audit aksesibilitas WCAG 2.2 AA terpasang di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
+- [x] Suite Playwright E2E, budget bundel `angular.json`, dan audit aksesibilitas WCAG 2.2 AA terpasang di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
 
 ---
 

@@ -1,5 +1,6 @@
 // File: src/app/app.routes.ts
 import type { CanDeactivateFn, Routes } from '@angular/router';
+import { checkerPortalCanMatch } from './core/checker-portal.guard';
 import type { TransferComponent } from './features/transfer/transfer.component';
 
 export const unsavedDraftGuard: CanDeactivateFn<TransferComponent> = (
@@ -34,6 +35,14 @@ export const routes: Routes = [
   },
   {
     path: 'mutations',
+    loadComponent: () =>
+      import('./features/mutations/mutation-queue.component').then(
+        (m) => m.MutationQueueComponent
+      ),
+  },
+  {
+    path: 'checker-approval',
+    canMatch: [checkerPortalCanMatch],
     loadComponent: () =>
       import('./features/mutations/mutation-queue.component').then(
         (m) => m.MutationQueueComponent

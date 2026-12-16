@@ -1,7 +1,7 @@
 # Modul 17 · Error Handling, Observability & Monitoring Web
 
 **Track:** Angular (TypeScript 6 · Signals/Zoneless) · **Bagian III:** Production-Ready  
-**Level:** Menengah–Lanjut  
+**Level:** Menengah  
 **Estimasi:** ±4 jam  
 **Prasyarat:** Menguasai `ErrorHandler`, `HttpInterceptorFn`, dan perlindungan PII (Modul 09, 13–14).
 
@@ -76,7 +76,7 @@ Ketika transaksi RTGS gagal dengan status `504` pada jam sibuk tutup buku, tanpa
 
 ## Checkpoint capstone
 
-- [ ] Global `ErrorHandler` (redaksi NIK `BR-04`) dan propagasi `traceparent` + `X-Correlation-Id` terpasang di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
+- [x] Global `ErrorHandler` (redaksi NIK `BR-04`) dan propagasi `traceparent` + `X-Correlation-Id` terpasang di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
 
 ---
 

@@ -1,7 +1,7 @@
 # Modul 14 · Otorisasi, XSS/CSRF Hardening & UU PDP
 
 **Track:** Angular (TypeScript 6 · Signals/Zoneless) · **Bagian III:** Production-Ready  
-**Level:** Menengah–Lanjut  
+**Level:** Menengah  
 **Estimasi:** ±5 jam  
 **Prasyarat:** Menguasai Angular Guards, DI `inject()`, dan Auth Session (Modul 04, 05, 13).
 
@@ -80,7 +80,7 @@ Kebocoran 100.000 NIK nasabah akibat operator yang meng-export halaman atau sera
 
 ## Checkpoint capstone
 
-- [ ] Trusted Types aktif tanpa error console, masking NIK (`BR-04`), dan proteksi XSRF terpasang di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
+- [x] Trusted Types aktif tanpa error console, masking NIK (`BR-04`), dan proteksi XSRF terpasang di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
 
 ---
 

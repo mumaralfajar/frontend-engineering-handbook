@@ -14,7 +14,7 @@ Dokumen ini adalah spesifikasi capstone track Angular 22. Setiap modul Bagian I�
 | M5 | Bagian VI | 25–30 | 12 jam | Lokalisasi `id-ID` + input nominal rupiah, approval workflow & data grid enterprise, asisten CS berbasis SOP streaming |
 
 > [!NOTE]
-> Milestone **M1** & **M2** sudah terimplementasi di [`kode/`](kode/README.md) (`@angular/core@22.3.3`, `@ngrx/signals@22.0.1`, `@angular/material@22.3.3`, `@angular/cdk@22.3.3`, `typescript@6.0.3`, `rxjs@7.8.2`, `vitest@5.1.2`). Milestone M3–M5 masih berstatus draft bertahap.
+> Milestone **M1**, **M2**, & **M3** sudah terimplementasi di [`kode/`](kode/README.md) (`@angular/core@22.3.3`, `@ngrx/signals@22.0.1`, `@angular/material@22.3.3`, `@angular/cdk@22.3.3`, `@playwright/test@1.66.0`, `typescript@6.0.3`, `rxjs@7.8.2`, `vitest@5.1.2`). Milestone M4–M5 masih berstatus draft bertahap.
 
 ---
 
@@ -32,7 +32,7 @@ Kebutuhan kritis aplikasi enterprise perbankan:
 
 ## 2. Tujuan belajar capstone
 
-1. Membangun aplikasi Angular 22 Standalone + Signals + Zoneless berskala enterprise tanpa `NgModule` maupun overhead `Zone.js`.
+1. Membangun aplikasi Angular 22 Standalone + Signals + Zoneless berskala enterprise tanpa `NgModule` maupun overhead Zone.js.
 2. Menguasai validasi form ketat dengan **Signal Forms** dan **Typed Reactive Forms** (`ControlValueAccessor` untuk input nominal/CIF kustom).
 3. Mengombinasikan Signals untuk state UI sinkron dengan **RxJS** untuk orchestrasi request asinkron (`switchMap`, `exhaustMap`, `bufferTime`/`auditTime`).
 4. Menerapkan keamanan browser berlapis khas perbankan: BFF/OIDC PKCE, otorisasi `CanMatchFn` maker-checker, CSP + Trusted Types, masking UU PDP, serta audit correlation ID (`traceparent`).
@@ -65,9 +65,9 @@ Kebutuhan kritis aplikasi enterprise perbankan:
 - [x] Stream antrean mutasi berfrekuensi tinggi diredam memakai `bufferTime`/`auditTime` sebelum memperbarui SignalStore + `@defer` menunda komponen panel non-kritis.
 
 ### M3 · Keamanan Perbankan, Vitest & Playwright (setelah Bagian III)
-- [ ] Autentikasi OIDC PKCE / BFF Keycloak dengan silent refresh single-flight dan `CanMatchFn` untuk pemisahan portal maker vs checker (`BR-01`).
-- [ ] Trusted Types aktif tanpa error console, masking NIK (`BR-04`), Global `ErrorHandler`, dan propagasi `traceparent` + `X-Correlation-Id` ke OpenTelemetry.
-- [ ] Seluruh unit/integration test lulus di **Vitest 5** (default Angular 22 CLI) + Playwright E2E + audit aksesibilitas WCAG 2.2 AA.
+- [x] Autentikasi OIDC PKCE / BFF Keycloak dengan silent refresh single-flight dan `CanMatchFn` untuk pemisahan portal maker vs checker (`BR-01`).
+- [x] Trusted Types aktif tanpa error console, masking NIK (`BR-04`), Global `ErrorHandler`, dan propagasi `traceparent` + `X-Correlation-Id` ke OpenTelemetry.
+- [x] Seluruh unit/integration test lulus di **Vitest 5** (default Angular 22 CLI) + Playwright E2E + audit aksesibilitas WCAG 2.2 AA.
 
 ### M4 · Nx Boundaries, Docker Runtime Config & Offline Outbox (setelah Bagian IV–V)
 - [ ] Portal terpecah menjadi library Nx (`feature`, `data-access`, `ui`, `util`) dengan `@nx/enforce-module-boundaries` hijau tanpa pelanggaran dependensi.

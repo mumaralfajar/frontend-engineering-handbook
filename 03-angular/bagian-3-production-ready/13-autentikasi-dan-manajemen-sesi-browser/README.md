@@ -1,7 +1,7 @@
 # Modul 13 · Autentikasi & Manajemen Sesi Browser
 
 **Track:** Angular (TypeScript 6 · Signals/Zoneless) · **Bagian III:** Production-Ready  
-**Level:** Menengah–Lanjut  
+**Level:** Menengah  
 **Estimasi:** ±5 jam  
 **Prasyarat:** Menguasai `HttpClient`, `HttpInterceptorFn`, dan route guards (Modul 05, 09).
 
@@ -78,7 +78,7 @@ Pada sistem SSO Keycloak dengan Refresh Token Rotation aktif, dua request parale
 
 ## Checkpoint capstone
 
-- [ ] Autentikasi OIDC PKCE / BFF Keycloak dengan silent refresh single-flight dan `CanMatchFn` untuk pemisahan portal maker vs checker (`BR-01`) aktif di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
+- [x] Autentikasi OIDC PKCE / BFF Keycloak dengan silent refresh single-flight dan `CanMatchFn` untuk pemisahan portal maker vs checker (`BR-01`) aktif di [Capstone FinCore Portal Milestone M3](../../capstone-fincore-portal/README.md).
 
 ---
 
