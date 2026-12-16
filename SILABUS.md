@@ -10,10 +10,10 @@
 | 00 · Fondasi bersama | 16 | 16 | 0 | 0 |
 | 01 · Track React | 31 | 31 | 0 | 0 |
 | 02 · Track Next.js | 31 | 31 | 0 | 0 |
-| 03 · Track Angular | 31 | 3 | 1 | 27 |
+| 03 · Track Angular | 31 | 7 | 1 | 23 |
 | 04 · Perbandingan | 9 | 0 | 0 | 9 |
 | 05 · Lampiran | 7 | 0 | 1 | 6 |
-| **Total** | 125 | 81 | 2 | 42 |
+| **Total** | 125 | 85 | 2 | 38 |
 
 ## Estimasi waktu belajar (jam)
 
@@ -270,13 +270,13 @@ Estimasi ini untuk membaca, mengetik ulang contoh, dan mengerjakan latihan. Modu
   - Signal Inputs (input(), input.required()), outputs (output()), dan two-way model() · Content projection (<ng-content select>, multi-slot) dan ngTemplateOutlet · Built-in control flow (@if, @for ...; track ..., @empty, @switch, @let) dan fitur template v22 · ViewEncapsulation (Emulated vs None vs ShadowDom) dan Legacy Bridge (@Input/@Output, *ngIf/*ngFor)
 - **[03 · Reactivity, lifecycle & side effect](03-angular/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/README.md)** · 5 jam · Selesai
   - Signals inti (signal, computed, linkedSignal, untracked) dan grafik reaktivitas halus · effect() yang aman, cleanup onCleanup, serta DestroyRef + takeUntilDestroyed() · Arsitektur Zoneless & OnPush (vs ChangeDetectionStrategy.Eager lama) tanpa Zone.js overhead · Legacy Bridge: ngOnInit, ngOnChanges, ngOnDestroy, dan markForCheck() pada codebase Zone.js
-- **[04 · Dependency sharing & code reuse](03-angular/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Belum ditulis
+- **[04 · Dependency sharing & code reuse](03-angular/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/README.md)** · 4 jam · Selesai
   - Hierarchical Dependency Injection (root injector, environment injector, component providers/viewProviders) · inject() function, @Service(), InjectionToken, dan resolution modifiers (optional, self, skipSelf, host) · Directives, HostBinding/host object, hostDirectives (Directive Composition API), dan Pipes murni · Legacy Bridge: constructor injection tradisional dan NgModule.forRoot()
-- **[05 · Routing & navigasi](03-angular/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Belum ditulis
+- **[05 · Routing & navigasi](03-angular/bagian-1-fondasi-framework/05-routing-dan-navigasi/README.md)** · 4 jam · Selesai
   - Konfigurasi router modern: provideRouter, withComponentInputBinding, withViewTransitions · Lazy loading komponen & child routes (loadComponent, loadChildren) · Functional Route Guards (CanActivateFn, CanDeactivateFn, CanMatchFn) dan Resolvers · Legacy Bridge: class-based Guards/Resolvers dan RouterModule.forRoot() lama
-- **[06 · Forms & validasi kompleks](03-angular/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Belum ditulis
+- **[06 · Forms & validasi kompleks](03-angular/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/README.md)** · 5 jam · Selesai
   - Signal Forms stabil di Angular 22 (form(), [formField], skema validasi reaktif berbasis Signals) · Typed Reactive Forms (FormGroup, FormArray dinamis, NonNullableFormBuilder) untuk codebase korporasi · Cross-field validator, async validator (debounced check CIF/email), dan ControlValueAccessor (CVA) · Legacy Bridge: untyped Reactive Forms dan Template-Driven ngModel klasik
-- **[07 · Asynchronous UI & concurrent patterns](03-angular/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/README.md)** · 4 jam · Belum ditulis
+- **[07 · Asynchronous UI & concurrent patterns](03-angular/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/README.md)** · 4 jam · Selesai
   - RxJS inti: Observable vs Promise, Cold vs Hot Observable, Subject & BehaviorSubject · Flattening operators penentu kebenaran UI: switchMap, exhaustMap, concatMap, mergeMap · Memory-safe subscription dengan AsyncPipe, takeUntilDestroyed(), dan RxJS ↔ Signals interop (toSignal, toObservable) · Legacy Bridge: manual Subscription.unsubscribe() di ngOnDestroy dan Subject takeUntil
 
 ### Bagian II · [State, data & UI](03-angular/bagian-2-state-data-dan-ui/README.md) · Fase 3 · ±24 jam

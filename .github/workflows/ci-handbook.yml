@@ -212,6 +212,10 @@ jobs:
           - 03-angular/bagian-1-fondasi-framework/01-anatomi-project-dan-mental-model-rendering/kode
           - 03-angular/bagian-1-fondasi-framework/02-komponen-komposisi-dan-control-flow/kode
           - 03-angular/bagian-1-fondasi-framework/03-reactivity-lifecycle-dan-side-effect/kode
+          - 03-angular/bagian-1-fondasi-framework/04-dependency-sharing-dan-code-reuse/kode
+          - 03-angular/bagian-1-fondasi-framework/05-routing-dan-navigasi/kode
+          - 03-angular/bagian-1-fondasi-framework/06-forms-dan-validasi-kompleks/kode
+          - 03-angular/bagian-1-fondasi-framework/07-asynchronous-ui-dan-concurrent-patterns/kode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
