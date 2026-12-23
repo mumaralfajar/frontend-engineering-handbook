@@ -4,28 +4,34 @@
 >
 > **Prasyarat:** [01 · Anatomi project & mental model rendering](../01-anatomi-project-dan-mental-model-rendering/README.md)
 
-Di Modul 01 Anda telah melihat bahwa setiap komponen React adalah fungsi murni yang mengembalikan objek `ReactElement`. Ketika UI **AntreRapi Console** mulai menampung kartu antrean, kolom pencarian dengan tombol fokus cepat, tombol aksi di pojok kanan panel, serta pesan kosong saat hasil saring nihil, muncul tantangan desain berikutnya: **bagaimana merancang komponen agar tetap lentur tanpa menimbun puluhan prop boolean atau merusak state DOM saat daftar berubah?** Modul ini membedah kontrak `props` dan callback terketik, cara baru React 19 meneruskan `ref` langsung sebagai prop biasa tanpa `forwardRef`, pola komposisi `children`, slot props, serta render props, hingga teknik conditional dan list rendering dengan `key` stabil.
+Di Modul 01 Anda telah melihat bahwa komponen React adalah fungsi murni yang mengembalikan objek `ReactElement`, dan mesin [Fiber](../../../05-lampiran/glosarium.md#fiber) menghitung perubahan DOM minimal darinya. Saat UI **AntreRapi Console** menampung kartu antrean, kolom pencarian dengan fokus cepat, area aksi panel, status kosong, dan catatan per pelanggan, muncul tantangan utama: merancang kontrak antar-komponen agar tetap lentur tanpa menimbun puluhan prop boolean atau merusak state DOM saat daftar berubah. Modul ini membahas alur data satu arah lewat `props`, `ref` langsung sebagai prop React 19 tanpa `forwardRef`, komposisi (`children`, slot props, render props), conditional rendering aman, serta `key` stabil untuk list rendering.
 
 ## Tujuan pembelajaran
 
 Setelah menyelesaikan modul ini, Anda dapat:
 
-1. Merancang kontrak `props` dan callback handler yang terketik ketat, termasuk meneruskan `ref` langsung sebagai prop komponen di React 19 tanpa `forwardRef`.
-2. Menerapkan komposisi `children`, named slot props (`actions`, `emptyState`), dan render props (`renderBadge`) guna mencegah komponen raksasa yang penuh konfigurasi kaku.
-3. Mencegah bug klasik conditional rendering (`{count && ...}` mencetak angka `0`) menggunakan ekspresi boolean eksplisit atau operator ternary.
-4. Memilih `key` stabil berbasis identitas domain untuk list rendering sehingga state DOM dan fokus input tidak pernah tertukar ketika daftar diurutkan ulang atau disisipi item baru.
+1. Merancang kontrak `props` dan callback handler read-only di TypeScript 7, termasuk mendukung `exactOptionalPropertyTypes: true` dan meneruskan `ref` langsung sebagai prop React 19 tanpa `forwardRef`.
+2. Membedakan trade-off `children`, named slot props (`actions`, `emptyState`), dan render props (`renderBadge`) untuk mencegah prop explosion maupun prop drilling.
+3. Mengombinasikan lifting state up, penghitungan [derived state](../../../05-lampiran/glosarium.md#derived-state) saat render, dan pemilihan tepat antara [controlled vs uncontrolled](../../../05-lampiran/glosarium.md#controlled-vs-uncontrolled) input.
+4. Mencegah kebocoran angka `0` atau `NaN` dari ekspresi short-circuit `&&` dengan perbandingan boolean eksplisit dan operator ternary.
+5. Memilih `key` stabil berbasis identitas domain agar [reconciliation](../../../05-lampiran/glosarium.md#reconciliation) Fiber mempertahankan node DOM, nilai input lokal, dan fokus saat daftar berubah.
+6. Menguji fokus via `ref`, state kosong, dan kestabilan `key` menggunakan Vitest 5 serta `@testing-library/user-event` di `happy-dom`.
 
 ## Konsep
 
 ### Masalah yang diselesaikan
 
-Dalam pengembangan dashboard operasional, godaan terbesar bagi developer adalah membangun satu komponen serbaguna bernama `BookingCard` lalu menjejalkan prop seperti `showFilter`, `showEmptyIcon`, `badgeText`, `buttonLabel`, `hasBorder`, dan `inputRef`. Setiap kali tim desain meminta tombol sekunder di sebelah kotak cari, semua pemanggil lain harus menanggung tambahan prop baru yang tidak mereka pakai. Masalah kedua jauh lebih halus: saat daftar antrean menampilkan nol item yang menunggu, kode naif `{pendingCount && <Badge />}` justru mencetak angka `0` mentah di atas judul halaman, sementara memakai `key={index}` pada daftar menyebabkan catatan resepsionis pada baris pertama ikut berpindah ke pelanggan baru ketika ada booking VIP masuk di awal daftar.
+Pada konsol multi-tenant seperti **AntreRapi Console** (misalnya `kemang.antrerapi.test` atau `dago.antrerapi.test`), dua masalah arsitektural cepat muncul saat UI bertumbuh. Pertama adalah **prop explosion dan kopling kaku**: satu komponen `BookingCard` ditumpuki prop seperti `showFilter`, `showSearchButton`, `searchButtonLabel`, `showEmptyIcon`, `badgeText`, `hasBorder`, dan `inputRef`. Tiap permintaan tombol baru memaksa seluruh pemanggil menanggung kontrak prop yang tidak mereka pakai.
 
-### Props, callback props & `ref` langsung sebagai prop React 19
+Masalah kedua tidak terdeteksi TypeScript dan baru tampak saat runtime: saat antrean kosong, `{pendingCount && <Badge />}` mencetak judul `Antrean Cabang Hari Ini0`. Sementara itu, saat resepsionis mengetik catatan `"Minta kapster Andi"` di baris pertama lalu booking VIP masuk di indeks `0`, penggunaan `key={index}` membuat catatan lama menempel pada pelanggan baru. Keduanya berakar dari kepemilikan UI (komposisi), tipe nilai JSX, dan identitas node di mesin rekonsiliasi.
 
-Komunikasi antar-komponen React mengalir satu arah dari komponen induk ke anak melalui `props` (bersifat read-only alias tidak boleh dimutasi oleh penerima). Untuk aksi dari anak ke induk—misalnya tombol Check-in pada baris daftar—komponen anak menerima callback prop seperti `onCheckIn: (bookingId: string) => void`.
+### Kontrak props, aliran data satu arah, dan `ref` langsung di React 19
 
-Mulai **React 19**, Anda tidak perlu lagi membungkus komponen input dengan utilitas tambahan hanya untuk menyalurkan `ref` ke elemen `<input>` di dalamnya. `ref` kini adalah **prop biasa** (`readonly ref?: Ref<HTMLInputElement>`). Amati penerapannya pada `kode/src/components/search-input.tsx`:
+Data React mengalir satu arah dari induk ke anak lewat `props` yang bersifat **read-only**. Aturan ini menjaga [Rules of React](../../../05-lampiran/glosarium.md#rules-of-react) agar fase render murni dan idempotent: input sama selalu menghasilkan deskripsi elemen sama tanpa efek samping. Untuk melapor aksi ke induk (misalnya tombol Check-in), anak memanggil callback prop seperti `onCheckIn: (bookingId: string) => void`. Data turun lewat props, niat perubahan naik lewat callback.
+
+Di TypeScript 7, penanda `readonly` (termasuk `readonly BookingEntry[]`) mencegah mutasi tak sengaja seperti `.push()` atau `.sort()` saat render. Proyek `kode/` juga mengaktifkan `exactOptionalPropertyTypes: true` yang membedakan prop **tidak dikirim** dengan prop **bernilai `undefined`**. Karena itu, prop opsional yang dapat menerima ekspresi kondisional harus ditulis eksplisit seperti `readonly placeholder?: string | undefined`.
+
+Mulai **React 19**, **`ref` adalah prop biasa**—tidak perlu lagi membungkus Function Component dengan `React.forwardRef`. Anda cukup menulis `readonly ref?: Ref<HTMLInputElement> | undefined` pada interface props, melakukan destrukturisasi `ref`, lalu meneruskannya ke `<input ref={ref} />`. Nilai default prop juga cukup memakai default parameter JavaScript (`placeholder = 'Cari nama pelanggan atau layanan...'`). Amati `kode/src/components/search-input.tsx`:
 
 ```tsx
 // File: src/components/search-input.tsx
@@ -64,25 +70,53 @@ export function SearchInput({
 }
 ```
 
-Perhatikan juga nilai default `placeholder = 'Cari nama pelanggan atau layanan...'` yang langsung ditulis memakai default parameter JavaScript modern—jelas, aman untuk inferensi TypeScript 7 (`exactOptionalPropertyTypes`), dan langsung berfungsi tanpa mekanisme tambahan.
+Dua detail penting di `SearchInput`: pertama, `event.currentTarget.value` menjamin tipe `string` langsung pada elemen `<input>` tanpa casting (berbeda dengan `event.target`). Kedua, hindari prop spreading `{...props}` agar prop non-HTML tidak bocor ke DOM dan memicu peringatan runtime React.
 
-Untuk alur data antar-komponen di UI **AntreRapi**, kita menerapkan pola **lifting state up**: state pencarian (`query`) dan daftar antrean (`items`) ditaruh di komponen induk terdekat yang membutuhkannya (`App`), lalu nilai saat ini dialirkan ke bawah lewat `props` sementara permintaan perubahan dialirkan ke atas melalui callback (`onChange`, `onCheckIn`). Dengan satu sumber kebenaran di induk, komponen kotak pencarian dan daftar baris antrean selalu sinkron sempurna dan jauh lebih mudah diuji secara terisolasi.
+### Lifting state up, derived state, dan controlled vs uncontrolled input
 
-Pada komponen `SearchInput`, kita juga menerapkan pola **controlled input**: nilai kotak teks diikat langsung ke state `query` (`value={value}`) dan setiap ketikan memperbarui state melalui `onChange`. Sebaliknya, pada kolom catatan cepat per baris di `BookingList` kita memakai **uncontrolled input** tanpa `value` prop sehingga browser menyimpan teks lokal secara langsung di node DOM—itulah mengapa kestabilan `key={item.bookingId}` sangat krusial agar teks yang diketik resepsionis tidak berpindah pemilik. Terakhir, berhati-hatilah saat memakai prop spreading (`{...restProps}`) ke elemen HTML native karena atribut kustom non-HTML berisiko lolos ke DOM dan memicu peringatan React di console; selalu destrukturisasi prop secara eksplisit.
+Pola **lifting state up** menempatkan state pada **common ancestor terdekat** yang membutuhkannya. Di **AntreRapi Console**, `query` dan `items` tinggal di `App` agar `SearchInput` dan `BookingList` selalu sinkron lewat satu sumber kebenaran: `SearchInput` menerima `query` dan `onChange`, sedangkan `BookingList` menerima `filtered` dan `onCheckIn`.
 
-### Komposisi `children`, slot props & render props
+Nilai `filtered` dan `pendingCount` **tidak disimpan di `useState` terpisah**. Keduanya adalah **derived state** yang dihitung deterministik langsung saat render. Menyalin hasil saringan ke state lain menciptakan risiko desinkronisasi saat status booking berubah lewat Check-in. Untuk puluhan hingga ratusan jadwal harian, `.filter()` berjalan sangat cepat dan jauh lebih aman dibanding state bayangan.
 
-Alih-alih membebani komponen wadah (`PanelLayout`) dengan pengetahuan tentang bagaimana cara mencari data atau bagaimana cara menata tombol aksi, kita membalik kendali melalui **komposisi**. Ada tiga variasi komposisi utama yang sering dipadukan di React:
+Modul ini juga memperlihatkan perbedaan **controlled input** vs **uncontrolled input**:
 
-| Teknik komposisi | Tipe prop TypeScript | Kapan digunakan | Keuntungan utama |
+- **`SearchInput` (controlled):** `value={value}` mengikat tampilan ke state `query`. Tiap ketikan memicu `onChange` dan langsung menyaring daftar. Gunakan pola ini saat butuh validasi atau reaksi instan per karakter.
+- **Catatan di `BookingList` (uncontrolled):** `<input type="text">` tidak memiliki `value`, sehingga browser menyimpan teks langsung di node DOM tanpa me-render ulang seluruh daftar tiap huruf. Trade-off-nya: **identitas node DOM bergantung penuh pada stabilitas `key`**. Jika `key` salah, teks catatan bisa hilang atau berpindah pemilik.
+
+Aliran data dan event antar-komponen di modul ini dapat divisualisasikan sebagai siklus satu arah berikut:
+
+```mermaid
+flowchart TD
+    APP["App (Owner state: items, query, searchInputRef)"]
+    DERIVED["Derived state saat render: filtered & pendingCount"]
+    PANEL["PanelLayout (slots: actions, emptyState, children)"]
+    SEARCH["SearchInput (controlled input + ref prop)"]
+    LIST["BookingList (key: item.bookingId + uncontrolled catatan)"]
+
+    APP --> DERIVED
+    APP --> PANEL
+    DERIVED --> PANEL
+    PANEL --> SEARCH
+    PANEL --> LIST
+    SEARCH -.->|"onChange(nextValue)"| APP
+    LIST -.->|"onCheckIn(bookingId)"| APP
+```
+
+Meski `<SearchInput />` tampil di dalam `<header>` milik `PanelLayout`, `PanelLayout` tidak mengetahui `query` maupun `searchInputRef`—hasil dari komposisi di bawah ini.
+
+### Komposisi UI: `children`, named slot props, dan render props
+
+React mendorong **inversion of control** melalui komposisi: komponen wadah menyediakan ruang berstandar jelas tanpa perlu tahu detail domain anaknya. Ini memutus **prop drilling** dan menjaga API komponen tetap ringkas.
+
+| Teknik komposisi | Tipe TypeScript | Kapan dipilih | Trade-off utama |
 |---|---|---|---|
-| **`children`** | `readonly children: ReactNode` | Konten utama di dalam wadah/panel/dialog | Pemanggil bebas menaruh subtree JSX apa pun tanpa diketahui induk |
-| **Named slot props** | `readonly actions?: ReactNode` | Komponen butuh beberapa area tata letak terpisah | Menghindari puluhan prop boolean konfigurasi header/footer |
-| **Render props** | `readonly renderBadge?: (item: BookingEntry) => ReactNode` | Induk mengatur iterasi/logika data, pemanggil mengatur tampilan tiap baris | Kustomisasi per-item tanpa memotong akses terhadap data lokal loop |
+| **`children`** | `readonly children: ReactNode` | Satu area konten utama di panel/kartu/modal | Alami di JSX; terbatas untuk banyak area |
+| **Named slot props** | `readonly actions?: ReactNode \| undefined` | Beberapa area terpisah (header toolbar, empty state) | Bebas prop kaku; state tetap di pemanggil |
+| **Render props** | `readonly renderBadge?: ((item: BookingEntry) => ReactNode) \| undefined` | Anak mengatur iterasi, pemanggil mengatur tampilan tiap item | Fleksibel per-baris; sintaksis sedikit panjang |
 
-Kapan sebaiknya memilih slot prop dibanding render prop? Gunakan **named slot prop** (`actions?: ReactNode`, `emptyState: ReactNode`) apabila fragmen JSX tidak membutuhkan data internal milik komponen wadah—cukup dirakit langsung oleh pemanggil dan ditempelkan di slot tertentu. Gunakan **render prop** (`renderBadge?: (item: BookingEntry) => ReactNode`) hanya ketika pemanggil perlu mengustomisasi tampilan tiap item berdasarkan data atau state yang dikelola di dalam perulangan komponen anak (yang nantinya dapat juga diekstrak menjadi Custom Hook pada Modul 04).
+Aturan memilihnya sederhana: gunakan **named slot prop** bila fragmen JSX tidak memerlukan data internal komponen anak (`actions`, `emptyState` pada `PanelLayout`). Gunakan **render prop** hanya bila tampilan membutuhkan data lokal perulangan atau state anak (`item` di dalam `BookingList`).
 
-Amati bagaimana `kode/src/components/panel-layout.tsx` menggabungkan `children` bersama slot props `actions` dan `emptyState`, serta conditional rendering aman untuk badge antrean:
+Gunakan tipe `ReactNode` (bukan `JSX.Element`) karena ia mencakup elemen JSX, string, angka, array, `null`, `undefined`, dan boolean sehingga kompatibel dengan conditional rendering. Amati `kode/src/components/panel-layout.tsx`:
 
 ```tsx
 // File: src/components/panel-layout.tsx
@@ -122,20 +156,45 @@ export function PanelLayout({
 }
 ```
 
-### Conditional rendering aman (`0` vs ternary) & aturan `key` stabil
+Trade-off-nya: komponen pemanggil (`App`) sedikit lebih panjang dibanding satu tag monolitik. Namun sebagai gantinya, halaman "Riwayat Transaksi" dapat memakai ulang `PanelLayout` dengan pemilih tanggal dan tombol unduh CSV di slot `actions` tanpa menyentuh `panel-layout.tsx`.
 
-React mengabaikan nilai `false`, `true`, `null`, dan `undefined` ketika di-render di dalam ekspresi JSX `{...}`. Namun angka **`0` dan `NaN` dianggap nilai teks yang sah dan tetap dicetak ke DOM!** Jika Anda menulis `{pendingCount && <Badge />}`, saat `pendingCount` bernilai `0`, hasil ekspresi JavaScript short-circuit `0 && <Badge />` adalah `0`, sehingga huruf `0` langsung muncul di layar. Solusi terbaik ialah selalu menuliskan perbandingan boolean eksplisit memakai operator ternary (`pendingCount > 0 ? ... : null`). String kosong `""` di sebelah kiri `&&` juga sama berbahayanya di React Native dan mudah membingungkan pembaca kode, sehingga konversi eksplisit ke boolean (`items.length > 0`) adalah kebiasaan terbaik.
+### Conditional rendering aman dan semantik falsy di JSX
 
-Untuk me-render array data menjadi daftar elemen dengan `.map()`, React **[Fiber](../../../05-lampiran/glosarium.md#fiber)** mengandalkan atribut **`key`** guna melacak setiap item di antara satu render ke render berikutnya:
+React memperlakukan nilai **falsy** JavaScript secara berbeda di dalam `{...}`:
+
+| Nilai ekspresi JSX | Output DOM | Alasan |
+|---|---|---|
+| `false` / `true` | Kosong | Boolean diabaikan |
+| `null` / `undefined` | Kosong | Penanda eksplisit tanpa elemen |
+| `0` / `NaN` | Teks `"0"` / `"NaN"` | Tipe `number` dianggap teks valid |
+| `""` | Kosong di web | Aman di web, berisiko error di React Native |
+
+Karena operator `&&` mengembalikan operan kiri saat falsy, `{pendingCount && <span>...</span>}` langsung mencetak angka `0` ketika `pendingCount === 0`. Biasakan menulis perbandingan boolean eksplisit dengan operator ternary:
+
+```tsx
+// Contoh ilustratif: perbandingan pola conditional rendering
+{pendingCount > 0 ? <span>{pendingCount} antrean menunggu</span> : null}
+{actions !== undefined ? <div>{actions}</div> : null}
+{isEmpty ? emptyState : children}
+```
+
+Untuk slot `ReactNode`, perbandingan `actions !== undefined` juga aman bila pemanggil mengirim angka atau teks valid. Untuk banyak status booking (misalnya `'waiting'`, `'checked-in'`, `'cancelled'`), gunakan lookup object bertipe `Record<BookingStatus, string>` agar JSX bebas ternary bersarang.
+
+### Rekonsiliasi daftar, algoritma diffing Fiber, dan aturan `key` stabil
+
+Saat me-render array via `.map()`, [reconciliation](../../../05-lampiran/glosarium.md#reconciliation) [Fiber](../../../05-lampiran/glosarium.md#fiber) memakai **`key`** untuk mencocokkan elemen render lama dan baru. `key` cukup unik di antara sibling dalam satu daftar, dan React tidak meneruskannya sebagai prop ke anak—ID domain tetap harus dikirim eksplisit bila dipakai handler.
+
+Diagram berikut menunjukkan apa yang terjadi saat `BK-100` disisipkan di indeks `0`:
 
 ```mermaid
 flowchart LR
-    OLD["Render Lama: key BK-101 (Input A), key BK-102 (Input B)"] -->|Sisipkan BK-100 di depan| DIFF["Fiber Cocokkan Key"]
-    DIFF -->|Key BK-100 Baru| NEW["Buat DOM Baru untuk BK-100"]
-    DIFF -->|Key BK-101 Cocok| KEEP["Pindahkan Input A milik BK-101 ke bawah"]
+    OLD["Render Lama: BK-101 (Input Siti), BK-102 (Input Budi)"] -->|"Sisipkan BK-100 di indeks 0"| DIFF["Fiber Cocokkan Key"]
+    DIFF -->|"key BK-100 tidak ada sebelumnya"| NEW["Buat DOM dan state baru untuk BK-100"]
+    DIFF -->|"key BK-101 cocok di indeks 1"| KEEP1["Pertahankan DOM dan catatan Input Siti"]
+    DIFF -->|"key BK-102 cocok di indeks 2"| KEEP2["Pertahankan DOM dan catatan Input Budi"]
 ```
 
-Bila kita memakai `key={index}`, indeks `0` pada render baru langsung dicocokkan dengan elemen indeks `0` lama sehingga state input DOM yang tidak terkontrol, posisi kursor, atau fokus tombol jatuh ke pelanggan yang salah! Gunakan selalu pengenal unik dan stabil milik data domain (seperti `booking.bookingId` pada `kode/src/components/booking-list.tsx`):
+Dengan `key={item.bookingId}`, Fiber memindahkan node `<input>` Siti beserta catatannya ke indeks `1`. Sebaliknya, `key={index}` mencocokkan indeks `0` lama (`Siti`) dengan `BK-100`, sehingga catatan `"Minta kapster Andi"` diam-diam menempel pada pelanggan baru. Anda juga dapat memanfaatkan `key` untuk me-reset form editor saat pengguna berpindah item (misalnya `<BookingNoteForm key={selectedBookingId} />`) tanpa `useEffect`, tetapi jangan pernah memakai `Math.random()` atau UUID baru per render karena hal itu menghancurkan subtree DOM setiap kali state berubah. Lihat implementasinya di `kode/src/components/booking-list.tsx`:
 
 ```tsx
 // File: src/components/booking-list.tsx
@@ -186,18 +245,31 @@ export function BookingList({ items, onCheckIn, renderBadge }: BookingListProps)
 
 ### Legacy Bridge Note
 
-Saat membaca codebase React 16–18 di proyek yang sudah berjalan lama, Anda akan bertemu dua sintaksis lama yang kini sudah disederhanakan pada React 19:
+Di codebase React 16–18, Anda akan sering menjumpai empat pola warisan yang kini digantikan oleh React 19 dan TypeScript 7:
 
-1. **`React.forwardRef`:** Dahulu, meneruskan `ref` ke Function Component mewajibkan pembungkus `forwardRef<HTMLInputElement, SearchInputProps>((props, ref) => ...)`. Di React 19, `forwardRef` tidak lagi dibutuhkan untuk komponen baru dan berencana dideprekasi di versi mendatang karena `ref` dapat didestrukturkan langsung bersama `props` lain.
-2. **`Component.defaultProps`:** Pada Function Component, `defaultProps` telah dihapus dukungannya mulai React 19! Ganti selalu dengan default parameter di destrukturisasi fungsi (`placeholder = 'Cari...'`). Jika bertemu kode lama yang memakai `MyInput.defaultProps = { ... }`, segera pindahkan nilai default tersebut ke parameter fungsi saat merawat berkasnya.
+1. **`React.forwardRef` → `ref` prop biasa:** Pembungkus `forwardRef<HTMLInputElement, Props>((props, ref) => ...)` mengacaukan inferensi generik dan menambah nesting DevTools. Di React 19, `ref` didestrukturisasi langsung sebagai prop biasa dan `forwardRef` direncanakan dideprekasi.
+2. **`Component.defaultProps` → default parameter:** Dukungan `defaultProps` pada Function Component telah **dihapus di React 19**. Pindahkan nilai default langsung ke parameter fungsi (`placeholder = 'Cari...'`).
+3. **`prop-types` → TypeScript:** Pengecekan runtime `propTypes` pada Function Component diabaikan di React 19. Validasi kontrak internal ditangani TypeScript saat kompilasi; payload API/form eksternal divalidasi di boundary memakai schema validator.
+4. **Class Component & string refs:** Pola `class BookingList extends React.Component` dengan `componentDidMount` dan binding manual `this` sebaiknya di-refactor bertahap per leaf component menjadi Function Component terketik sambil menjaga test perilaku tetap hijau.
 
 ## Praktik
 
-Direktori `kode/` modul 02 mengimplementasikan panel antrean **AntreRapi Console** lengkap dengan fitur pencarian, tombol fokus menggunakan `ref` prop langsung React 19, komposisi `PanelLayout`, serta pengujian interaksi nyata memakai `@testing-library/user-event`.
+Direktori `kode/` menjalankan layar **Antrean Cabang Hari Ini** pada stack React 19.3.1, Vite 8.4.2, TypeScript 7.0.2 strict, Vitest 5.1.2, dan `@testing-library/user-event` 14.6.15.
 
-### Langkah 1 · Amati cara `src/app.tsx` menyatukan `SearchInput`, `PanelLayout`, dan `BookingList`
+### Langkah 1 · Memeriksa arsitektur proyek dan konfigurasi TypeScript 7
 
-Buka `kode/src/app.tsx` lalu perhatikan bagaimana komponen induk memegang state daftar antrean, mengirimkan `searchInputRef` ke prop `ref` milik `<SearchInput />` untuk tombol Fokus Cari, mengoper `emptyState` maupun `actions` sebagai slot JSX ke `<PanelLayout>`, serta meneruskan fungsi render kustom `renderBadge` ke `<BookingList>`:
+Periksa `kode/package.json` (`typecheck`, `build`, `test`) dan `kode/tsconfig.json`. Konfigurasi compiler mengaktifkan `exactOptionalPropertyTypes: true`, `verbatimModuleSyntax: true` (mewajibkan `import type`), `erasableSyntaxOnly: true`, dan `noUncheckedIndexedAccess: true`. Entry point `kode/src/main.tsx` memasang `<App />` dengan `createRoot` dan `StrictMode` (tanpa `ReactDOM.render`).
+
+Empat berkas utama di `src/` memiliki tanggung jawab jelas:
+
+- `src/components/search-input.tsx`: controlled input dengan `ref` prop langsung React 19 dan `<label htmlFor>`.
+- `src/components/panel-layout.tsx`: wadah komposisi dengan slot `actions`, `emptyState`, `children`, dan ternary aman.
+- `src/components/booking-list.tsx`: daftar baris ber-`key={item.bookingId}`, uncontrolled catatan, dan render prop `renderBadge`.
+- `src/app.tsx`: pemilik state (`items`, `query`, `searchInputRef`) yang merakit seluruh komponen.
+
+### Langkah 2 · Menyatukan komponen melalui `src/app.tsx`
+
+Buka `kode/src/app.tsx` dan telusuri bagaimana komponen induk mengoordinasikan aliran data satu arah tanpa memuat detail markup baris maupun struktur header panel:
 
 ```tsx
 // File: src/app.tsx
@@ -261,9 +333,82 @@ export function App({ initialItems = INITIAL_BOOKINGS }: { readonly initialItems
 }
 ```
 
-Amati pula berkas pengujian `kode/test/composition.test.tsx`: selain mengecek fokus via `ref` prop langsung dan memverifikasi nol kebocoran angka `0`, suite test memakai `@testing-library/user-event` (`user.type`, `user.click`) guna meniru urutan event nyata pengguna di browser alih-alih sekadar menembakkan event tunggal sintetik.
+Perhatikan beberapa keputusan desain penting pada berkas ini. Pertama, `App` menerima prop opsional `initialItems = INITIAL_BOOKINGS` sehingga test otomatis dapat langsung menyuntikkan skenario antrean yang seluruhnya sudah check-in (`pendingCount === 0`) tanpa melakukan mock module rumit. Kedua, `handleCheckIn` menggunakan bentuk pembaruan fungsional `setItems((prev) => prev.map(...))` untuk menghasilkan array dan objek baru secara immutable tanpa memutasi `entry` lama. Ketiga, `<SearchInput ref={searchInputRef} ... />` dan tombol **Fokus Cari** dirakit langsung di dalam slot `actions` milik `PanelLayout`, sehingga `searchInputRef` tidak pernah bocor sebagai prop milik komponen wadah.
 
-### Langkah 2 · Jalankan server pengembangan lokal dan uji di browser
+### Langkah 3 · Memverifikasi interaksi nyata lewat `test/composition.test.tsx`
+
+Buka `kode/test/composition.test.tsx` untuk melihat cara menguji perilaku dari sudut pandang pengguna menggunakan `@testing-library/user-event`, bukan detail implementasi internal state React:
+
+```tsx
+// File: test/composition.test.tsx
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { App, INITIAL_BOOKINGS } from '../src/app.tsx';
+import { BookingList } from '../src/components/booking-list.tsx';
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('Modul 02 React · Komposisi, ref prop React 19 & Control Flow', () => {
+  it('meneruskan ref langsung sebagai prop tanpa forwardRef dan memfilter dengan aman', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Fokus Cari' }));
+    const searchBox = screen.getByLabelText('Cari antrean');
+    expect(document.activeElement).toBe(searchBox);
+
+    await user.type(searchBox, 'Siti');
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText(/Siti Rahma/)).toBeTruthy();
+
+    await user.clear(searchBox);
+    await user.type(searchBox, 'TidakAda');
+    expect(screen.getByTestId('empty-state').textContent).toContain('Tidak ada jadwal booking');
+  });
+
+  it('tidak membocorkan angka 0 saat pendingCount === 0 dan menjaga key item saat urutan berubah', async () => {
+    const user = userEvent.setup();
+    const checkedInOnly = INITIAL_BOOKINGS.map((entry) => ({
+      ...entry,
+      status: 'checked-in' as const,
+    }));
+
+    render(<App initialItems={checkedInOnly} />);
+    expect(screen.queryByTestId('pending-badge')).toBeNull();
+    expect(screen.getByRole('banner').textContent).not.toContain('0');
+
+    // Uji penyisipan item baru di indeks 0 langsung pada BookingList dengan key={bookingId}
+    cleanup();
+    const { rerender } = render(<BookingList items={INITIAL_BOOKINGS} onCheckIn={() => {}} />);
+    const noteSiti = screen.getByLabelText('Catatan resepsionis untuk Siti Rahma') as HTMLInputElement;
+    await user.type(noteSiti, 'Minta kapster Andi');
+    expect(noteSiti.value).toBe('Minta kapster Andi');
+
+    rerender(
+      <BookingList
+        items={[
+          { bookingId: 'BK-100', customerName: 'Dewi Baru', serviceName: 'Hair Spa', status: 'waiting' },
+          ...INITIAL_BOOKINGS,
+        ]}
+        onCheckIn={() => {}}
+      />,
+    );
+    expect(screen.getByText(/Dewi Baru/)).toBeTruthy();
+    expect((screen.getByLabelText('Catatan resepsionis untuk Siti Rahma') as HTMLInputElement).value).toBe(
+      'Minta kapster Andi',
+    );
+  });
+});
+```
+
+Mengapa pengujian ini memilih `userEvent.setup()` alih-alih `fireEvent.change()`? Karena `user.type()` dan `user.click()` mensimulasikan urutan event browser yang utuh—mulai dari `pointerDown`, `focus`, `keyDown`, `input`, hingga `keyUp`. Selain itu, pemilihan elemen memakai query semantik aksesibel (`getByRole`, `getByLabelText`) sehingga otomatis memverifikasi bahwa `<label htmlFor>` dan `aria-label` benar-benar terpasang. Test kedua juga membuktikan langsung skenario produksi tersulit di modul ini: menyisipkan `BK-100` di indeks `0` sambil memastikan teks `'Minta kapster Andi'` tetap melekat pada input milik Siti Rahma.
+
+### Menjalankan dan menguji
+
+Buka PowerShell di root repositori, masuk ke direktori `kode/`, pasang dependensi, lalu jalankan dev server untuk mengeksplorasi perilaku UI secara langsung di browser:
 
 ```powershell
 Set-Location .\01-react\bagian-1-fondasi-framework\02-komponen-komposisi-dan-control-flow\kode
@@ -271,12 +416,13 @@ pnpm install
 pnpm run dev
 ```
 
-Cobalah skenario interaksi berikut di browser:
-1. Klik tombol **Fokus Cari** → kursor langsung masuk ke kolom input pencarian.
-2. Ketik nama yang tidak ada lalu amati slot `emptyState` tampil bersih menggantikan daftar.
-3. Kosongkan kolom cari lalu klik tombol **Check-in** pada seluruh baris hingga `pendingCount === 0` dan pastikan tidak ada angka `0` bocor di bagian header.
+Setelah dev server aktif, coba tiga skenario interaksi berikut di browser:
 
-### Langkah 3 · Eksekusi typecheck, build production, Vitest, dan `uji.ps1`
+1. Klik tombol **Fokus Cari** dan pastikan kursor langsung berpindah ke kolom pencarian melalui `ref` prop langsung React 19.
+2. Ketik nama layanan yang tidak ada (misalnya `"Massage"`), lalu amati bagaimana slot `emptyState` menggantikan isi daftar tanpa menghilangkan header pencarian.
+3. Kosongkan kotak pencarian, ketik catatan lokal di baris **Siti Rahma**, lalu klik **Check-in** pada seluruh baris hingga `pendingCount === 0` dan pastikan tidak ada angka `0` bocor di dalam `<header>`.
+
+Selanjutnya jalankan validasi menyeluruh yang mencakup pengecekan tipe TypeScript strict, build production Vite 8, suite pengujian Vitest 5, serta skrip verifikasi `uji.ps1` untuk memeriksa `kode/` maupun `solusi/latihan-1` hingga `solusi/latihan-4`:
 
 ```powershell
 pnpm run typecheck
@@ -285,33 +431,46 @@ pnpm test
 pwsh -NoProfile -File .\uji.ps1
 ```
 
-Hasil yang diharapkan: kompilasi TypeScript strict, bundling Vite 8, unit test interaksi `@testing-library/user-event`, serta empat latihan solusi lulus dengan penutup:
+Keluaran yang diharapkan apabila seluruh pemeriksaan modul dan empat solusi latihan berhasil adalah:
 
 ```text
+=== Menguji Modul 02 React · Komponen, Komposisi & Control Flow ===
+LULUS  [1/7] Node.js v26.x.x dan pnpm 10.x.x
+LULUS  [2/7] kode/ (tsc --noEmit, vite build & vitest run)
+LULUS  [3/7] solusi/latihan-1..4 (tsc --noEmit & vitest run)
+LULUS  [4/7] Header File: di semua berkas kode dan solusi
+LULUS  [5/7] Bebas UTF-8 BOM dan byte NUL
+LULUS  [6/7] Struktur kode/, dokumentasi README, pnpm-lock.yaml & solusi/ lengkap
+LULUS  [7/7] Build production Vite 8 + React 19.3 terverifikasi
 SEMUA LULUS (7/7 pemeriksaan Modul 02 React).
 ```
 
 ## Konvensi & best practice production
 
-- **Gunakan komposisi slot `ReactNode` untuk menghindari komponen monolitik:** Bila sebuah komponen UI mulai memiliki lebih dari 7 prop konfigurasi visual (`leftIcon`, `rightButtonText`, `onRightClick`), segera ubah menjadi slot prop seperti `actions?: ReactNode` agar komponen tetap ramping.
-- **Jangan pernah membungkus komponen baru dengan `forwardRef` di React 19:** Terima `ref?: Ref<HTMLElement>` secara langsung pada definisi interface props sehingga pemanggilan dan inspeksi tipe TypeScript menjadi lebih bersih.
-- **Kunci nilai `key` di dalam `.map()` ke ID unik data bisnis:** Bila suatu data daftar statis kebetulan belum memiliki ID dari backend, bentuk kunci komposit deterministik yang unik atau perbaiki kontrak API agar setiap entitas punya ID stabil, bukan mengandalkan `index` array ataupun `Math.random()`.
-- **Hindari mendeklarasikan definisi komponen baru di dalam tubuh komponen lain:** Mendefinisikan `function RowBadge()` di dalam komponen `App()` akan membuat referensi tipe fungsi baru pada setiap render sehingga Fiber membongkar lalu memasang ulang seluruh subtree DOM di bawahnya dan menghancurkan state lokal maupun fokus keyboard.
-- **Selalu pasangkan `<label htmlFor={id}>` pada komponen input kustom:** Memungkinkan pengujian memakai `screen.getByLabelText(...)` sekaligus memenuhi standar aksesibilitas WCAG 2.2 AA yang telah dipelajari pada Modul F02.
+Saat komponen UI mulai dipakai lintas tim dan lintas halaman dalam satu repositori besar, kesepakatan konvensi jauh lebih menentukan stabilitas aplikasi dibandingkan trik sintaksis sesaat. Terapkan pedoman berikut sebagai standar review PR sehari-hari:
+
+- **Batasi jumlah prop konfigurasi visual dan alihkan ke slot `ReactNode`:** Apabila sebuah komponen wadah mulai menumpuk lebih dari tujuh prop seperti `leftIcon`, `rightButtonLabel`, `onRightClick`, `emptyTitle`, dan `emptySubtitle`, segera pecah menjadi komposisi `children` serta named slot props (`actions`, `emptyState`). Tujuannya bukan membatasi jumlah baris secara mekanis, melainkan mencegah perubahan di satu fitur memaksa penyesuaian prop di seluruh konsumen lain.
+- **Jangan membungkus komponen baru dengan `forwardRef` di React 19:** Deklarasikan `readonly ref?: Ref<HTMLElement> | undefined` langsung pada interface props. Selain lebih ringkas dan mudah dibaca di stack trace, pendekatan ini bekerja mulus pada komponen generik TypeScript tanpa perlu type assertion tambahan.
+- **Selalu berikan tipe `readonly` pada kontrak `props` dan array:** Menandai `readonly items: readonly BookingEntry[]` mencegah mutasi tidak sengaja di tengah fase render yang dapat mematahkan asumsi React Compiler serta menimbulkan bug tampilan yang sulit direproduksi.
+- **Jaga setiap komponen tetap dideklarasikan di top-level modul:** Jangan pernah mendefinisikan `function RowBadge()` di dalam tubuh fungsi `App()`. Setiap kali `App` di-render ulang, referensi fungsi `RowBadge` akan dianggap tipe komponen yang sama sekali baru oleh Fiber sehingga seluruh subtree DOM di bawahnya dibongkar (unmount) lalu dipasang ulang dari nol—menghancurkan state lokal, teks yang sedang diketik, dan fokus keyboard.
+- **Gunakan linter untuk menangkap bug conditional rendering dan `key` sejak CI:** Aktifkan aturan seperti `react/jsx-no-leaked-render` (mencegah ekspresi `{count && <Comp />}`) dan `react/no-array-index-key` agar kedua anti-pattern klasik tersebut gagal otomatis di pipeline CI sebelum lolos ke review manusia.
+- **Desain komponen input selalu terhubung dengan label aksesibel:** Setiap komponen input kustom wajib menerima `id` unik untuk menautkan `<label htmlFor={id}>` dan memanfaatkan atribut `aria-invalid` serta `aria-describedby` saat validasi error aktif. Praktik ini sekaligus memudahkan pengujian berbasis role/label di Vitest sekaligus menjaga kepatuhan WCAG 2.2 AA bagi pengguna pembaca layar.
+- **Format nilai uang dengan integer Rupiah dan `Intl.NumberFormat`:** Saat render prop atau kartu layanan di **AntreRapi Console** menampilkan nominal biaya booking (misalnya `75000`), simpan nilai sebagai bilangan bulat Rupiah di data model lalu format saat tampilan lewat `new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(priceIdr)` agar bebas kesalahan pembulatan floating-point.
 
 > [!IMPORTANT]
-> **Di production:** menggunakan `key={Math.random()}` atau `key={crypto.randomUUID()}` di dalam `.map()` adalah bug performa dan UX fatal! Karena nilai `key` selalu baru di setiap pemanggilan render, React dipaksa menghancurkan seluruh node DOM baris lama dan membangun ulang node DOM baru dari awal—menghapus nilai input pengguna yang sedang mengetik serta memutus fokus pembaca layar dan animasi CSS.
+> **Di production:** menggunakan `key={Math.random()}` atau `key={crypto.randomUUID()}` langsung di dalam `.map()` adalah bug performa dan UX fatal. Karena identitas kunci selalu berubah pada setiap siklus render, mesin rekonsiliasi Fiber dipaksa menghancurkan seluruh node DOM baris lama dan menciptakan node baru dari nol—menghapus ketikan pengguna, memutus fokus pembaca layar, mengulang transisi CSS, dan membebani main thread secara drastis pada daftar antrean yang padat.
 
 ## Kesalahan umum (anti-pattern)
 
+Keempat pola di bawah adalah kesalahan nyata yang paling sering muncul pada audit kode React tingkat pemula hingga menengah, lengkap dengan akibat runtime dan perbaikannya.
+
 ### 1. Memakai short-circuit `{count && ...}` pada nilai numerik
 
-Menulis ekspresi `&&` langsung dengan angka di kiri sangat sering menghasilkan artefak `'0'` nyasar di layar UI:
+Menulis ekspresi logis `&&` dengan variabel angka di sebelah kiri tampak singkat, tetapi memanfaatkan perilaku short-circuit JavaScript yang berbeda dari ekspektasi JSX:
 
 ```tsx
-// File: src/components/panel-layout.tsx (salah)
-// Pseudo-code, tidak untuk dijalankan
-function BrokenHeader({ pendingCount }: { pendingCount: number }) {
+// Contoh salah — tidak untuk dijalankan
+function BrokenHeader({ pendingCount }: { readonly pendingCount: number }) {
   return (
     <div>
       <h1>Antrean</h1>
@@ -321,24 +480,35 @@ function BrokenHeader({ pendingCount }: { pendingCount: number }) {
 }
 ```
 
-Akibatnya: ketika `pendingCount` bernilai `0`, layar justru menampilkan `Antrean0` kepada pengguna!
+Akibatnya: ketika `pendingCount` bernilai `0`, hasil ekspresi `0 && <span>...</span>` adalah angka `0`. React me-render angka `0` sebagai node teks sehingga pengguna melihat judul **`Antrean0`** tanpa pesan error apa pun di console maupun di TypeScript.
 
-Perbaikannya: ubah sisi kiri menjadi boolean eksplisit atau gunakan ternary (`pendingCount > 0 ? <span>...</span> : null`) seperti pada `kode/src/components/panel-layout.tsx`. Tim profesional sering pula menyalakan aturan linter `react/jsx-no-leaked-render` supaya ekspresi short-circuit non-boolean langsung gagal di CI sebelum PR masuk.
-
-### 2. Menggunakan `key={index}` pada daftar yang dapat disisipi, di-filter, atau diurutkan ulang
-
-Memakai posisi indeks array sebagai `key` tampak tidak berbahaya selama daftar statis, namun merusak asosiasi DOM begitu daftar berubah:
+Perbaikannya: konversi sisi kiri menjadi perbandingan boolean eksplisit memakai operator ternary seperti pada `kode/src/components/panel-layout.tsx`:
 
 ```tsx
-// File: src/components/booking-list.tsx (salah)
-// Pseudo-code, tidak untuk dijalankan
-function BrokenList({ items }: { items: { bookingId: string; customerName: string }[] }) {
+// Contoh benar
+function FixedHeader({ pendingCount }: { readonly pendingCount: number }) {
+  return (
+    <div>
+      <h1>Antrean</h1>
+      {pendingCount > 0 ? <span>{pendingCount} menunggu</span> : null}
+    </div>
+  );
+}
+```
+
+### 2. Menggunakan `key={index}` pada daftar yang dapat disisipi atau di-filter
+
+Indeks array terasa praktis ketika daftar hanya ditampilkan sekali lalu tidak pernah berubah. Masalah langsung meledak begitu daftar menjadi interaktif:
+
+```tsx
+// Contoh salah — tidak untuk dijalankan
+function BrokenList({ items }: { readonly items: readonly { bookingId: string; customerName: string }[] }) {
   return (
     <ul>
       {items.map((item, index) => (
         <li key={index}>
           <span>{item.customerName}</span>
-          <input type="text" />
+          <input type="text" placeholder="Catatan..." />
         </li>
       ))}
     </ul>
@@ -346,51 +516,105 @@ function BrokenList({ items }: { items: { bookingId: string; customerName: strin
 }
 ```
 
-Akibatnya: jika item baru disisipkan di posisi indeks `0`, teks yang sudah diketik resepsionis pada input baris pertama berpindah menempel pada pelanggan baru tersebut.
+Akibatnya: saat booking VIP baru disisipkan ke indeks `0`, Fiber mencocokkan node `<input>` lama milik indeks `0` dengan data pelanggan VIP baru. Nilai catatan yang sudah diketik resepsionis serta fokus kursor diam-diam berpindah ke pelanggan yang salah.
 
-Perbaikannya: gunakan selalu `key={item.bookingId}` agar identitas setiap elemen daftar terikat ke entitas bisnisnya.
+Perbaikannya: gunakan selalu pengenal unik dan stabil milik entitas domain seperti `key={item.bookingId}` pada `kode/src/components/booking-list.tsx`.
+
+### 3. Mendeklarasikan komponen baru di dalam tubuh komponen induk
+
+Sebagian developer menulis komponen pembantu kecil tepat di dalam badan komponen utama agar dapat langsung membaca variabel lokal lewat closure:
+
+```tsx
+// Contoh salah — tidak untuk dijalankan
+function BrokenPanel({ items }: { readonly items: readonly { bookingId: string; customerName: string }[] }) {
+  function RowNote({ name }: { readonly name: string }) {
+    return <input type="text" aria-label={`Catatan ${name}`} />;
+  }
+
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.bookingId}>
+          <span>{item.customerName}</span>
+          <RowNote name={item.customerName} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Akibatnya: setiap kali `BrokenPanel` di-render ulang, fungsi `RowNote` baru diciptakan di alamat memori berbeda. Fiber menilai `RowNoteLama !== RowNoteBaru`, lalu membongkar seluruh elemen `<input>` lama dan memasang elemen baru—menghilangkan teks ketikan pengguna dan menjatuhkan fokus keyboard di setiap re-render.
+
+Perbaikannya: pindahkan definisi `RowNote` ke top-level berkas (atau modul terpisah) dan kirimkan data yang diperlukan melalui `props` eksplisit.
+
+### 4. Melakukan prop spreading `{...rest}` sembarangan dan menyalin prop ke state
+
+Mengoper semua prop tak dikenal langsung ke elemen `<input>` sekaligus menyalin nilai prop ke `useState` sering menimbulkan peringatan console dan desinkronisasi data:
+
+```tsx
+// Contoh salah — tidak untuk dijalankan
+function BrokenSearch(props: { id: string; query: string; isUrgent?: boolean }) {
+  const [text, setText] = useState(props.query);
+  return <input {...props} value={text} onChange={(e) => setText(e.currentTarget.value)} />;
+}
+```
+
+Akibatnya: atribut kustom `isUrgent` ikut lolos ke elemen DOM HTML `<input>` dan memicu peringatan React (`React does not recognize the isUrgent prop on a DOM element`). Selain itu, state lokal `text` hanya diinisialisasi saat mount pertama; jika induk mengosongkan `props.query` lewat tombol Reset, tampilan input di layar tetap menampilkan teks lama.
+
+Perbaikannya: destrukturisasi prop secara eksplisit, pisahkan atribut HTML dari prop domain, dan biarkan komponen input menjadi controlled sepenuhnya (`value` + `onChange`) atau reset melalui perubahan `key` di induk apabila memang membutuhkan state lokal terpisah.
 
 > [!WARNING]
-> **Jebakan:** di proyek React 19 dengan `tsconfig.json` ketat (`exactOptionalPropertyTypes: true`), meneruskan `ref={undefined}` ke properti bertipe `ref?: RefObject<HTMLInputElement>` tanpa menyertakan `| undefined` atau `Ref<HTMLInputElement>` dari `'react'` dapat ditolak compiler! Gunakan tipe `readonly ref?: Ref<HTMLInputElement>` dan `aria-describedby={hasError ? errorId : undefined}` dengan aman sesuai definisi `@types/react` 19.3.
+> **Jebakan:** di proyek React 19 dengan `tsconfig.json` ketat (`exactOptionalPropertyTypes: true`), meneruskan ekspresi kondisional yang dapat menghasilkan `undefined` (misalnya `ref={shouldFocus ? inputRef : undefined}` atau `aria-describedby={hasError ? errorId : undefined}`) ke interface prop `readonly ref?: Ref<HTMLInputElement>` tanpa `| undefined` dapat langsung ditolak oleh TypeScript 7. Biasakan menyertakan `| undefined` secara eksplisit pada prop opsional yang memang dirancang menerima nilai kondisional, atau sesuaikan kontrak tipe dengan definisi `@types/react` 19.3.
 
 ## Di dunia nyata
 
-- **Konsol resepsionis multi-cabang (`AntreRapi`):** Komponen `PanelLayout` dan `SearchInput` berbasis React 19 `ref` prop langsung memungkinkan satu kerangka panel dipakai ulang lintas halaman antrean harian, daftar staf, dan riwayat pembayaran dengan slot aksi berbeda tanpa prop drilling.
-- **Tabel dinamis pada aplikasi SaaS B2B:** Penetapan aturan linter melarang `react/no-array-index-key` pada seluruh daftar interaktif menyelamatkan operator gudang dari salah mengetik catatan pengiriman saat baris pesanan baru masuk secara real-time di urutan teratas.
+Dalam arsitektur frontend **AntreRapi Console** yang melayani banyak tenant cabang (misalnya salon kecantikan di `kemang.antrerapi.test` dan klinik fisioterapi di `senayan.antrerapi.test`), pola komposisi dan control flow dari modul ini menentukan seberapa cepat tim dapat merilis varian halaman tanpa menggandakan kode dasar:
+
+- **Satu shell panel untuk beragam modul operasional:** Kerangka `PanelLayout` yang sama dipakai ulang di halaman Antrean Hari Ini, Jadwal Staf, Daftar Slot Layanan, dan Riwayat Pembayaran. Setiap halaman cukup mengisi slot `actions` dengan kendali yang relevan—misalnya tombol Fokus Cari di meja resepsionis, atau tombol Tambah Layanan dan pemilih kategori di panel admin. Karena `PanelLayout` tidak mengikat dirinya pada bentuk data booking maupun harga layanan, komponen tersebut jarang sekali perlu diubah sehingga risiko regresi lintas halaman sangat rendah.
+- **Kustomisasi tampilan per-baris melalui render props:** Di tenant salon, baris jadwal dapat menampilkan badge status `[Menunggu]` atau `[Hadir]` sederhana seperti di `kode/src/app.tsx`. Sementara di tenant klinik dengan paket layanan berbeda, halaman yang sama dapat mengirim `renderBadge` berbeda yang juga menampilkan tarif terformat (`Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })`) atau penanda prioritas tanpa menambahkan prop `isClinicMode` atau `showPriceBadge` ke dalam `BookingList`.
+- **Ketahanan real-time saat antrean masuk dari banyak perangkat:** Di meja resepsionis dunia nyata, dua orang staf bisa membuka konsol yang sama sementara pelanggan lain melakukan booking mandiri dari aplikasi ponsel. Ketika baris baru masuk di urutan paling atas atau berubah urutan berdasarkan jam slot terdekat, disiplin `key={booking.bookingId}` memastikan catatan lokal yang sedang diketik resepsionis—seperti preferensi kursi atau alergi produk—tidak pernah berpindah ke pelanggan lain di atasnya.
+- **Kesiapan pengujian aksesibilitas dan regresi:** Kombinasi label eksplisit `<label htmlFor>`, `ref` prop langsung React 19 untuk shortcut keyboard fokus cepat, serta pengujian `@testing-library/user-event` memungkinkan tim CI mendeteksi lebih dini apabila tombol fokus putus, pesan kosong gagal menggantikan daftar, atau angka `0` nyasar kembali ke header saat jam operasional cabang sedang sepi.
 
 ## Latihan
 
-Empat latihan di bawah tersedia lengkap dengan implementasi referensi dan unit test **Vitest 5** pada `solusi/latihan-1` hingga `solusi/latihan-4`. Selesaikan secara mandiri terlebih dahulu sebelum memeriksa jawaban.
+Empat latihan mandiri telah disiapkan beserta implementasi referensi dan unit test Vitest 5 pada folder `solusi/latihan-1` hingga `solusi/latihan-4`. Kerjakan masing-masing tantangan secara mandiri terlebih dahulu sebelum membandingkannya dengan berkas solusi.
 
-1. **[Dasar] Memperbaiki Kebocoran Angka `0` di Conditional Rendering (`solusi/latihan-1`)**: perbaiki komponen `QueueBadge` di `src/queue-badge.tsx` agar saat `pendingCount === 0` tidak mencetak karakter `'0'` ke DOM.
-   - *Kriteria selesai:* `tsc --noEmit` dan `vitest run` di `solusi/latihan-1` membuktikan `pendingCount={0}` hanya me-render nama outlet tanpa badge maupun angka `0`.
-2. **[Menengah] Input Aksesibel dengan `ref` Prop Langsung React 19 (`solusi/latihan-2`)**: bangun `FocusableField` di `src/focusable-field.tsx` yang menerima `ref?: Ref<HTMLInputElement>` langsung tanpa `forwardRef`, serta menghubungkan `aria-invalid` dan `aria-describedby` saat `errorMessage` terisi.
-   - *Kriteria selesai:* test `solusi/latihan-2` berhasil memanggil `.focus()` lewat `createRef` dan memverifikasi atribut aksesibilitas pesan error.
-3. **[Menengah] Komposisi `DataCard` Memakai Slot Props (`solusi/latihan-3`)**: rancang `DataCard` pada `src/data-card.tsx` yang memadukan `children`, slot `toolbar?: ReactNode`, dan `emptyFallback: ReactNode` tanpa membocorkan detail anak ke wadah.
-   - *Kriteria selesai:* test `solusi/latihan-3` lolos memverifikasi tombol `toolbar` tampil dan `emptyFallback` menggantikan `children` saat `isEmpty={true}`.
-4. **[Tantangan] Kestabilan State Input Daftar dengan `key` Unik (`solusi/latihan-4`)**: bangun `ReorderableQueue` di `src/reorderable-queue.tsx` yang memakai `key={booking.bookingId}` agar nilai input catatan tetap melekat ke pelanggan yang sama setelah booking VIP baru disisipkan ke indeks `0`.
-   - *Kriteria selesai:* test `@testing-library/user-event` di `solusi/latihan-4` membuktikan teks `'Alergi parfum'` tetap menempel pada input milik Rina setelah item VIP masuk di urutan pertama.
+1. **[Dasar] Memperbaiki Kebocoran Angka `0` di Conditional Rendering (`solusi/latihan-1`)**: bangun atau perbaiki komponen `QueueBadge` di `src/queue-badge.tsx` yang menerima `outletName` dan `pendingCount` agar tidak mencetak karakter `'0'` ke DOM ketika `pendingCount === 0`, sambil tetap menampilkan `<strong data-testid="badge">{pendingCount} menunggu</strong>` saat `pendingCount > 0`.
+   - *Kriteria selesai:* perintah `pnpm run typecheck` dan `pnpm test` di dalam `solusi/latihan-1` lulus 100%, membuktikan `pendingCount={0}` hanya me-render nama outlet (`"Salon Melati"`) tanpa badge maupun teks angka `'0'`, sedangkan `pendingCount={4}` menampilkan `"4 menunggu"`.
+2. **[Menengah] Input Aksesibel dengan `ref` Prop Langsung React 19 (`solusi/latihan-2`)**: implementasikan komponen `FocusableField` di `src/focusable-field.tsx` yang menerima `ref?: Ref<HTMLInputElement>` langsung tanpa pembungkus `forwardRef`, menautkan `<label htmlFor={id}>`, serta mengaktifkan `aria-invalid`, `aria-describedby`, dan elemen `<p role="alert">` secara kondisional ketika `errorMessage` berisi teks non-kosong.
+   - *Kriteria selesai:* `pnpm run typecheck` dan `pnpm test` di dalam `solusi/latihan-2` lulus, membuktikan `createRef<HTMLInputElement>()` dapat memanggil `.focus()` langsung pada elemen input dan atribut `aria-invalid="true"`, `aria-describedby="customer-phone-error"`, serta role `alert` terpasang dengan tepat.
+3. **[Menengah] Komposisi `DataCard` Memakai Slot Props (`solusi/latihan-3`)**: rancang komponen wadah `DataCard` di `src/data-card.tsx` yang memadukan `children`, slot opsional `toolbar?: ReactNode`, dan slot `emptyFallback: ReactNode` dengan kondisi `isEmpty: boolean` tanpa menyelipkan prop konfigurasi tombol maupun detail domain ke dalam wadah.
+   - *Kriteria selesai:* `pnpm run typecheck` dan `pnpm test` di dalam `solusi/latihan-3` lulus, memverifikasi tombol `Tambah Layanan` pada slot `toolbar` tampil di header dan `emptyFallback` sepenuhnya menggantikan `children` ketika `isEmpty={true}`.
+4. **[Tantangan] Kestabilan State Input Daftar dengan `key` Unik (`solusi/latihan-4`)**: bangun komponen `ReorderableQueue` di `src/reorderable-queue.tsx` yang merangkai daftar `QueueBooking` memakai `key={booking.bookingId}` serta input catatan uncontrolled berlabel aksesibel sehingga state teks lokal DOM tetap melekat pada pelanggan asli ketika item VIP baru disisipkan ke indeks `0`.
+   - *Kriteria selesai:* `pnpm run typecheck` dan `pnpm test` (`@testing-library/user-event`) di dalam `solusi/latihan-4` lulus, membuktikan teks `'Alergi parfum'` tetap berada di input milik `Rina` dan input milik `VIP Baru` di indeks `0` dalam kondisi kosong (`''`) setelah `rerender`.
 
 ## Ringkasan
 
-- Gunakan **React 19 `ref` sebagai prop biasa** (`ref?: Ref<HTMLInputElement>`) dan **default parameter JS** untuk menggantikan `forwardRef` dan `defaultProps` warisan.
-- Rancang komponen UI yang fleksibel menggunakan komposisi **`children`**, **named slot props**, dan **render props** alih-alih menimbun puluhan prop boolean.
-- Selalu gunakan perbandingan boolean eksplisit atau ternary (`count > 0 ? ... : null`) di JSX agar angka `0` tidak pernah ikut ter-render ke layar.
-- Ikatkan `key` list rendering ke pengenal bisnis unik (`item.bookingId`), jangan pernah memakai indeks array untuk daftar dinamis maupun nilai acak per render.
+- `props` bersifat read-only dan mengalir satu arah dari induk ke anak; perubahan data dikomunikasikan kembali ke pemilik state melalui callback handler terketik ketat di TypeScript 7.
+- Mulai React 19, **`ref` adalah prop biasa** (`readonly ref?: Ref<HTMLInputElement> | undefined`) dan nilai default ditulis lewat **default parameter JavaScript**, menggantikan `forwardRef`, `defaultProps`, serta `prop-types` warisan.
+- Terapkan **lifting state up** ke common ancestor terdekat dan hitung **derived state** (seperti `filtered` dan `pendingCount`) langsung di fase render tanpa menyalinnya ke `useState` baru.
+- Pilih **controlled input** untuk interaksi yang butuh reaksi instan tiap ketikan (kotak pencarian), dan **uncontrolled input** ketika DOM boleh memegang nilai lokal secara ringan selama `key` baris terjaga stabil.
+- Gunakan komposisi **`children`**, **named slot props** (tanpa butuh data internal anak), dan **render props** (butuh data lokal loop/anak) untuk menghindari prop explosion dan prop drilling.
+- Hindari short-circuit `{count && ...}` pada nilai numerik karena `0` dan `NaN` tetap dicetak React ke DOM; selalu pakai perbandingan boolean eksplisit dan operator ternary (`pendingCount > 0 ? ... : null`).
+- Ikatkan `key` list rendering pada identitas unik dan stabil dari domain bisnis (`item.bookingId`), bukan indeks array untuk daftar dinamis maupun nilai acak per render.
 
 ## Referensi resmi
 
-- [React Docs · Passing Props to a Component & `ref` in React 19](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop)
+- [React Blog · React 19 (`ref` as a prop & `defaultProps` removal)](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop)
+- [React Docs · Passing Props to a Component](https://react.dev/learn/passing-props-to-a-component)
 - [React Docs · Conditional Rendering](https://react.dev/learn/conditional-rendering)
 - [React Docs · Rendering Lists & Keeping Keys Stable](https://react.dev/learn/rendering-lists)
+- [TypeScript Docs · `exactOptionalPropertyTypes`](https://www.typescriptlang.org/tsconfig/#exactOptionalPropertyTypes)
 - [Testing Library · User Event (`@testing-library/user-event`)](https://testing-library.com/docs/user-event/intro/)
 
 ## Checkpoint capstone
 
-Terapkan modul ini ke [capstone AntreRapi Console](../../capstone-saas-booking-console/README.md) (Milestone M1):
+Terapkan konsep dan konvensi dari modul ini ke [capstone AntreRapi Console](../../capstone-saas-booking-console/README.md) (Milestone M1):
 
-- [ ] Seluruh komponen input form & filter memakai `ref` sebagai prop React 19 dengan `<label htmlFor>` aksesibel tanpa `forwardRef`.
-- [ ] Daftar staf, layanan, dan jadwal booking di konsol menggunakan komposisi slot layout serta `key` ID domain unik tanpa kebocoran angka `0` saat filter kosong.
+- [x] Seluruh file referensi `kode/` dan empat latihan `solusi/latihan-1` hingga `solusi/latihan-4` lulus `typecheck`, `build`, `test`, dan `uji.ps1` tanpa memakai `forwardRef` maupun `defaultProps`.
+- [ ] Seluruh komponen input form, pencarian, dan filter di repositori capstone memakai `ref` sebagai prop React 19 dengan `<label htmlFor>` aksesibel serta dukungan `exactOptionalPropertyTypes: true`.
+- [ ] Daftar staf, slot layanan, dan jadwal booking pada konsol cabang menggunakan komposisi slot layout (`children`, `actions`, `emptyState`) serta `key` ID domain unik tanpa kebocoran angka `0` saat hasil saring kosong.
 
 ---
 
