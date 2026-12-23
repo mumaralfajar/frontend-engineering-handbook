@@ -56,7 +56,10 @@ Namun `proxy.ts` **bukan satu-satunya gerbang keamanan**:
 Saat masa berlaku sesi mendekati batas kedaluwarsa, endpoint [`kode/src/app/api/auth/refresh/route.ts`](kode/src/app/api/auth/refresh/route.ts) menukar refresh token yang tersimpan aman di sisi server/BFF lalu menerbitkan ulang session cookie baru dengan `Set-Cookie`. Client Component tidak pernah menyentuh refresh token mentah.
 
 > [!IMPORTANT]
-> **Di production:** Gunakan secret HMAC atau enkripsi AES-256-GCM dari environment runtime server (bukan hardcode di repository), aktifkan `Secure` pada cookie HTTPS, dan ikat alur login OIDC ke parameter `state` + `code_challenge` (`S256`) untuk mencegah serangan CSRF callback dan authorization code interception.
+> **Di production:** Gunakan secret HMAC atau enkripsi AES-256-GCM dari environment runtime server (`SESSION_SECRET` — helper `resolveSessionSecret()` di contoh **gagal tertutup** di luar `development`/`test` bila secret kosong), aktifkan `Secure` pada cookie HTTPS, validasi `Origin` penuh pada endpoint `/api/auth/refresh`, dan ikat alur login OIDC ke parameter `state` + `code_challenge` (`S256`) untuk mencegah serangan CSRF callback dan authorization code interception.
+
+> [!NOTE]
+> **Batas simulasi offline:** Store transaksi OAuth (`startOAuthTransaction`/`consumeOAuthTransaction`), fungsi `exchangeAuthorizationCode`, dan rotasi refresh token (`issueRefreshToken`/`rotateRefreshToken`) di [`kode/src/server/session-cookie.ts`](kode/src/server/session-cookie.ts) adalah **simulasi in-memory** agar dapat diuji tanpa Keycloak/Redis. **Jangan gunakan simulasi ini langsung di production**; ganti dengan pemanggilan server-side ke token endpoint IdP asli dan store terdistribusi.
 
 ---
 

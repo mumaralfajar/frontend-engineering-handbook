@@ -3,7 +3,7 @@ import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const NUSA_SESSION_COOKIE = 'nusamarket_session';
-const DEV_SESSION_SECRET = 'nusamarket-m3-dev-secret-replace-with-env';
+const LOCAL_DEV_FALLBACK_SECRET = 'nusamarket-m3-dev-only-secret-do-not-use-in-prod';
 
 export interface NusaSessionClaims {
   readonly userId: string;
@@ -12,22 +12,39 @@ export interface NusaSessionClaims {
   readonly exp: number;
 }
 
-export function signNusaSession(claims: NusaSessionClaims, secret = DEV_SESSION_SECRET): string {
+export function resolveNusaSessionSecret(explicitSecret?: string): string {
+  if (explicitSecret && explicitSecret.length > 0) {
+    return explicitSecret;
+  }
+  const envSecret = process.env.SESSION_SECRET;
+  if (envSecret && envSecret.length > 0) {
+    return envSecret;
+  }
+  const nodeEnv = process.env.NODE_ENV;
+  if (nodeEnv === 'development' || nodeEnv === 'test') {
+    return LOCAL_DEV_FALLBACK_SECRET;
+  }
+  throw new Error('SESSION_SECRET wajib dikonfigurasi di luar environment development/test.');
+}
+
+export function signNusaSession(claims: NusaSessionClaims, secret?: string): string {
+  const resolved = resolveNusaSessionSecret(secret);
   const payload = Buffer.from(JSON.stringify(claims), 'utf8').toString('base64url');
-  const sig = createHmac('sha256', secret).update(payload).digest('base64url');
+  const sig = createHmac('sha256', resolved).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
 
 export function verifyNusaSession(
   token: string | undefined,
-  secret = DEV_SESSION_SECRET,
+  secret?: string,
   nowMs = Date.now(),
 ): NusaSessionClaims | null {
   if (!token) return null;
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
 
-  const expected = createHmac('sha256', secret).update(payload).digest('base64url');
+  const resolved = resolveNusaSessionSecret(secret);
+  const expected = createHmac('sha256', resolved).update(payload).digest('base64url');
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;

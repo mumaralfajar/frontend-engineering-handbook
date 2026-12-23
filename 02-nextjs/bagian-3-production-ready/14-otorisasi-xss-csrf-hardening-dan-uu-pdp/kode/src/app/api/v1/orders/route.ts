@@ -2,10 +2,13 @@
 import { NextResponse } from 'next/server';
 import {
   canAccessOrder,
+  extractCookieValue,
   isAllowedOrigin,
   maskEmail,
   maskNik,
   type OrderRecord,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
 } from '../../../../lib/security-policy';
 
 const SAMPLE_ORDER: OrderRecord = {
@@ -16,13 +19,24 @@ const SAMPLE_ORDER: OrderRecord = {
   totalIdr: 170000,
 };
 
+const ALLOWED_ORIGINS: readonly string[] = [
+  'https://nusamarket.test',
+  'http://127.0.0.1:3000',
+  'http://localhost:3000',
+];
+
 export async function POST(request: Request): Promise<Response> {
-  if (!isAllowedOrigin(request, ['nusamarket.test', '127.0.0.1:3000', 'localhost:3000'])) {
+  if (!isAllowedOrigin(request, ALLOWED_ORIGINS)) {
     return NextResponse.json({ error: 'CSRF origin ditolak.' }, { status: 403 });
   }
 
-  const actorId = request.headers.get('x-demo-user-id') ?? '';
-  if (!canAccessOrder({ userId: actorId, role: 'CUSTOMER' }, SAMPLE_ORDER)) {
+  const token = extractCookieValue(request.headers.get('cookie'), SESSION_COOKIE_NAME);
+  const claims = verifySessionToken(token);
+  if (!claims) {
+    return NextResponse.json({ error: 'Unauthorized: cookie sesi tidak valid.' }, { status: 401 });
+  }
+
+  if (!canAccessOrder({ userId: claims.userId, role: claims.role }, SAMPLE_ORDER)) {
     return NextResponse.json({ error: 'Akses pesanan ditolak (ABAC).' }, { status: 403 });
   }
 

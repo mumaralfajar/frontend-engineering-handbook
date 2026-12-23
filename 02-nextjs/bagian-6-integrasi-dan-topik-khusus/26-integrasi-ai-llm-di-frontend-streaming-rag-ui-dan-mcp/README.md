@@ -5,6 +5,9 @@
 **Estimasi:** ±5 jam  
 **Prasyarat:** Memahami Route Handler SSE, validasi Zod, dan isolasi modul server.
 
+> [!NOTE]
+> **Simulasi offline deterministik:** Proyek `kode/` modul ini tidak memasang SDK penyedia LLM eksternal. Streaming SSE, pencarian katalog RAG (`searchCatalogTool`), dan output model disimulasikan secara lokal secara deterministik agar pengujian berjalan tanpa API key atau koneksi eksternal.
+
 > **Ringkasan singkat:** Merancang Route Handler AI [streaming](../../../05-lampiran/glosarium.md#streaming-ssr) yang aman (rate limiting, validasi sesi server, perlindungan `LLM_API_KEY`), menghubungkan Server Tools berpola MCP ke backend [RAG](../../../05-lampiran/glosarium.md#rag) NusaMarket, serta Generative UI aman dengan Zod schema whitelist dan sanitasi Markdown anti-[XSS](../../../05-lampiran/glosarium.md#xss).
 
 ---

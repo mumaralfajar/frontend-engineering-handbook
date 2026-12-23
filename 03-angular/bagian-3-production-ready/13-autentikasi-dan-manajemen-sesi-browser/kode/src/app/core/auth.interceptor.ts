@@ -1,14 +1,41 @@
 // File: src/app/core/auth.interceptor.ts
 import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { InjectionToken, inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthSessionService } from './auth-session.service';
 
+export const FINCORE_TRUSTED_API_ORIGINS = new InjectionToken<readonly string[]>(
+  'FINCORE_TRUSTED_API_ORIGINS',
+  {
+    providedIn: 'root',
+    factory: () => ['https://api.fincore.test'],
+  }
+);
+
+export function isTrustedAuthUrl(
+  url: string,
+  allowedOrigins: readonly string[]
+): boolean {
+  if (url.startsWith('/') && !url.startsWith('//')) {
+    return true;
+  }
+  try {
+    const parsed = new URL(url);
+    return allowedOrigins.includes(parsed.origin);
+  } catch {
+    return false;
+  }
+}
+
 export const authRefreshInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthSessionService);
+  const trustedOrigins = inject(FINCORE_TRUSTED_API_ORIGINS);
+  const isRefreshCall = req.url.includes('/api/auth/refresh');
+  const trusted = isTrustedAuthUrl(req.url, trustedOrigins);
   const current = auth.session();
+
   const authedReq =
-    current && !req.url.includes('/api/auth/refresh')
+    current && trusted && !isRefreshCall
       ? req.clone({
           setHeaders: { Authorization: `Bearer ${current.accessToken}` },
         })
@@ -19,7 +46,8 @@ export const authRefreshInterceptor: HttpInterceptorFn = (req, next) => {
       if (
         err instanceof HttpErrorResponse &&
         err.status === 401 &&
-        !req.url.includes('/api/auth/refresh')
+        trusted &&
+        !isRefreshCall
       ) {
         return auth.refreshSingleFlight().pipe(
           switchMap((newToken) =>

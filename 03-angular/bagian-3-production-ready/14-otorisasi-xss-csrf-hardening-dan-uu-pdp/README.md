@@ -51,7 +51,7 @@ Di codebase Angular lama, developer sering mengakali kebutuhan rich-text catatan
 
 1. **RbacAbacService** (`kode/src/app/core/rbac-abac.service.ts`): Mengevaluasi `canApproveTransfer(actor, tx)` sesuai `BR-01` dan menyediakan `checkerPortalCanMatch`.
 2. **HasPermissionDirective** (`kode/src/app/shared/has-permission.directive.ts`): Attribute directive berbasis Signal yang menandai/menonaktifkan kontrol UI jika peran tidak terpenuhi.
-3. **PiiAuditService** (`kode/src/app/core/pii-audit.service.ts`): Me-mask NIK default (`BR-04`), memvalidasi alasan pengungkapan PII, serta membersihkan karakter kontrol berbahaya dari catatan audit.
+3. **PiiAuditService** (`kode/src/app/core/pii-audit.service.ts`): **Mock UI in-memory** untuk demo masking NIK default (`BR-04`), validasi alasan pengungkapan PII, pembersihan karakter kontrol (`\u0000-\u001F`, `\u007F`), serta pencatatan timestamp `recordedAtIso`. Di production, otorisasi pengungkapan dan persistensi audit trail wajib ditegakkan di backend (server-side).
 4. **AppConfig Hardened** (`kode/src/app/app.config.ts`): Mengaktifkan `CSP_NONCE` dan `provideHttpClient(withFetch(), withXsrfConfiguration(...))`.
 
 ---

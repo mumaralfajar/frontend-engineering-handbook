@@ -80,6 +80,18 @@ describe('Modul 21 · Micro-Frontends (MF 2.0), Web Components & Strangler Fig',
     el.remove();
   });
 
+  it('menetralkan payload XSS pada atribut booking-id menggunakan DOM API aman (textContent)', () => {
+    registerAntreRapiCheckinElement();
+    const xssPayload = '<img src=x onerror="window.__xss=true">AR-999';
+    const el = document.createElement('antrerapi-checkin-widget');
+    el.setAttribute('booking-id', xssPayload);
+    document.body.appendChild(el);
+
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('button')?.textContent).toBe(`Check-in Bridge ${xssPayload}`);
+    el.remove();
+  });
+
   it('mengarahkan rute migrasi Strangler Fig ke modern-react hanya untuk prefix & tenant canary', () => {
     const config = {
       modernPrefixes: ['/v2/bookings', '/v2/scheduler'],

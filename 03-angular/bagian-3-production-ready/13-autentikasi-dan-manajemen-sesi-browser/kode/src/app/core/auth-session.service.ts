@@ -1,12 +1,13 @@
 // File: src/app/core/auth-session.service.ts
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import {
   type Observable,
   catchError,
   finalize,
   map,
   shareReplay,
+  switchMap,
   tap,
   throwError,
 } from 'rxjs';
@@ -22,47 +23,85 @@ export interface AuthSession {
 @Injectable({ providedIn: 'root' })
 export class AuthSessionService {
   private readonly http = inject(HttpClient);
-  private readonly sessionSignal = signal<AuthSession | null>({
-    userId: 'USR-01',
-    role: 'MAKER',
-    accessToken: 'initial-token',
-  });
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly sessionSignal = signal<AuthSession | null>(null);
+  private readonly authChannel =
+    typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('fincore-auth') : null;
   private inFlightRefresh$: Observable<string> | null = null;
+  private sessionEpoch = 0;
 
   readonly session = this.sessionSignal.asReadonly();
   readonly isAuthenticated = computed(() => this.sessionSignal() !== null);
 
+  constructor() {
+    if (this.authChannel) {
+      const onMessage = (event: MessageEvent<{ readonly type?: string }>) => {
+        if (event.data?.type === 'LOGOUT') {
+          this.clearSessionLocal();
+        }
+      };
+      this.authChannel.addEventListener('message', onMessage);
+      this.destroyRef.onDestroy(() => {
+        this.authChannel?.removeEventListener('message', onMessage);
+        this.authChannel?.close();
+      });
+    }
+  }
+
   setSession(session: AuthSession | null): void {
+    if (session === null) {
+      this.clearSessionLocal();
+      return;
+    }
+    this.sessionEpoch += 1;
+    this.inFlightRefresh$ = null;
     this.sessionSignal.set(session);
   }
 
-  clearSession(): void {
+  private clearSessionLocal(): void {
+    this.sessionEpoch += 1;
+    this.inFlightRefresh$ = null;
     this.sessionSignal.set(null);
-    if (typeof BroadcastChannel !== 'undefined') {
-      const ch = new BroadcastChannel('fincore-auth');
-      ch.postMessage({ type: 'LOGOUT' });
-      ch.close();
-    }
+  }
+
+  clearSession(): void {
+    this.clearSessionLocal();
+    this.authChannel?.postMessage({ type: 'LOGOUT' });
   }
 
   refreshSingleFlight(): Observable<string> {
     if (!this.inFlightRefresh$) {
+      const startEpoch = this.sessionEpoch;
       this.inFlightRefresh$ = this.http
         .post<{ readonly accessToken: string }>('/api/auth/refresh', {})
         .pipe(
           map((res) => res.accessToken),
+          switchMap((newToken) => {
+            if (this.sessionEpoch !== startEpoch) {
+              return throwError(
+                () => new Error('Sesi telah diakhiri sebelum refresh selesai.')
+              );
+            }
+            return [newToken];
+          }),
           tap((newToken) => {
-            const current = this.sessionSignal();
-            if (current) {
-              this.sessionSignal.set({ ...current, accessToken: newToken });
+            if (this.sessionEpoch === startEpoch) {
+              const current = this.sessionSignal();
+              if (current) {
+                this.sessionSignal.set({ ...current, accessToken: newToken });
+              }
             }
           }),
           catchError((err: unknown) => {
-            this.clearSession();
+            if (this.sessionEpoch === startEpoch) {
+              this.clearSession();
+            }
             return throwError(() => err);
           }),
           finalize(() => {
-            this.inFlightRefresh$ = null;
+            if (this.sessionEpoch === startEpoch) {
+              this.inFlightRefresh$ = null;
+            }
           }),
           shareReplay(1)
         );

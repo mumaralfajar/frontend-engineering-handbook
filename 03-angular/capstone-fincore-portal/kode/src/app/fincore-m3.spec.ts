@@ -45,8 +45,16 @@ describe('Capstone FinCore Portal · Milestone M3', () => {
   it('menjalankan single-flight refresh pada 401 paralel, propagasi traceparent, dan redaksi NIK BR-04 di ErrorHandler', async () => {
     const http = TestBed.inject(HttpClient);
     const httpTesting = TestBed.inject(HttpTestingController);
+    const auth = TestBed.inject(AuthSessionService);
     const errorHandler = TestBed.inject(ErrorHandler);
     const observability = TestBed.inject(FinCoreObservabilityService);
+
+    expect(auth.session()).toBeNull();
+    auth.setSession({
+      userId: 'MKR-01',
+      role: 'MAKER',
+      accessToken: 'm3-expired-token',
+    });
 
     expect(TestBed.inject(CSP_NONCE)).toBe('fincore-m3-csp-nonce');
 
@@ -84,6 +92,32 @@ describe('Capstone FinCore Portal · Milestone M3', () => {
     expect(observability.logs()).toHaveLength(1);
     expect(observability.logs()[0]!.message).toContain('3171********0001');
     expect(observability.logs()[0]!.message).not.toContain('3171000000000001');
+  });
+
+  it('tidak mengirim bearer token ke origin asing dan membatalkan refresh yang tertunda saat logout', async () => {
+    const http = TestBed.inject(HttpClient);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const auth = TestBed.inject(AuthSessionService);
+
+    auth.setSession({
+      userId: 'MKR-01',
+      role: 'MAKER',
+      accessToken: 'secret-m3-token',
+    });
+
+    const externalPromise = firstValueFrom(http.get('https://evil.example/leak'));
+    const externalReq = httpTesting.expectOne('https://evil.example/leak');
+    expect(externalReq.request.headers.get('Authorization')).toBeNull();
+    externalReq.flush({ ok: true });
+    await externalPromise;
+
+    const refreshPromise = firstValueFrom(auth.refreshSingleFlight());
+    const refreshReq = httpTesting.expectOne('/api/auth/refresh');
+    auth.clearSession();
+    refreshReq.flush({ accessToken: 'late-token' });
+    await expect(refreshPromise).rejects.toThrow(/diakhiri/);
+    expect(auth.session()).toBeNull();
+    httpTesting.verify();
   });
 
   it('memisahkan portal maker vs checker dengan CanMatchFn BR-01', async () => {

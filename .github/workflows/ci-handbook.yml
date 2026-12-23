@@ -6,6 +6,17 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run_solusi:
+        description: 'Jalankan verifikasi batched seluruh solusi/ (hemat kuota: default false)'
+        required: false
+        type: boolean
+        default: false
+      run_postgres:
+        description: 'Jalankan integration test PostgreSQL Next.js M28 (default false)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -266,3 +277,93 @@ jobs:
           pnpm run build
           pnpm run typecheck
           pnpm test
+
+  verify-solusi-batched:
+    name: Verify solusi/ Batched (${{ matrix.track }})
+    if: github.event_name == 'workflow_dispatch' && inputs.run_solusi
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [00-fondasi, 01-react, 02-nextjs, 03-angular]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: '10.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Verify all solusi/ projects in track
+        run: |
+          set -euo pipefail
+          mapfile -t pkgs < <(find "${{ matrix.track }}" -path '*/solusi/*' -name package.json -not -path '*/node_modules/*' | sort)
+          echo "=== Track ${{ matrix.track }}: ${#pkgs[@]} solusi projects ==="
+          for pkg in "${pkgs[@]}"; do
+            dir="$(dirname "$pkg")"
+            echo "=== Testing $dir ==="
+            pushd "$dir" >/dev/null
+            if [ -f pnpm-lock.yaml ]; then
+              pnpm install --frozen-lockfile
+            else
+              pnpm install
+            fi
+            if node -e "const p=require('./package.json'); process.exit(p.scripts?.typecheck ? 0 : 1)"; then
+              pnpm run typecheck
+            fi
+            if node -e "const p=require('./package.json'); process.exit(p.scripts?.build ? 0 : 1)"; then
+              pnpm run build
+            fi
+            if node -e "const p=require('./package.json'); process.exit(p.scripts?.test ? 0 : 1)"; then
+              pnpm test
+            fi
+            popd >/dev/null
+          done
+
+  verify-nextjs-m28-postgres:
+    name: Verify Next.js M28 PostgreSQL Integration
+    if: github.event_name == 'workflow_dispatch' && inputs.run_postgres
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: nusa
+          POSTGRES_PASSWORD: nusa_test_password
+          POSTGRES_DB: nusamarket_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: '10.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+          cache-dependency-path: '02-nextjs/bagian-6-integrasi-dan-topik-khusus/28-nextjs-sebagai-bff-penuh-postgresql-dan-orm/kode/pnpm-lock.yaml'
+
+      - name: Run Next.js M28 PgCheckoutRepo integration test
+        working-directory: 02-nextjs/bagian-6-integrasi-dan-topik-khusus/28-nextjs-sebagai-bff-penuh-postgresql-dan-orm/kode
+        env:
+          DATABASE_URL: postgres://nusa:nusa_test_password@localhost:5432/nusamarket_test
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run test:pg

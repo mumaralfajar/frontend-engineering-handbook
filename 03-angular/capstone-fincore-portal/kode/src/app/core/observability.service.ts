@@ -1,8 +1,31 @@
 // File: src/app/core/observability.service.ts
 import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
-import { type ErrorHandler, Injectable, inject, signal } from '@angular/core';
+import { type ErrorHandler, InjectionToken, Injectable, inject, signal } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthSessionService } from './auth-session.service';
+
+export const FINCORE_TRUSTED_API_ORIGINS = new InjectionToken<readonly string[]>(
+  'FINCORE_TRUSTED_API_ORIGINS',
+  {
+    providedIn: 'root',
+    factory: () => ['https://api.fincore.test'],
+  }
+);
+
+export function isTrustedFinCoreUrl(
+  url: string,
+  allowedOrigins: readonly string[]
+): boolean {
+  if (url.startsWith('/') && !url.startsWith('//')) {
+    return true;
+  }
+  try {
+    const parsed = new URL(url);
+    return allowedOrigins.includes(parsed.origin);
+  } catch {
+    return false;
+  }
+}
 
 export interface FinCoreTelemetryEntry {
   readonly traceparent: string;
@@ -54,12 +77,15 @@ export class FinCoreGlobalErrorHandler implements ErrorHandler {
 
 export const traceAndAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthSessionService);
+  const trustedOrigins = inject(FINCORE_TRUSTED_API_ORIGINS);
+  const trusted = isTrustedFinCoreUrl(req.url, trustedOrigins);
+  const isRefreshCall = req.url.includes('/api/auth/refresh');
   const current = auth.session();
   const headers: Record<string, string> = {
     traceparent: createW3cTraceparent(),
     'X-Correlation-Id': `fc-${randomHex(6)}`,
   };
-  if (current && !req.url.includes('/api/auth/refresh')) {
+  if (current && trusted && !isRefreshCall) {
     headers['Authorization'] = `Bearer ${current.accessToken}`;
   }
 
@@ -68,7 +94,8 @@ export const traceAndAuthInterceptor: HttpInterceptorFn = (req, next) => {
       if (
         err instanceof HttpErrorResponse &&
         err.status === 401 &&
-        !req.url.includes('/api/auth/refresh')
+        trusted &&
+        !isRefreshCall
       ) {
         return auth.refreshSingleFlight().pipe(
           switchMap((newToken) =>

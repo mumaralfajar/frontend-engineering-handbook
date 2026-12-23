@@ -12,6 +12,7 @@ import { proxy } from '../src/proxy';
 import {
   maskCustomerEmail,
   requireAuthenticatedSession,
+  resolveNusaSessionSecret,
   signNusaSession,
 } from '../src/server/session-dal';
 
@@ -44,6 +45,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   server.resetHandlers();
+  vi.unstubAllEnvs();
   cleanup();
 });
 afterAll(() => server.close());
@@ -56,12 +58,20 @@ describe('Capstone NusaMarket Milestone M3 — Proxy CSP Nonce, DAL Auth, MSW 3 
 
     const okRes = proxy(new NextRequest('https://nusamarket.test/products'));
     const nonce = okRes.headers.get('x-nonce');
+    const csp = okRes.headers.get('Content-Security-Policy') ?? '';
     expect(nonce).toBeTruthy();
-    expect(okRes.headers.get('Content-Security-Policy')).toContain(`'nonce-${nonce}'`);
+    expect(csp).toContain(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`);
+    expect(csp).toContain(`style-src 'self' 'nonce-${nonce}'`);
+    expect(csp).not.toContain("'unsafe-inline'");
   });
 
-  it('memverifikasi ulang sesi di DAL dan menerapkan masking email UU PDP', async () => {
+  it('memverifikasi ulang sesi di DAL, gagal tertutup tanpa SESSION_SECRET di production, dan masking email UU PDP', async () => {
     await expect(requireAuthenticatedSession('forged.token')).rejects.toThrow(/UNAUTHORIZED/);
+
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('SESSION_SECRET', '');
+    expect(() => resolveNusaSessionSecret()).toThrow(/SESSION_SECRET/);
+    vi.unstubAllEnvs();
 
     const validToken = signNusaSession({
       userId: 'cust-nusa-01',

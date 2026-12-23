@@ -23,26 +23,50 @@ export function getLastCapstoneTraceparent(): string | null {
   return lastTraceparent;
 }
 
+const ALLOWED_CAPSTONE_CORS_ORIGINS = new Set([
+  'https://app.antrerapi.test',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
+
+export function resolveCapstoneCorsHeaders(
+  origin: string | null,
+  allowHeaders: string,
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': allowHeaders,
+    Vary: 'Origin',
+  };
+  if (origin && ALLOWED_CAPSTONE_CORS_ORIGINS.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    headers['Access-Control-Allow-Credentials'] = 'true';
+  }
+  return headers;
+}
+
+function buildCapstoneCorsHeaders(request: Request, allowHeaders: string): Record<string, string> {
+  const origin =
+    request.headers.get('Origin') ??
+    (typeof globalThis.location?.origin === 'string' ? globalThis.location.origin : null);
+  return resolveCapstoneCorsHeaders(origin, allowHeaders);
+}
+
 export const capstoneHandlers = [
-  http.options('https://api.antrerapi.test/*', () =>
+  http.options('https://api.antrerapi.test/*', ({ request }) =>
     new HttpResponse(null, {
       status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-Tenant-Slug, Idempotency-Key, traceparent, Authorization',
-      },
+      headers: buildCapstoneCorsHeaders(
+        request,
+        'Content-Type, X-Tenant-Slug, Idempotency-Key, traceparent, Authorization',
+      ),
     }),
   ),
 
-  http.options('https://auth.antrerapi.test/*', () =>
+  http.options('https://auth.antrerapi.test/*', ({ request }) =>
     new HttpResponse(null, {
       status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      },
+      headers: buildCapstoneCorsHeaders(request, 'Content-Type, Authorization'),
     }),
   ),
 

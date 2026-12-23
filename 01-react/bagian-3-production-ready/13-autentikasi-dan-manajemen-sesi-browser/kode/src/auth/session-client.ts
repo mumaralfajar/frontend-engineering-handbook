@@ -4,6 +4,32 @@ import type { QueryClient } from '@tanstack/react-query';
 export const AUTH_BASE_URL = 'https://auth.antrerapi.test/v1';
 export const API_BASE_URL = 'https://api.antrerapi.test/v1';
 
+export const DEFAULT_ALLOWED_AUTH_ORIGINS: readonly string[] = [
+  'https://auth.antrerapi.test',
+  'https://api.antrerapi.test',
+];
+
+export function assertTrustedAuthUrl(
+  url: string,
+  allowedOrigins: readonly string[] = DEFAULT_ALLOWED_AUTH_ORIGINS,
+): void {
+  if (url.startsWith('/') && !url.startsWith('//')) {
+    return;
+  }
+  if (url.startsWith('//')) {
+    throw new Error(`Origin tidak dipercaya untuk pengiriman kredensial: ${url}`);
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`URL autentikasi tidak valid: ${url}`);
+  }
+  if (!allowedOrigins.includes(parsed.origin)) {
+    throw new Error(`Origin tidak dipercaya untuk pengiriman kredensial: ${parsed.origin}`);
+  }
+}
+
 export interface InMemoryTokenStore {
   getAccessToken: () => string | null;
   setAccessToken: (token: string | null) => void;
@@ -28,10 +54,12 @@ export function createAuthFetchClient({
   tokenStore,
   refreshSession,
   onSessionExpired,
+  allowedOrigins = DEFAULT_ALLOWED_AUTH_ORIGINS,
 }: {
   tokenStore: InMemoryTokenStore;
   refreshSession: () => Promise<string>;
   onSessionExpired?: () => void;
+  allowedOrigins?: readonly string[];
 }) {
   let inFlightRefresh: Promise<string> | null = null;
   let sessionEpoch = 0;
@@ -70,6 +98,7 @@ export function createAuthFetchClient({
   }
 
   async function authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
+    assertTrustedAuthUrl(url, allowedOrigins);
     const sendWithToken = (token: string | null) => {
       const headers = new Headers(init.headers);
       if (token) {

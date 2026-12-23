@@ -3,6 +3,32 @@ import type { QueryClient } from '@tanstack/react-query';
 
 export const CAPSTONE_AUTH_BASE = 'https://auth.antrerapi.test/v1';
 
+export const DEFAULT_CAPSTONE_ALLOWED_ORIGINS: readonly string[] = [
+  'https://auth.antrerapi.test',
+  'https://api.antrerapi.test',
+];
+
+export function assertTrustedCapstoneAuthUrl(
+  url: string,
+  allowedOrigins: readonly string[] = DEFAULT_CAPSTONE_ALLOWED_ORIGINS,
+): void {
+  if (url.startsWith('/') && !url.startsWith('//')) {
+    return;
+  }
+  if (url.startsWith('//')) {
+    throw new Error(`Origin tidak dipercaya untuk pengiriman kredensial: ${url}`);
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`URL autentikasi capstone tidak valid: ${url}`);
+  }
+  if (!allowedOrigins.includes(parsed.origin)) {
+    throw new Error(`Origin tidak dipercaya untuk pengiriman kredensial: ${parsed.origin}`);
+  }
+}
+
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) {
@@ -46,10 +72,12 @@ export function createCapstoneAuthClient({
   tokenStore,
   refreshSession,
   onSessionExpired,
+  allowedOrigins = DEFAULT_CAPSTONE_ALLOWED_ORIGINS,
 }: {
   tokenStore: CapstoneTokenStore;
   refreshSession: () => Promise<string>;
   onSessionExpired?: () => void;
+  allowedOrigins?: readonly string[];
 }) {
   let inFlightRefresh: Promise<string> | null = null;
   let sessionEpoch = 0;
@@ -88,6 +116,7 @@ export function createCapstoneAuthClient({
   }
 
   async function authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
+    assertTrustedCapstoneAuthUrl(url, allowedOrigins);
     const sendWithToken = (token: string | null) => {
       const headers = new Headers(init.headers);
       if (token) {

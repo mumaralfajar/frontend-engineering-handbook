@@ -23,6 +23,7 @@ import {
   getCapstoneAuthRefreshCount,
   getLastCapstoneTraceparent,
   resetCapstoneMockDb,
+  resolveCapstoneCorsHeaders,
 } from '../src/mocks/capstone-handlers.ts';
 import { isValidCapstoneTraceparent } from '../src/observability/capstone-otel.ts';
 import { createConsoleRoutes } from '../src/router.tsx';
@@ -75,6 +76,23 @@ describe('Capstone AntreRapi Milestone M3 · Auth, RBAC/XSS/UU PDP, RFC 9457, OT
     });
     expect(tokenStore.getAccessToken()).toBeNull();
     expect(qc.getQueryData(['tenant', 'salon-melati.antrerapi.test', 'bookings'])).toBeUndefined();
+
+    await expect(
+      authClient.authorizedFetch('https://evil.example/steal-token'),
+    ).rejects.toThrow(/Origin tidak dipercaya/);
+
+    const corsAllowed = resolveCapstoneCorsHeaders(
+      'https://app.antrerapi.test',
+      'Content-Type, Authorization',
+    );
+    expect(corsAllowed['Access-Control-Allow-Origin']).toBe('https://app.antrerapi.test');
+    expect(corsAllowed['Access-Control-Allow-Credentials']).toBe('true');
+
+    const corsDenied = resolveCapstoneCorsHeaders(
+      'https://evil.example',
+      'Content-Type, Authorization',
+    );
+    expect(corsDenied['Access-Control-Allow-Origin']).toBeUndefined();
   });
 
   it('menegakkan RBAC/ABAC lintas tenant, sanitasi DOMPurify, masking NIK UU PDP, dan RFC 9457 409/422 + traceparent', async () => {

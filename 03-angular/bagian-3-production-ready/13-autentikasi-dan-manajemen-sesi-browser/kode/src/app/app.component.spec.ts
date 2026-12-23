@@ -28,10 +28,21 @@ describe('Modul 13 · Single-Flight Token Refresh & Auth Session', () => {
     }).compileComponents();
   });
 
+  it('dimulai dalam keadaan logout (unauthenticated)', () => {
+    const auth = TestBed.inject(AuthSessionService);
+    expect(auth.session()).toBeNull();
+    expect(auth.isAuthenticated()).toBe(false);
+  });
+
   it('menggabungkan 2 request paralel yang menerima 401 menjadi tepat 1 request refresh single-flight', async () => {
     const http = TestBed.inject(HttpClient);
     const httpTesting = TestBed.inject(HttpTestingController);
     const auth = TestBed.inject(AuthSessionService);
+    auth.setSession({
+      userId: 'USR-01',
+      role: 'MAKER',
+      accessToken: 'expired-token',
+    });
 
     const p1 = firstValueFrom(http.get<{ readonly ok: boolean }>('/api/cif'));
     const p2 = firstValueFrom(
@@ -63,5 +74,64 @@ describe('Modul 13 · Single-Flight Token Refresh & Auth Session', () => {
     expect(await p2).toEqual({ ok: true });
     expect(auth.session()?.accessToken).toBe('fresh-token-99');
     httpTesting.verify();
+  });
+
+  it('tidak mengirim bearer token ke origin eksternal yang tidak dipercaya', async () => {
+    const http = TestBed.inject(HttpClient);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const auth = TestBed.inject(AuthSessionService);
+    auth.setSession({
+      userId: 'USR-01',
+      role: 'MAKER',
+      accessToken: 'secret-token',
+    });
+
+    const reqPromise = firstValueFrom(http.get('https://evil.example/collect'));
+    const req = httpTesting.expectOne('https://evil.example/collect');
+    expect(req.request.headers.get('Authorization')).toBeNull();
+    req.flush({ ok: true });
+    await reqPromise;
+    httpTesting.verify();
+  });
+
+  it('membatalkan refresh yang masih berjalan saat logout sehingga sesi tidak hidup kembali', async () => {
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const auth = TestBed.inject(AuthSessionService);
+    auth.setSession({
+      userId: 'USR-01',
+      role: 'MAKER',
+      accessToken: 'expired-token',
+    });
+
+    const refreshPromise = firstValueFrom(auth.refreshSingleFlight());
+    const refreshReq = httpTesting.expectOne('/api/auth/refresh');
+
+    auth.clearSession();
+    refreshReq.flush({ accessToken: 'late-token' });
+
+    await expect(refreshPromise).rejects.toThrow(/diakhiri/);
+    expect(auth.session()).toBeNull();
+    expect(auth.isAuthenticated()).toBe(false);
+    httpTesting.verify();
+  });
+
+  it('menerima pesan LOGOUT dari tab lain melalui BroadcastChannel', async () => {
+    const auth = TestBed.inject(AuthSessionService);
+    auth.setSession({
+      userId: 'USR-01',
+      role: 'MAKER',
+      accessToken: 'active-token',
+    });
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      const peer = new BroadcastChannel('fincore-auth');
+      peer.postMessage({ type: 'LOGOUT' });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      peer.close();
+      expect(auth.isAuthenticated()).toBe(false);
+    } else {
+      auth.clearSession();
+      expect(auth.isAuthenticated()).toBe(false);
+    }
   });
 });

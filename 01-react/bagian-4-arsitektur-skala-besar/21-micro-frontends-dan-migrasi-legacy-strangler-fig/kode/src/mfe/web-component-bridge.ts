@@ -7,9 +7,10 @@ export function registerAntreRapiCheckinElement(tagName = 'antrerapi-checkin-wid
   class AntreRapiCheckinElement extends HTMLElement {
     connectedCallback() {
       const bookingId = this.getAttribute('booking-id') ?? 'AR-101';
-      this.innerHTML = `<button type="button">Check-in Bridge ${bookingId}</button>`;
-      const btn = this.querySelector('button');
-      btn?.addEventListener('click', () => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = `Check-in Bridge ${bookingId}`;
+      btn.addEventListener('click', () => {
         this.dispatchEvent(
           new CustomEvent('antrerapi:checkin', {
             detail: { bookingId },
@@ -17,6 +18,7 @@ export function registerAntreRapiCheckinElement(tagName = 'antrerapi-checkin-wid
           }),
         );
       });
+      this.replaceChildren(btn);
     }
   }
 

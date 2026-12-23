@@ -21,6 +21,7 @@ import {
   authHandlers,
   getRefreshCallCount,
   resetAuthMockState,
+  resolveCorsHeaders,
 } from '../src/mocks/auth-handlers.ts';
 
 const server = setupServer(...authHandlers);
@@ -159,5 +160,31 @@ describe('Modul 13 · Autentikasi OIDC PKCE & Single-Flight Refresh', () => {
     const second = await staleClient.authorizedFetch(`${API_BASE_URL}/bookings/AR-102`);
     expect(second.status).toBe(200);
     expect(getRefreshCallCount()).toBe(1);
+  });
+
+  it('menolak pengiriman bearer token atau cookie ke origin asing yang tidak ada di allowlist', async () => {
+    const tokenStore = createInMemoryTokenStore('secret-token');
+    const client = createAuthFetchClient({
+      tokenStore,
+      refreshSession: refreshViaBffCookie,
+    });
+
+    await expect(client.authorizedFetch('https://evil.example/steal')).rejects.toThrow(
+      /Origin tidak dipercaya/,
+    );
+    await expect(client.authorizedFetch('//evil.example/steal')).rejects.toThrow(
+      /Origin tidak dipercaya/,
+    );
+  });
+
+  it('mengembalikan header CORS origin eksplisit dengan credentials dan menolak wildcard', () => {
+    const allowedHeaders = resolveCorsHeaders('https://app.antrerapi.test');
+    expect(allowedHeaders['Access-Control-Allow-Origin']).toBe('https://app.antrerapi.test');
+    expect(allowedHeaders['Access-Control-Allow-Credentials']).toBe('true');
+    expect(allowedHeaders['Vary']).toBe('Origin');
+
+    const deniedHeaders = resolveCorsHeaders('https://evil.example');
+    expect(deniedHeaders['Access-Control-Allow-Origin']).toBeUndefined();
+    expect(deniedHeaders['Access-Control-Allow-Credentials']).toBeUndefined();
   });
 });

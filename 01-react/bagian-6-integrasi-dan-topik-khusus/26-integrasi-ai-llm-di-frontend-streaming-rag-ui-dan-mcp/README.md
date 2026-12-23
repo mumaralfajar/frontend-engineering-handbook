@@ -4,6 +4,9 @@
 **Estimasi:** ±5 jam  
 **Prasyarat:** Menguasai `AbortController` (Modul 07), validasi Zod 4 (Modul 06), dan sanitasi XSS DOMPurify (Modul 14).
 
+> [!NOTE]
+> **Simulasi offline deterministik:** Proyek `kode/` modul ini tidak memasang SDK penyedia LLM eksternal (seperti Vercel AI SDK, OpenAI, atau Anthropic SDK). Aliran NDJSON token, sitasi RAG, dan proposal tool call disimulasikan secara lokal agar pengujian berjalan deterministik tanpa API key.
+
 ---
 
 ## Tujuan Pembelajaran

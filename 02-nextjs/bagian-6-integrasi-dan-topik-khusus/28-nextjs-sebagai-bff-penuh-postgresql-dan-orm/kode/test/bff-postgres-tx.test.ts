@@ -33,11 +33,35 @@ describe('Modul 28 — BFF PostgreSQL, Singleton Pool & Transaksi Idempoten', ()
 
     await expect(
       repo.executeCheckout({
+        idempotencyKey: 'idem-001',
+        productId: 'nm-01',
+        quantity: 1,
+      })
+    ).rejects.toThrow(/409 Conflict/);
+
+    await expect(
+      repo.executeCheckout({
         idempotencyKey: 'idem-002',
         productId: 'nm-01',
         quantity: 99,
       })
     ).rejects.toThrow(/Stok tidak mencukupi/);
+  });
+
+  it('endpoint POST /api/checkout mengembalikan 409 jika idempotency-key dipakai ulang dengan payload berbeda', async () => {
+    const firstReq = new NextRequest('https://nusamarket.test/api/checkout', {
+      method: 'POST',
+      headers: { 'idempotency-key': 'conflict-check-01' },
+      body: JSON.stringify({ productId: 'nm-01', quantity: 1 }),
+    });
+    expect((await checkoutPost(firstReq)).status).toBe(200);
+
+    const mismatchReq = new NextRequest('https://nusamarket.test/api/checkout', {
+      method: 'POST',
+      headers: { 'idempotency-key': 'conflict-check-01' },
+      body: JSON.stringify({ productId: 'nm-01', quantity: 2 }),
+    });
+    expect((await checkoutPost(mismatchReq)).status).toBe(409);
   });
 
   it('endpoint POST /api/checkout memvalidasi Idempotency-Key dan mengembalikan QRIS payload', async () => {

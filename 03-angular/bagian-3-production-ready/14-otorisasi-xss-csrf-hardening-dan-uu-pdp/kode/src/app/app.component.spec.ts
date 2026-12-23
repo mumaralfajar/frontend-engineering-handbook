@@ -52,9 +52,12 @@ describe('Modul 14 · RBAC/ABAC BR-01, XSS Auto-Escape & UU PDP BR-04', () => {
         'CIF-1',
         '3171000000000001',
         'CHK-01',
-        'Verifikasi KYC cabang'
+        'Verifikasi\r\nKYC\u0000cabang'
       )
     ).toBe('3171000000000001');
     expect(pii.auditLog()).toHaveLength(1);
+    const entry = pii.auditLog()[0]!;
+    expect(entry.reason).toBe('Verifikasi  KYC cabang');
+    expect(entry.recordedAtIso).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 });

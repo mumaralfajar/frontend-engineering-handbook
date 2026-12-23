@@ -19,7 +19,7 @@ Setelah menyelesaikan modul ini, Anda mampu:
 
 ## 1. CSP Cryptographic Nonce Dinamis di `proxy.ts`
 
-Header CSP statis dengan `script-src 'unsafe-inline'` tidak mampu menahan injeksi skrip XSS. Di Next.js 16, kita membangkitkan nonce acak per-request di [`kode/src/proxy.ts`](kode/src/proxy.ts) dan meneruskannya ke header `Content-Security-Policy` (`script-src 'self' 'nonce-<nilai>' 'strict-dynamic'`) serta `x-nonce`.
+Header CSP statis dengan `script-src 'unsafe-inline'` tidak mampu menahan injeksi skrip XSS. Di Next.js 16, kita membangkitkan nonce acak per-request di [`kode/src/proxy.ts`](kode/src/proxy.ts) dan meneruskannya ke header `Content-Security-Policy` (`script-src 'self' 'nonce-<nilai>' 'strict-dynamic'`, `style-src 'self' 'nonce-<nilai>'` tanpa `'unsafe-inline'`) serta `x-nonce`.
 
 ```mermaid
 flowchart TD
@@ -38,7 +38,7 @@ Header keamanan statis seperti `X-Content-Type-Options: nosniff`, `Referrer-Poli
 
 Server Actions Next.js secara bawaan membandingkan header `Origin` terhadap `Host` (atau `x-forwarded-host`). Namun untuk Route Handlers (`route.ts`) yang menerima request `POST`/`PATCH`/`DELETE` memakai `HttpOnly` cookie, Anda tetap wajib memvalidasi `Origin` secara eksplisit.
 
-Fungsi `isAllowedOrigin(request, allowedHosts)` di [`kode/src/lib/security-policy.ts`](kode/src/lib/security-policy.ts) menolak request lintas-origin dengan HTTP `403` sebelum logika bisnis dijalankan.
+Fungsi `isAllowedOrigin(request, allowedOrigins)` di [`kode/src/lib/security-policy.ts`](kode/src/lib/security-policy.ts) membandingkan origin lengkap (`skema + host + port` lewat `parsed.origin`) dan menolak request lintas-origin maupun beda skema (mis. `http://` saat allowlist mengharuskan `https://`) dengan HTTP `403` sebelum logika bisnis dijalankan. Handler `POST /api/v1/orders` juga memverifikasi cookie sesi bertanda tangan HMAC (`nusamarket_session`, gagal tertutup di luar `development`/`test`) alih-alih mempercayai header identitas buatan client.
 
 > [!WARNING]
 > **Jebakan:** Mengizinkan wildcard `Access-Control-Allow-Origin: *` atau menonaktifkan cek `Origin` pada Route Handler yang mengandalkan cookie sesi membuka celah serangan CSRF dari situs eksternal.
