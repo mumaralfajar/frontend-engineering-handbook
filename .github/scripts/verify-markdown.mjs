@@ -236,7 +236,97 @@ for (const { filePath, relFile, nonFenceLines } of fileData) {
   }
 }
 
+// Pass 3: enforce PANDUAN-PENULISAN.md quality & template gates on all 115 module READMEs
+const FONDASI_RE = /^00-fondasi\/F\d\d-[^/]+\/README\.md$/;
+const TRACK_MOD_RE = /^0[123]-(?:react|nextjs|angular)\/bagian-\d-[^/]+\/\d\d-[^/]+\/README\.md$/;
+const COMP_MOD_RE = /^04-perbandingan\/P\d\d-[^/]+\/README\.md$/;
+
+const BASE_H2 = [
+  "Tujuan pembelajaran",
+  "Konsep",
+  "Praktik",
+  "Konvensi & best practice production",
+  "Kesalahan umum (anti-pattern)",
+  "Di dunia nyata",
+  "Latihan",
+  "Ringkasan",
+  "Referensi resmi",
+];
+const TRACK_H2 = [...BASE_H2, "Checkpoint capstone"];
+const COMP_H2 = BASE_H2.filter((h) => h !== "Praktik");
+
+let fondasiCount = 0;
+let trackCount = 0;
+let compCount = 0;
+
+for (const { filePath, relFile, nonFenceLines } of fileData) {
+  let kind = null;
+  let minWords = 0;
+  let expectedH2 = null;
+
+  if (FONDASI_RE.test(relFile)) {
+    kind = "fondasi";
+    minWords = 2500;
+    expectedH2 = BASE_H2;
+    fondasiCount += 1;
+  } else if (TRACK_MOD_RE.test(relFile)) {
+    kind = "track";
+    minWords = 3500;
+    expectedH2 = TRACK_H2;
+    trackCount += 1;
+  } else if (COMP_MOD_RE.test(relFile)) {
+    kind = "perbandingan";
+    minWords = 2500;
+    expectedH2 = COMP_H2;
+    compCount += 1;
+  } else {
+    continue;
+  }
+
+  const fullText = fs.readFileSync(filePath, "utf8").replace(/\r\n/g, "\n");
+  const h2 = [];
+  const proseLines = [];
+  for (const { line } of nonFenceLines) {
+    const m = line.match(/^##\s+(.+?)\s*#*$/);
+    if (m) h2.push(m[1].trim());
+    proseLines.push(line);
+  }
+
+  const proseText = proseLines.join(" ");
+  const words = proseText.trim().split(/\s+/).filter(Boolean).length;
+  if (words < minWords) {
+    errors.push(`${relFile}: prose word count ${words} below minimum ${minWords} (${kind})`);
+  }
+  if (JSON.stringify(h2) !== JSON.stringify(expectedH2)) {
+    errors.push(
+      `${relFile}: ## heading mismatch (${kind}); got [${h2.join(" | ")}], expected [${expectedH2.join(" | ")}]`
+    );
+  }
+  if (!fullText.includes("**Di production:**")) {
+    errors.push(`${relFile}: missing required '**Di production:**' callout`);
+  }
+  if (!fullText.includes("**Jebakan:**")) {
+    errors.push(`${relFile}: missing required '**Jebakan:**' callout`);
+  }
+  if (!fullText.includes("*Kriteria selesai:*")) {
+    errors.push(`${relFile}: missing required '*Kriteria selesai:*' criteria in exercises`);
+  }
+  if (kind === "track" && !/legacy bridge/i.test(fullText)) {
+    errors.push(`${relFile}: missing required Legacy Bridge Note`);
+  }
+  if (!/## Referensi resmi[\s\S]*https:\/\//.test(fullText)) {
+    errors.push(`${relFile}: '## Referensi resmi' must contain at least one https:// reference URL`);
+  }
+  const proseNoCode = stripInlineCodeSpans(proseText);
+  if (/\bkamu\b/i.test(proseNoCode)) {
+    errors.push(`${relFile}: contains disallowed pronoun 'kamu' outside code`);
+  }
+}
+
 console.log(`Scanned ${files.length} Markdown file(s).`);
+console.log(
+  `Verified ${fondasiCount + trackCount + compCount} module READMEs against PANDUAN-PENULISAN.md quality gates (${fondasiCount} fondasi, ${trackCount} track, ${compCount} perbandingan).`
+);
 if (errors.length > 0) {
   console.error(`Found ${errors.length} integrity error(s):`);
   for (const err of errors) {
@@ -245,4 +335,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log("All relative links, anchors, code fences, Mermaid diagrams, and placeholders verified OK.");
+console.log("All relative links, anchors, code fences, Mermaid diagrams, placeholders, and module quality gates verified OK.");
