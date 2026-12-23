@@ -7,6 +7,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      run_all_code:
+        description: 'Jalankan seluruh job kode track saat trigger manual'
+        required: false
+        type: boolean
+        default: true
       run_solusi:
         description: 'Jalankan verifikasi batched seluruh solusi/ (hemat kuota: default false)'
         required: false
@@ -26,6 +31,88 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-changes:
+    name: Detect Changed Tracks (Pure git diff)
+    runs-on: ubuntu-latest
+    outputs:
+      fondasi: ${{ steps.filter.outputs.fondasi }}
+      react: ${{ steps.filter.outputs.react }}
+      nextjs: ${{ steps.filter.outputs.nextjs }}
+      angular: ${{ steps.filter.outputs.angular }}
+    steps:
+      - name: Checkout repository (history for diff)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed files
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ALL_CODE: ${{ inputs.run_all_code }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          write_outputs() {
+            echo "fondasi=$1" >> "$GITHUB_OUTPUT"
+            echo "react=$2" >> "$GITHUB_OUTPUT"
+            echo "nextjs=$3" >> "$GITHUB_OUTPUT"
+            echo "angular=$4" >> "$GITHUB_OUTPUT"
+            echo "Changed flags: fondasi=$1 react=$2 nextjs=$3 angular=$4"
+          }
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "${RUN_ALL_CODE:-true}" = "true" ]; then
+              write_outputs true true true true
+            else
+              write_outputs false false false false
+            fi
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            DIFF_FILES="$(git diff --name-only "origin/${BASE_REF}...HEAD" || true)"
+          elif [ -n "${BEFORE_SHA:-}" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            if ! DIFF_FILES="$(git diff --name-only "${BEFORE_SHA}..${HEAD_SHA}")"; then
+              echo "Fallback: git diff gagal, jalankan semua track."
+              write_outputs true true true true
+              exit 0
+            fi
+          else
+            echo "Fallback: before SHA kosong/all-zero, jalankan semua track."
+            write_outputs true true true true
+            exit 0
+          fi
+
+          fondasi=false
+          react=false
+          nextjs=false
+          angular=false
+
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            if [ "$f" = ".github/workflows/ci-handbook.yml" ]; then
+              echo "Workflow berubah ($f): aktifkan semua track (fail-safe)."
+              write_outputs true true true true
+              exit 0
+            fi
+            case "$f" in
+              *.md) continue ;;
+              */solusi/*) continue ;;
+            esac
+            case "$f" in
+              00-fondasi/*) fondasi=true ;;
+              01-react/*) react=true ;;
+              02-nextjs/*) nextjs=true ;;
+              03-angular/*) angular=true ;;
+            esac
+          done <<< "$DIFF_FILES"
+
+          write_outputs "$fondasi" "$react" "$nextjs" "$angular"
+
   verify-handbook:
     name: Verify Kerangka & Markdown Integrity
     runs-on: ubuntu-latest
@@ -46,6 +133,8 @@ jobs:
 
   verify-fondasi-code:
     name: Verify 00-fondasi Code (F01-F16)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.fondasi == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -82,6 +171,8 @@ jobs:
 
   verify-react-code:
     name: Verify React Modules & Capstone Code
+    needs: detect-changes
+    if: needs.detect-changes.outputs.react == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -150,6 +241,8 @@ jobs:
 
   verify-nextjs-code:
     name: Verify Next.js Modules & Capstone Code
+    needs: detect-changes
+    if: needs.detect-changes.outputs.nextjs == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -215,6 +308,8 @@ jobs:
 
   verify-angular-code:
     name: Verify Angular Modules & Capstone Code
+    needs: detect-changes
+    if: needs.detect-changes.outputs.angular == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

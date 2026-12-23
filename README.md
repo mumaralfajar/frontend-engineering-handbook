@@ -140,12 +140,20 @@ Progres per modul (`Belum ditulis`, `Draft`, `Selesai`) dihitung otomatis di [SI
   node .github/scripts/verify-markdown.mjs
   ```
 
-- Verifikasi lokal menyeluruh untuk proyek `kode/`, seluruh 424 proyek `solusi/`, dan 109 skrip `uji.ps1` (CI push/PR memvalidasi kerangka + 109 proyek `kode/`, sedangkan job `solusi/` batched dan integration test PostgreSQL M28 tersedia manual lewat `workflow_dispatch` untuk menghemat compute):
+- Verifikasi lokal menyeluruh untuk proyek `kode/`, seluruh 424 proyek `solusi/`, dan 109 skrip `uji.ps1` (CI push/PR memakai *path-filtering* berbasis `git diff` — perubahan dokumentasi `*.md` saja hanya menjalankan cek kerangka & Markdown, sedangkan job `kode/` hanya jalan untuk track yang berubah; job `solusi/` batched dan integration test PostgreSQL M28 tersedia manual lewat `workflow_dispatch`):
 
   ```powershell
   pwsh -NoProfile -File .\scripts\verify-all-local.ps1 -Scope kode -Track react
   pwsh -NoProfile -File .\scripts\verify-all-local.ps1 -Scope solusi -Track nextjs
   pwsh -NoProfile -File .\scripts\verify-all-local.ps1 -Scope all -Track all
+  ```
+
+- Audit lokal pembaruan versi paket baseline (0 biaya CI, membaca versi pinned 3 capstone + driver `pg` Next.js M28 terhadap npm registry):
+
+  ```powershell
+  node scripts/check-outdated-versions.mjs
+  node scripts/check-outdated-versions.mjs --track=react
+  node scripts/check-outdated-versions.mjs --json
   ```
 
 - Jangan mengedit `SILABUS.md` atau `README.md` per bagian secara manual — ubah [scripts/silabus-data.mjs](scripts/silabus-data.mjs) lalu jalankan `node scripts/generate-kerangka.mjs`.
